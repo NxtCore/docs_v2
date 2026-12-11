@@ -1,0 +1,141 @@
+---
+title: "Gateway models and fallback"
+description: "Give API clients one stable model name, serve it from several provider models and control what happens when one fails."
+---
+
+A gateway model is a public model name for API clients, such as `anthropic/claude-sonnet-5`. Several provider models stand behind it. Requests go to the first one a key may use. If that one fails, OxideChat moves on to the next, so clients keep working while a provider has problems.
+
+## Who can use it
+
+- Everyone who can open **Developer → Gateway models** can see the list and the editor, but only read them.
+- **Create, change and delete gateway models and their aliases** (`admin.developer.models.edit`) lets you create, change, switch on or off, duplicate and delete gateway models and aliases.
+
+## Create a gateway model
+
+<Steps>
+  <Step title="Open the list">
+    Go to **Developer → Gateway models** and click **New gateway model**.
+  </Step>
+  <Step title="Enter the name">
+    Type the **Name** clients send as the model. It can't be empty, can't contain spaces and can't start with `presets/`. It can be up to 200 characters.
+  </Step>
+  <Step title="Add aliases (optional)">
+    Under **Aliases**, type a further name and press Enter. Repeat for more names. You can have up to 16 aliases. Click the X on an alias to remove it.
+  </Step>
+  <Step title="Add models">
+    Under **Models**, use **Add a model** to pick the provider models that serve this name. You need between 1 and 16, and a model can be listed only once. All models must be of the same type, such as all chat or all embedding models.
+  </Step>
+  <Step title="Set the order">
+    Drag the models, or use **Move up** and **Move down**, until they are in the order requests should try them.
+  </Step>
+  <Step title="Set retries and timeout (optional)">
+    Under **Retries and timeout**, set **Retries** and **Time to first chunk (seconds)**. See [Retries and timeout](#retries-and-timeout).
+  </Step>
+  <Step title="Save">
+    Click **Save**. The new gateway model opens in the editor.
+  </Step>
+</Steps>
+
+If **Enabled** is on, clients can use the name right away.
+
+## Order and shared load
+
+The numbered badge on each model is its tier. Models in tier 1 are tried first, then tier 2, and so on.
+
+Between two models you see a button. It switches between two modes:
+
+- **Fallback**: the lower model is only tried when the one above fails.
+- **Shares the load**: the model joins the tier of the one above. Models in the same tier take turns by weight.
+
+When a tier has more than one model, each of them shows a **Weight** field. A weight is a whole number from 1 to 1000. A model with a higher weight gets a larger share of the requests in its tier.
+
+Models that are cooling down show **Cooling down** (see below).
+
+## Retries and timeout
+
+- **Retries** is a whole number from 0 to 5. With 0, each model is tried at most once. With a higher number, OxideChat goes through the whole list of models again, once per retry, before it gives up.
+- **Time to first chunk (seconds)** is a whole number from 1 to 600. If a model sends no content within this time, OxideChat counts the attempt as failed and tries the next model. Leave it empty for **No limit**. The timeout applies to streaming requests only.
+
+## What counts as a failure
+
+OxideChat decides per attempt what to do:
+
+| Situation | What happens |
+| --- | --- |
+| Connection error, timeout, rate limit (429), server error (5xx) or an answer with no content | The model is cooled down and the next model is tried. |
+| The provider refuses the API key of the provider (401, 403) | The model is cooled down and skipped for the rest of this request. |
+| The model can't take this request, for example because a guardrail rule of that model blocks it | The next model is tried. No cooldown. |
+| The request itself is refused (400, 413, 422) | The request is answered with that error. Other models are not tried. |
+
+A model also counts as failed if its stream sends an error before any content. Empty opening events, such as a chunk that only names the role, don't count as content.
+
+If every model is skipped or fails, the client gets the last error. If no model can be used at all, the client gets a 503 error. If the budget refused every model, the client gets a `budget_exceeded` error.
+
+Budget is reserved for each attempt. Only the attempt that answers is billed.
+
+## Cooldown
+
+A model that failed is tried only after the others for 30 seconds. While this is the case, the editor shows **Cooling down** on it.
+
+- The cooldown applies per gateway model. The same provider model can be cooling down in one gateway model and not in another.
+- It is kept in memory on each OxideChat instance. It is gone after a restart, and instances don't share it.
+- A cooling-down model is still tried if the other models have failed.
+
+## Conversation pinning
+
+A conversation stays with the model that served it, so the provider's prompt cache is reused and not paid for again. This applies when the gateway model has more than one model and the request uses an API key.
+
+OxideChat recognises a conversation by, in this order:
+
+1. The client's prompt cache key.
+2. A session header: `x-session-id`, `session_id` or `x-claude-code-session-id`.
+3. The start of the conversation, up to the first user message.
+
+A pin is only a preference. The pinned model is tried first, but a model that fails, or that is cooling down, is passed over. The pin then moves to the model that answered. A pin that isn't used for an hour is dropped.
+
+## Aliases
+
+An alias is a further name for the same model. Usage and logs show the main name.
+
+Open the **Aliases** tab to manage all aliases in one place. Each alias points to a gateway model or to a provider model. Pick another model to move an alias to it. Clients keep calling the same name. You can also add a new alias there, or remove one.
+
+A name or alias can belong to only one gateway model. If another gateway model already uses it, saving fails with "Another gateway model already uses this name or alias." Names are compared without regard to upper and lower case.
+
+## Turn a gateway model on or off
+
+Use the **Enabled** switch in the list or in the editor. While a gateway model is off, its name and aliases are not listed and resolve to provider models again.
+
+## Duplicate a gateway model
+
+Open the menu on a row and click **Duplicate**. The copy gets the name with `-copy` added (`-copy-2`, `-copy-3` and so on if that name is taken). It has no aliases and is turned off. The copy opens in the editor.
+
+## Delete a gateway model
+
+<Steps>
+  <Step title="Open the menu">
+    Open the menu on the row, or use **Delete** in the editor.
+  </Step>
+  <Step title="Confirm">
+    Click **Delete** and confirm.
+  </Step>
+</Steps>
+
+Clients that call this name or its aliases then get an error, or a provider model with the same ID. Request logs keep their rows. The name and aliases are free again.
+
+## Good to know
+
+- If the name of a gateway model, or one of its aliases, is also the ID of a provider model, the editor shows a note. Requests for that ID now go to the gateway model.
+- Each row in the list shows the number of targets and providers, such as **2 targets, 2 providers**. Click the copy button on a row to copy its name.
+- A gateway model needs a name and at least one model before you can save it.
+- Request logs show which model served each request.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Gateway overview" href="/oxidechat/en/gateway/overview" />
+  <Card title="API keys" href="/oxidechat/en/gateway/api-keys" />
+  <Card title="Playground, models and logs" href="/oxidechat/en/gateway/playground-and-logs" />
+  <Card title="Gateway controls" href="/oxidechat/en/gateway/admin-controls" />
+</CardGroup>
+
+{/* OPEN: Which role grants who can open Developer → Gateway models read-only (admin.developer.view is used by the API)? Confirm it should be named in "Who can use it". */}

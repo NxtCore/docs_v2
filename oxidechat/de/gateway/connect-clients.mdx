@@ -1,0 +1,124 @@
+---
+title: "Eigene Tools verbinden"
+description: "Verbinden Sie das OpenAI SDK, curl, Claude Code und andere Clients mit dem OxideChat Gateway."
+---
+
+Das Gateway nimmt Anfragen von Tools an, die Sie bereits verwenden. Sie ändern die Basis-URL und den API-Schlüssel, und Ihr Client spricht danach mit OxideChat statt mit dem Anbieter. Auf dieser Seite richten Sie das OpenAI SDK, curl, Claude Code und andere OpenAI-kompatible Clients ein.
+
+In den Beispielen ersetzen Sie `https://your-oxidechat-host` durch die Adresse, unter der Sie OxideChat öffnen, und `YOUR_API_KEY` durch einen Schlüssel, den Sie erstellt haben. Siehe [API-Schlüssel](/oxidechat/de/gateway/api-keys).
+
+## Basis-URLs
+
+Verwenden Sie für Ihren Client eine dieser Basis-URLs.
+
+| Endpunkt | Basis-URL | Routen |
+| --- | --- | --- |
+| OpenAI-kompatibel | `https://your-oxidechat-host/openai/v1` | `POST /chat/completions`, `POST /responses`, `POST /embeddings`, `POST /rerank`, `POST /decisions`, `POST /systemone`, `POST /images/generations`, `POST /images/edits`, `POST /audio/transcriptions`, `POST /audio/translations`, `POST /audio/speech`, `GET /models` |
+| Anthropic Messages | `https://your-oxidechat-host/anthropic/v1` | `POST /messages`, `GET /models` |
+
+`GET /models` auf einer der beiden Basis-URLs listet die Modelle auf, die Ihr Schlüssel aufrufen kann.
+
+## Die API mit dem OpenAI SDK oder curl aufrufen
+
+<CodeGroup>
+
+```bash curl
+curl https://your-oxidechat-host/openai/v1/chat/completions \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "model": "YOUR_MODEL_ID",
+  "messages": [{"role": "user", "content": "Hello"}]
+}'
+```
+
+```python Python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://your-oxidechat-host/openai/v1",
+    api_key="YOUR_API_KEY",
+)
+
+response = client.chat.completions.create(
+    model="YOUR_MODEL_ID",
+    messages=[{"role": "user", "content": "Hello"}],
+)
+print(response)
+```
+
+```javascript JavaScript
+import OpenAI from "openai";
+
+const client = new OpenAI({
+  baseURL: "https://your-oxidechat-host/openai/v1",
+  apiKey: "YOUR_API_KEY",
+});
+
+const response = await client.chat.completions.create({
+  model: "YOUR_MODEL_ID",
+  messages: [{ role: "user", content: "Hello" }],
+});
+console.log(response);
+```
+
+</CodeGroup>
+
+<Tip>
+Der Bereich **Entwickler** zeigt dieselben Beispiele mit Ihrer eigenen Basis-URL.
+</Tip>
+
+Um den Wert für `model` zu ermitteln, rufen Sie `GET /models` mit Ihrem Schlüssel auf.
+
+```bash
+curl https://your-oxidechat-host/openai/v1/models \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+## Claude Code verwenden
+
+Claude Code spricht mit dem Anthropic-Messages-Endpunkt. Setzen Sie `ANTHROPIC_BASE_URL` auf die URL ohne abschließendes `/v1` und `ANTHROPIC_API_KEY` auf Ihren API-Schlüssel.
+
+<Steps>
+  <Step title="Basis-URL setzen">
+    ```bash
+    export ANTHROPIC_BASE_URL="https://your-oxidechat-host/anthropic"
+    ```
+  </Step>
+  <Step title="API-Schlüssel setzen">
+    ```bash
+    export ANTHROPIC_API_KEY="YOUR_API_KEY"
+    ```
+  </Step>
+  <Step title="Claude Code starten">
+    ```bash
+    claude
+    ```
+  </Step>
+</Steps>
+
+## Codex und andere OpenAI-kompatible Clients verwenden
+
+Jeder Client, bei dem Sie eine OpenAI-Basis-URL und einen API-Schlüssel setzen können, funktioniert. Tragen Sie diese beiden Werte in den Einstellungen oder der Umgebung des Clients ein:
+
+- **Basis-URL:** `https://your-oxidechat-host/openai/v1`
+- **API-Schlüssel:** Ihr Schlüssel
+
+Welche Routen ein Client nutzen kann, hängt vom Modelltyp ab. Ein Chat-Modell stellt zum Beispiel `/chat/completions` und `/responses` bereit, ein Embedding-Modell `/embeddings` und ein Sprachmodell `/audio/speech`.
+
+## Gut zu wissen
+
+- Die OpenAI-kompatible Basis-URL endet auf `/v1`. Die `ANTHROPIC_BASE_URL` für Claude Code endet nicht darauf.
+- Die Route `GET /models` listet nur die Modelle auf, die Ihr Schlüssel aufrufen kann.
+
+## Weitere Informationen
+
+<CardGroup cols={2}>
+  <Card title="API-Schlüssel" href="/oxidechat/de/gateway/api-keys">Erstellen und verwalten Sie die Schlüssel, die Ihre Tools verwenden.</Card>
+  <Card title="Chat-API" href="/oxidechat/de/gateway/chat-api">Chat-Completions und Responses.</Card>
+  <Card title="Anthropic-API" href="/oxidechat/de/gateway/anthropic-api">Der Anthropic-Messages-Endpunkt.</Card>
+  <Card title="Gateway-Modelle" href="/oxidechat/de/gateway/gateway-models">Welche Modelle Sie aufrufen können.</Card>
+</CardGroup>
+
+{/* OPEN: Codex-specific setup (config file or environment variable names) is not in the sources; confirm whether to document it. */}
+{/* OPEN: Is the base URL always the address users open OxideChat at, or can an admin configure a separate gateway host? The app builds it from the browser's origin. */}

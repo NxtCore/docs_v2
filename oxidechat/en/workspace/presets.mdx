@@ -1,0 +1,129 @@
+---
+title: "Create and share presets"
+description: "Save a model with your own instructions, parameters, tools and starters, and share it with your team or the whole organization."
+---
+
+A preset is a model with your own instructions, parameters, tools and conversation starters. It appears in the model picker under its own name. Use presets to reuse a setup you like, or to give a team the same setup.
+
+## Who can use it
+
+Anyone can use presets that are shared with them. To create your own, you need **Create and manage own presets** (`settings.presets.edit`). Creating a team preset also needs you to be a team admin of that team. Creating an organization preset needs **Manage installation presets and rename or turn off any preset** (`admin.presets.edit`). The scopes you can create in are the ones the app offers when you create a preset.
+
+Sharing never grants access to the base model. People only see a preset if they may use its model.
+
+## Create a preset
+
+<Steps>
+  <Step title="Open the presets page">
+    Go to **Settings → Presets**. Pick the tab you want to create in: **Mine** for a personal preset, **Team** for a team preset, **Organization** for an organization preset. The tabs **Team** and **Organization** only show when you can create there or when such presets exist.
+  </Step>
+  <Step title="Click Create preset">
+    The button only shows on tabs where you may create. You can also start from a chat: open the model picker and click **Save as preset** at the bottom. This turns the current model, parameters, reasoning and tools into a preset.
+  </Step>
+  <Step title="Fill in General Info">
+    Enter a **Name**. The **Preset ID** fills in from the name; you can change it. A check mark shows the ID is free. Choose a **Base Model**. Optionally add a **Description** (shown when a new chat starts), an **Icon**, and turn **Usable as subagent** on so chat models can hand tasks to this preset.
+  </Step>
+  <Step title="Choose who owns it">
+    On the **Sharing** tab, pick **Personal**, one of your teams, or the organization. The owner manages the preset, and this cannot be changed later.
+  </Step>
+  <Step title="Save">
+    Click **Save**. You see **Preset saved** and the preset opens for further editing.
+  </Step>
+</Steps>
+
+The preset then appears under its name in the model picker, on the **Presets** tab.
+
+## Set up the preset
+
+Each tab of the editor sets one part.
+
+| Tab | What it does |
+| --- | --- |
+| **General Info** | Name, ID, base model, description, icon, **Enabled**, **Usable as subagent**. |
+| **Levels** | Optional. See [Add levels](#add-levels). |
+| **Sharing** | Who can use or edit the preset. |
+| **Instructions** | Text sent to the model before every conversation, after any instructions the administrator set for the model. **Show instructions to users** lets people who use the preset read them from the chat. |
+| **Parameters** | Sampling settings and reasoning. |
+| **Tools** | Tools switched on when the preset is picked. **Lock tools** makes chats with the preset use exactly these tools, without changing them. Tools apply in web chat only. |
+| **Knowledge** | Knowledge bases that chats with the preset may search. The tab only shows when knowledge is enabled. |
+| **Starters** | Up to four prompts shown as buttons when a new chat with the preset starts. |
+
+The **Preset ID** is what apps send as the model through the API, for example `presets/team/reviewer`. Use lowercase letters, digits and hyphens, and slashes to group presets. The editor shows a ready-to-copy request.
+
+<Note>
+  Picking a knowledge base on the **Knowledge** tab also switches on the knowledge tool. Attaching a knowledge base gives nobody access: each person searches only the knowledge bases shared with them. A knowledge base you cannot see shows as **A knowledge base that is not shared with you**, with a **Remove** button.
+</Note>
+
+## Add levels
+
+Levels let people choose how hard a task is instead of picking a model. Each level runs on its own model and reasoning. Instructions, tools and starters apply at every level.
+
+<Steps>
+  <Step title="Open the Levels tab">
+    An empty preset always runs on its base model.
+  </Step>
+  <Step title="Click Add levels">
+    The preset starts with two levels, **Low** and **High**. Click **Add level** for more, and **Remove level** to delete one. A preset with levels needs at least two.
+  </Step>
+  <Step title="Set each level">
+    Choose a **Model** for every level. Optionally set **Reasoning**, a **Label**, a **Hint**, and a **Level key** (lowercase letters, digits and hyphens; each key once). Mark one level as **Default**. Drag levels, or use **Move up** and **Move down**, to reorder them.
+  </Step>
+  <Step title="Save">
+    On **General Info**, the base model is now set by the levels. The model of the default level is used when no level is named.
+  </Step>
+</Steps>
+
+In chat, people pick a level next to the model. Through the API, call `presets/<ID>:<level key>`; the preset ID alone uses the default level. Access and budgets follow the model of the chosen level. Click **Remove all levels** to go back to one base model. Changes show in the chat composer without a reload.
+
+## Share a preset
+
+Only the owner shares a preset. Open the **Sharing** tab of a saved preset and add people with **Assign**.
+
+- **Everyone** (organization-wide): every user can use it. Only installation admins can share this way.
+- **Teams** you may share with.
+- **Single users**. You need permission to view users for this. Without it you see a note and can still share with teams or everyone.
+
+For each person or team, set the role:
+
+- **Can use**: they can use the preset in chat and through their API keys, but not change it.
+- **Can edit**: they can also change it, but not delete or share it.
+
+The badge at the top right of the editor shows who the preset is shared with and how many more.
+
+## Find shared presets
+
+Presets that others shared with you appear on the **Shared with me** tab of **Settings → Presets**. Team presets of your teams show on **Team**. If you cannot edit a preset, you can still use it and open it with **View**. The page notes that only the admins of these presets can change them.
+
+## Manage your presets
+
+On the list, each preset shows its icon, name, base model and ID. A badge shows team or shared presets. Click the ID to copy it. Use the **Enabled** switch to turn a preset off without deleting it. Disabled presets stay saved but cannot be picked.
+
+Open the actions menu for:
+
+- **Edit** (or **View** when you cannot edit).
+- **Duplicate to…**: opens a new preset with the settings copied and the name `{name} (copy)`. Choose the owner on the **Sharing** tab.
+- **Delete**: only for presets you manage. Existing chats keep their history and continue with the base model. The preset ID becomes free again.
+
+## Good to know
+
+- The preset ID is unique across all scopes. If you change an ID, apps that call the preset by its old ID stop working; the editor warns you.
+- The provider name **Presets** is reserved.
+- A preset shows a red label when it cannot be used: **No access to the base model**, **Base model unavailable**, or **Disabled**. For the first two, pick another base model to use it again. For **Disabled**, turn the preset back on with its **Enabled** switch.
+- If an administrator turns a preset off, only an installation admin can turn it on again. The **Enabled** switch is locked for you.
+- If the base model cannot call tools, the editor warns that selected tools will not be used.
+- Shared presets can only bundle system tools.
+- Opening a chat whose preset was deleted continues with the base model and shows a notice.
+- Administrators can see all presets on the **All presets** tab. See [Presets and arenas](/oxidechat/en/admin/presets-and-arenas).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Knowledge bases" href="/oxidechat/en/workspace/knowledge-bases">
+    Create the knowledge you attach to a preset.
+  </Card>
+  <Card title="Presets and arenas (admin)" href="/oxidechat/en/admin/presets-and-arenas">
+    Manage every preset of the installation.
+  </Card>
+</CardGroup>
+
+{/* OPEN: The Parameters tab content comes from a shared model editor; which exact sampling labels should be listed here? */}

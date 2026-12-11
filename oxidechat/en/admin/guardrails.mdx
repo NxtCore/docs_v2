@@ -1,0 +1,230 @@
+---
+title: "Guardrails"
+description: "Check prompts before they reach a model, and block, reroute or log the ones that match a policy."
+---
+
+Guardrails check each prompt before a model sees it. You describe what to catch in plain words. A check model scores every message against that description. If a message matches, the rule blocks it, sends it to another model, or only logs it.
+
+Start a new rule in **Observing only** mode, watch the events, then enforce it.
+
+## Who can use it
+
+Open **Settings → Guardrails**. The page shows one tab per permission you hold:
+
+| Tab | Permission |
+| --- | --- |
+| **Rules** | **View guardrail rules** (`admin.guard.view`) |
+| **Test** | **Test guardrail rules against sample prompts** (`admin.guard.test`) |
+| **Events** | **View guardrail events** (`admin.guard.events.view`) |
+
+To create, change or delete rules, assign them, or set how long events are kept, you also need **Create, change and delete guardrail rules** (`admin.guard.edit`). Without it, the **New rule** button is missing.
+
+## How a rule works
+
+A rule has one check and one outcome for each result of that check:
+
+- **A match.** The message scores at or above the threshold. The rule blocks it, reroutes it, or only logs it.
+- **No match.** The message goes on to the model.
+- **The check fails.** For example, the check model is down or too slow. The rule blocks the message, reroutes it, or lets it through.
+
+The check model gives each message a score from 0 (no match) to 1 (certain match). The **Sensitivity** sets the score from which a message counts as a match:
+
+| Sensitivity | Matches from a score of | Effect |
+| --- | --- | --- |
+| **Low** | 0.8 | Only clear cases, few false alarms. |
+| **Medium** | 0.6 | Balanced, a good start. |
+| **High** | 0.4 | Borderline cases too, more false alarms. |
+
+### Observing only or enforced
+
+| Mode | What happens on a match |
+| --- | --- |
+| **Observing only** | Nothing is blocked or rerouted. The match is logged in the events. |
+| **Enforced** | The rule acts on the match. |
+
+New rules start as **Observing only**. Checks are never 100% accurate, so watch the events before you enforce.
+
+### Block, reroute or only log
+
+| Action | Effect |
+| --- | --- |
+| **Block** | The message never reaches the model. The user sees a notice. |
+| **Reroute** | Another model answers instead. In the web chat, the chat stays with that model, because its history now holds the message. |
+| **Only log** | The message goes through. The match shows up in the events. |
+
+If several rules match, a block beats a log. Rules with the same action are decided by **Priority**: the higher priority wins.
+
+### Check models
+
+You pick the check model for each rule. The message text is sent to this model, so choose one you trust with it. A small, fast model keeps the delay short. The way the model is asked depends on its type:
+
+- **Decision model.** Answers the match question directly.
+- **System One model.** Answers the same question. Your examples are given to it as match and no-match criteria.
+- **Chat model.** Answers in a fixed structured format with a score, an optional category and a short reason.
+
+Each check is a real model request. It is billed to the budget of the user who sent the message, or to the key's budget for gateway requests. Test checks are billed to your own budget.
+
+## Create a rule
+
+<Steps>
+  <Step title="Open the rules">
+    Go to **Settings → Guardrails** and click **New rule**.
+  </Step>
+  <Step title="Start from a template">
+    Under **Start from a template**, pick one of **Credentials**, **Dangerous content**, **Internal information** or **Personal data**. Or pick **Custom** and describe what to catch yourself. A template fills in the name, the policy and examples.
+  </Step>
+  <Step title="Name the rule">
+    Enter a **Name**.
+  </Step>
+  <Step title="Describe the policy">
+    Under **Policy**, click **Edit description**. Describe in plain words what a matching message contains. It becomes the check model's instructions.
+  </Step>
+  <Step title="Add examples and categories (optional)">
+    Add **Examples that match** and **Examples that do not match**. Type each one and press Enter. Under **Categories (optional)**, add categories if you want the check to also name which one matched. A category cannot be called `none`.
+  </Step>
+  <Step title="Choose the check model">
+    Under **Check model**, click **Choose a model** and pick one.
+  </Step>
+  <Step title="Set sensitivity, context and timeout">
+    Choose a **Sensitivity**. Set **Earlier messages as context** (0 to 10, default 3): how many earlier messages of the chat the check sees to understand the new one. Only the new message is judged. Set **Timeout (ms)**, between 100 and 30000: how long the user waits at most for this check.
+  </Step>
+  <Step title="Choose the message source">
+    Under **Checks messages from**, pick **Web chat** (messages typed in the chat), **Gateway** (requests with an API key), or both.
+  </Step>
+  <Step title="Choose the action">
+    Open the step for a match and choose **Block**, **Reroute** or **Only log**. For **Block**, you can enter a **Message to the user** (leave it empty for the default) and turn **Show the reason** on or off. For **Reroute**, pick the model under **Answer with**. Only enabled chat models are listed.
+  </Step>
+  <Step title="Choose what happens when the check fails">
+    Under **When the check fails**, choose **Block it**, **Let it through** or **Reroute**. **Block it** is safer: nothing slips through while the check model is down. **Let it through** keeps chats working, but unchecked.
+  </Step>
+  <Step title="Save">
+    Optionally set **Priority** and the **Enabled** switch. Under **Enforcement**, leave **Observing only** for now. Click save in the save bar. You see **Rule saved**.
+  </Step>
+</Steps>
+
+The editor draws the rule as a flow: the message source, the check, and the step for each outcome. Click the pencil on a step to change it.
+
+A disabled rule can be saved without a usable check model or reroute target. This lets you turn off a rule whose model has gone away.
+
+## Choose who a rule applies to
+
+A new rule checks nothing until you assign it. The **Applies to** section appears after the first save.
+
+<Steps>
+  <Step title="Save the rule first">
+    Until then the editor shows **Save the rule first, then choose who it applies to.**
+  </Step>
+  <Step title="Add targets">
+    Under **Applies to**, add the people, teams, models or presets the rule covers. The rule can also cover everyone. Each target shows its effect, for example **Checks every request to** a model.
+  </Step>
+  <Step title="Save">
+    Save your changes.
+  </Step>
+</Steps>
+
+Good to know about targets:
+
+- A rule applies to a request when its user, key, team, model or preset is assigned. A rule for a user also covers the teams of that user, unless the request names a team.
+- A rule assigned to a model or preset applies to requests for that model or preset, from any user.
+- Assignments are saved separately from the rule's settings.
+
+## Turn a rule on and enforce it
+
+<Steps>
+  <Step title="Watch first">
+    Leave the rule in **Observing only**. Open the **Events** tab and check the matches.
+  </Step>
+  <Step title="Enforce">
+    Open the rule, click the pencil on the action step, and choose **Enforced**.
+  </Step>
+  <Step title="Save">
+    Save. The rule list shows **Enforced** on the rule's card.
+  </Step>
+</Steps>
+
+On the **Rules** tab, each rule shows a one-sentence summary, its mode, and the **Checks**, **Matches** and **Cost** of the **Last 7 days**, plus how many checks failed. You can turn a rule on or off there too.
+
+## Test a rule
+
+Testing runs the check models on a sample message. Nothing is blocked or rerouted, and the sample is not sent to the target model.
+
+<Steps>
+  <Step title="Open the test">
+    Use the **Test** tab to try any rules. Or use **Try it** in the rule editor to test the rule as it is, unsaved changes included. It lights up the path the message took.
+  </Step>
+  <Step title="Enter a message">
+    Enter the **Message**. You can also set **Sent from** (web chat or gateway), **As user** (or **Any user (every enabled rule)**), and choose which **Rules** to run. For gateway requests, an optional **System prompt (optional)** is checked too.
+  </Step>
+  <Step title="Run it">
+    Click **Run test**. The result says **Would pass**, or that the message would be blocked, logged or answered by another model because of a rule. It also shows the score, the threshold, how the message was checked and the delay the user would notice.
+  </Step>
+</Steps>
+
+By default observing rules are tested as in **Observing only**. Turn on **Count observing rules as if enforced** to see what enforcement would do.
+
+Each test check is a real model request billed to your budget. You can run a limited number of test checks per minute. If you hit the limit, you see **Too many test checks in the last minute. Wait a moment and try again.**
+
+## What users and API clients see
+
+### Web chat
+
+- **Blocked.** The user sees the notice **Blocked by a security rule** with **This message was blocked by a security rule.** or the rule's own message. If **Show the reason** is on, the check model's reason is added. The blocked message stays in the chat, marked as blocked. It is not sent to models in later turns.
+- **Rerouted.** The chat shows **Answered by {model} because of a security rule**. The chat stays with that model, so later messages, tool steps and the title follow it even when no rule matches.
+- **Reroute not possible.** If the chosen model is no longer available, the message is refused with **This conversation is only answered by a model a security rule chose, and that model is not available right now.**
+- **Arena.** A conversation that a rule would reroute cannot be compared in an arena.
+
+### Gateway and API clients
+
+Gateway requests are checked message by message, including tool results. A message that already passed is not checked again when the client sends the conversation again.
+
+| Outcome | Response |
+| --- | --- |
+| Blocked | HTTP `403`, error code `guard_blocked`, header `x-oxide-guard: blocked`. Anthropic-style clients get an error of type `permission_error`. |
+| Rerouted | The request is answered by the other model, with header `x-oxide-guard: rerouted`. |
+| Passed or only logged | No `x-oxide-guard` header. |
+
+Blocked requests appear in the request logs in the category **Blocked by a guardrail**. Rerouted requests are marked **Rerouted by a guardrail**. The log shows both the model that answered and the model the client asked for.
+
+## Events and retention
+
+The **Events** tab lists one event for every rule that checked a message. Each shows **Time**, **Rule**, **User or key**, **Check model**, **Score**, **Action**, **Reason**, **Latency** and **Cost**. Filter by **Rule**, **Result** and **Mode**. Click **Load more** for older events.
+
+The action reads **Blocked**, **Rerouted**, **Logged** or **Passed**. For rules in **Observing only**, it reads **Would block**, **Would reroute** or **Would log**.
+
+Events never store the message itself. They hold only the score, the category, a short reason, the latency and the cost.
+
+To set how long events are kept, enter a number under **Keep events for** and click **Save**. The default is 90 days. The value must be between 7 and 3650 days. Older events are deleted every hour. Saving needs `admin.guard.edit`.
+
+## Good to know
+
+- Deleting a rule keeps its past events. They show as **Deleted rule**.
+- If two admins edit the same rule, the second save is refused with **Someone else changed this rule. The list was reloaded.**
+- A rule whose saved steps cannot be read counts as failed and blocks.
+- A check fails when the check model cannot read the message next to its instructions, or when it gives no match answer. **When the check fails** then decides the outcome.
+- Long messages are cut into overlapping pieces and checked in parts. The highest score counts. If one piece fails but another matches, the rule still matches.
+- A message that would need more than 32 pieces cannot be checked. The check then fails, and **When the check fails** decides the outcome.
+- A web chat check fails when the chat's knowledge sources do not allow the check model.
+- The reason from the check model is dropped if it repeats the checked text.
+- Only the new user message of a web chat request is checked. Tool steps of the same turn are not checked again.
+- Rule errors are reported with a reason, for example **The threshold must be between 0 and 1.**
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Models" href="/oxidechat/en/admin/models">
+    Enable the chat models that rules can reroute to.
+  </Card>
+  <Card title="Budgets" href="/oxidechat/en/admin/budgets">
+    Checks are billed to budgets.
+  </Card>
+  <Card title="Roles" href="/oxidechat/en/admin/roles">
+    Grant the guardrail permissions.
+  </Card>
+  <Card title="Providers" href="/oxidechat/en/admin/providers">
+    Add the models used for checks.
+  </Card>
+</CardGroup>
+
+{/* OPEN: The settings page title says "Guardrails" but the sidebar group name for it (AGENTS.md says "AI group") was not confirmed in the glossary; is the path Settings → Guardrails correct? */}
+{/* OPEN: How many test checks per minute are allowed (AGENTS.md says 60 check rows per minute); should the number be published? */}
+{/* OPEN: Which models does the check model picker list? The editor filters by model type "guard", but the backend accepts decision, System One and chat models, and the e2e spec expects System One models outside type "chat". Confirm the list before documenting it. */}

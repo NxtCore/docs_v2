@@ -1,0 +1,113 @@
+---
+title: "Embeddings, Bilder, Audio und mehr"
+description: "Rufen Sie das OpenAI-kompatible Gateway für Embeddings, Rerank, Decisions, System One, Bilder und Audio auf."
+---
+
+Neben Chat stellt das Gateway Nicht-Chat-Modelle unter demselben Basispfad bereit, `/openai/v1`. Sie senden denselben Bearer-API-Schlüssel und erhalten dieselben Zugriffsprüfungen, Abrechnung und Anfrageprotokolle wie bei Chat.
+
+## Endpunkte
+
+Alle Endpunkte verwenden `POST` und benötigen `Authorization: Bearer <key>`.
+
+| Pfad | Body | Verwendung |
+| --- | --- | --- |
+| `/embeddings` | JSON | Text in Vektoren umwandeln |
+| `/rerank` | JSON | Dokumente anhand einer Anfrage sortieren |
+| `/decisions` | JSON | Ja/Nein-artige Fragen zu einer Eingabe stellen |
+| `/systemone` | JSON | Ein System-One-Modell nativ aufrufen |
+| `/images/generations` | JSON | Ein Bild aus einem Prompt erzeugen |
+| `/images/edits` | Multipart-Formular | Ein hochgeladenes Bild bearbeiten |
+| `/audio/transcriptions` | Multipart-Formular | Sprache in Text umwandeln |
+| `/audio/translations` | Multipart-Formular | Sprache in Text übersetzen |
+| `/audio/speech` | JSON | Text in Sprache umwandeln (liefert `audio/mpeg`) |
+
+Jede Anfrage muss ein `model`-Feld enthalten. Fehlt es, antwortet das Gateway mit `400` und dem Code `missing_required_parameter`.
+
+## Endpunkt aufrufen
+
+<CodeGroup>
+```bash Embeddings
+curl $BASE/openai/v1/embeddings \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "<model id>", "input": ["first", "second"]}'
+```
+
+```bash Rerank
+curl $BASE/openai/v1/rerank \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "<model id>", "query": "oxide", "documents": ["iron", "rust"]}'
+```
+
+```bash Decisions
+curl $BASE/openai/v1/decisions \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "<model id>", "input": "Is rust a metal oxide?",
+       "questions": [{"type": "predicate", "instructions": "Answer yes or no."}]}'
+```
+
+```bash Image edit
+curl $BASE/openai/v1/images/edits \
+  -H "Authorization: Bearer $KEY" \
+  -F model="<model id>" -F prompt="polish it" -F image=@gear.png
+```
+
+```bash Transcription
+curl $BASE/openai/v1/audio/transcriptions \
+  -H "Authorization: Bearer $KEY" \
+  -F model="<model id>" -F file=@speech.mp3
+```
+
+```bash Speech
+curl $BASE/openai/v1/audio/speech \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "<model id>", "input": "Hello", "voice": "alloy"}' \
+  --output hello.mp3
+```
+</CodeGroup>
+
+Verwenden Sie `GET /openai/v1/models`, um Modell-IDs aufzulisten. Der Query-Parameter `type` filtert die Liste (zum Beispiel `?type=systemone`). Ein unbekannter Typ liefert `400` mit dem Code `invalid_type`.
+
+## Antworten
+
+- `/embeddings` liefert die Vektoren in `data`, einen Eintrag pro Eingabe.
+- `/rerank` liefert einen Eintrag pro Dokument in `results`.
+- `/decisions` liefert `answers`, eine Antwort pro Frage. Eine `predicate`-Frage enthält eine `probability`.
+- `/systemone` nimmt einen `state` und eine Zuordnung benannter `questions` entgegen und liefert `answers` mit denselben Namen als Schlüssel.
+- `/images/generations` liefert Bilder in `data`, zum Beispiel als `b64_json`.
+- `/audio/transcriptions` liefert das Transkript in `text`.
+
+Jede Antwort enthält einen `x-request-id`-Header. Verwenden Sie ihn, um den Aufruf in Ihren Anfrageprotokollen zu finden.
+
+## Abrechnung und Protokolle
+
+Jeder Aufruf wird vor der Ausführung gegen die Limits des Schlüssels geprüft und danach anhand der Preise des Modells abgerechnet. Die Preiseinheit hängt vom Modelltyp ab: Tokens für Embeddings, Decisions und System One; Suchen für Rerank; pro Anfrage plus Tokens für Bilder; Audiosekunden für Transkription; Zeichen für Sprachausgabe.
+
+Protokollierte Anfragetypen sind `gateway.embeddings`, `gateway.rerank`, `gateway.decisions`, `gateway.systemone`, `gateway.image_generations`, `gateway.image_edits`, `gateway.transcriptions`, `gateway.translations` und `gateway.speech`.
+
+## Fallback über Ziele hinweg
+
+Wenn das `model`, das Sie senden, ein Gateway-Modell mit mehreren Zielen ist, probiert das Gateway die Ziele der Reihe nach. Schlägt eines fehl, wechselt es zum nächsten. Der Antwort-Header `x-oxide-model` nennt das Modell, das geantwortet hat. Das Protokoll speichert sowohl das Gateway-Modell als auch das Modell, das den Aufruf bedient hat.
+
+## Gut zu wissen
+
+- Upload-Routen (`/images/edits`, `/audio/transcriptions`, `/audio/translations`) akzeptieren Bodies bis 25 MB. Die anderen Routen dieser Seite akzeptieren bis 8 MB.
+- Ein Modell erscheint nur unter einem Typ, und eine Route akzeptiert es nur, wenn der Typ des Modells passt. Prüfen Sie **Entwickler → Endpunkte** und **Entwickler → Modelle**. Der Typfilter unter **Entwickler → Modelle** listet die Typen der dort angezeigten Modelle sowie **Alle Typen**.
+- Nur Chat-Modelle haben in **Entwickler → Modelle** einen Try-Link. Nicht-Chat-Modelle haben keinen.
+- Wenn der Anbieter eines Ziels das passende Protokoll nicht aktiviert hat, überspringt das Gateway dieses Ziel und wechselt zum nächsten.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Chat API" href="/oxidechat/de/gateway/chat-api" />
+  <Card title="API-Schlüssel" href="/oxidechat/de/gateway/api-keys" />
+  <Card title="Gateway-Modelle" href="/oxidechat/de/gateway/gateway-models" />
+  <Card title="Gateway-Übersicht" href="/oxidechat/de/gateway/overview" />
+</CardGroup>
+
+{/* OPEN: Which requests count as failed for fallback (HTTP status, timeout, empty answer)? The media handler delegates this to code not in the sources. */}
+{/* OPEN: Exact request/response fields for /systemone and /decisions beyond the e2e example. */}
+{/* OPEN: Does /audio/translations always return English text, or does it accept a target language? The sources show only the file and model fields. */}

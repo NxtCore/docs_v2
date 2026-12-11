@@ -1,0 +1,85 @@
+---
+title: "Reverse proxy and TLS"
+description: "Put a TLS-terminating proxy in front of the OxideChat container and make it forward the right paths and client IPs."
+---
+
+The OxideChat Docker image listens on plain HTTP on port 8080. Run a reverse proxy in front of it to serve HTTPS. Set two things so the proxy works correctly: `BASE_URL` for cookies and OAuth redirects, and `TRUSTED_PROXIES` for client IP addresses.
+
+## Forward the right paths
+
+Inside the container, an nginx server splits traffic between the web app and the API. If you run your own proxy, forward everything to port 8080 of the container. Do not split paths yourself.
+
+If you run a local proxy directly in front of the backend and web app instead, forward these paths to the backend:
+
+| Path | Used for |
+| --- | --- |
+| `/api` | The app's API, including WebSocket connections on `/api/ws` |
+| `/openai` | The OpenAI-compatible Gateway API |
+| `/anthropic` | The Anthropic-compatible Gateway API |
+
+Send all other paths to the web app.
+
+Your proxy must also:
+
+- Pass the `Upgrade` and `Connection` headers on `/api/ws`.
+- Disable response buffering and allow long read timeouts. The built-in nginx uses `proxy_buffering off` and a 24-hour read timeout so streamed answers arrive as they are produced.
+- Allow request bodies up to 25 MiB (audio and image-edit uploads through the Gateway). Allow 32 MiB on `/anthropic`, because Claude Code requests can be that large. The built-in nginx also allows 32 MiB on `/openai`.
+
+## Set the public URL
+
+<Steps>
+  <Step title="Set BASE_URL">
+    Set `BASE_URL` to the address users open, for example `https://chat.example.com`. OxideChat uses it for OAuth redirects.
+  </Step>
+  <Step title="Use https">
+    Start the value with `https://`. Session cookies are marked `Secure` unless `BASE_URL` starts with `http://`.
+  </Step>
+  <Step title="Restart the container">
+    Restart so the new value takes effect.
+  </Step>
+</Steps>
+
+<Warning>
+If `BASE_URL` starts with `http://`, cookies are not marked `Secure`. Use `https://` in production.
+</Warning>
+
+## Trust your proxy's client IPs
+
+OxideChat applies rate limits per client IP. The Docker image only reads the client IP from `X-Forwarded-For` when the request comes from an address you list in `TRUSTED_PROXIES`.
+
+<Steps>
+  <Step title="Find your proxy's address">
+    Find the address or range your proxy connects from, for example the Docker network of the proxy container.
+  </Step>
+  <Step title="Set TRUSTED_PROXIES">
+    Set `TRUSTED_PROXIES` to a comma-separated list of addresses or ranges, for example `172.18.0.0/16,10.0.0.5`.
+  </Step>
+  <Step title="Restart the container">
+    Restart so the list is applied.
+  </Step>
+</Steps>
+
+Make sure your proxy sets `X-Forwarded-For` to the real client address.
+
+## Good to know
+
+- `TRUSTED_PROXIES` is empty by default. The header is then ignored and every request counts as coming from the proxy's address. All clients then share the same per-IP rate limits.
+- Entries that contain characters other than hex digits, `:`, `.`, `/` are ignored. The container logs `Ignoring invalid TRUSTED_PROXIES entry` for each one.
+- `TRUST_PROXY` and `HOST`/`PORT` only matter when you run the binary without the Docker image. The image sets them itself: it always listens on 8080 and sets `TRUST_PROXY=true`, so you do not set them in Docker. Without the image, set `TRUST_PROXY=true` only when a trusted proxy sits in front and overwrites `X-Forwarded-For`. The default is `false`.
+- Put `Strict-Transport-Security` (HSTS) on your TLS proxy. The container does not send it.
+- The container sends these headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin` and a `Content-Security-Policy`. Do not add duplicates in your proxy.
+- The Content Security Policy lets the browser connect to the same origin, `https://tweakcn.com`, and to local hosts on any port over `http` or `https`: `localhost`, `127.0.0.1`, `*.localhost` and `*.local`.
+- Built-in rate limits in the container: 20 requests per minute per IP on `/api/v1/auth/` (burst 10) and 120 requests per minute per IP on `/openai` and `/anthropic` (burst 60). Over the limit, the response is 429.
+- The container health check calls `/api/v1/health` on port 8080.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Run with Docker" href="/oxidechat/en/self-hosting/docker" />
+  <Card title="Configuration" href="/oxidechat/en/self-hosting/configuration" />
+  <Card title="Connect clients" href="/oxidechat/en/gateway/connect-clients" />
+  <Card title="Backups" href="/oxidechat/en/self-hosting/backups" />
+</CardGroup>
+
+{/* OPEN: nginx.conf hard-codes the 20/120 per-minute limits, while .env.example says AUTH_RATE_LIMIT_PER_MINUTE and GATEWAY_PRE_AUTH_IP_LIMIT_PER_MINUTE are applied in the backend too. Do the two layers stack, so raising the env vars above the nginx values has no effect? Can the limits be changed with those env vars at all, given the nginx values are fixed? */}
+{/* OPEN: The Playground returning a 404 when /api, /openai or /anthropic is not forwarded was removed: no listed source shows it. Confirm, and say where it is visible to the reader. */}

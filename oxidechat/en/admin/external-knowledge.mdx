@@ -1,0 +1,210 @@
+---
+title: "Connect existing vector collections"
+description: "Let chats search a Qdrant or pgvector collection that another pipeline fills, without copying its data."
+---
+
+A knowledge base of the type **Search an existing collection** is a read-only view onto a collection in a vector store. Another pipeline fills the collection. OxideChat only searches it. You map the collection's fields, optionally narrow it with a fixed filter, pick the embedding model that built it, and decide who may find which records.
+
+## Who can use it
+
+- **Manage knowledge connections, embedding and rerank models** (`admin.rag.edit`) can create, change, share and delete these knowledge bases, and manage their access labels and model access.
+- **View knowledge connections and setup** (`admin.rag.view`) can see every knowledge base, including its source, but cannot change it.
+- Everyone else only sees the knowledge bases shared with them. They get a read-only page with the **Test search** tab. Source, connection and sharing stay hidden from them.
+
+## Before you start
+
+- Create a read-only connection to the store under **Settings → Knowledge setup**. See [Set up knowledge](/oxidechat/en/admin/knowledge-setup). A connection that is not read-only is refused. If none exists, the Source tab says **There is no read-only connection yet.**
+- Add an embedding model to a provider. It must be the model that built the collection. See [Providers](/oxidechat/en/admin/providers).
+
+## Connect a collection
+
+<Steps>
+  <Step title="Start a new knowledge base">
+    Open **Settings → Knowledge** and click **New knowledge base**. Under **Type**, choose **Search an existing collection**.
+  </Step>
+  <Step title="Name it">
+    Enter a **Name**. Add a **Description** so people and the model know what the collection contains.
+  </Step>
+  <Step title="Open the Source tab">
+    Go to the **Source** tab. It walks you through the steps below.
+  </Step>
+  <Step title="Pick connection and collection">
+    Choose the **1. Connection**, then the **2. Collection**. For pgvector, the collection is a `schema.table`. If the collection has more than one vector, pick the **Vector**. The default is **Default vector**. For pgvector, pick the **Distance** too. Qdrant reports its own.
+  </Step>
+  <Step title="Check the sample records">
+    **3. Sample records** shows a few records as the store returns them, without their vectors. Long text is cut at 500 characters. If the store cannot be read, you see **The collection could not be read**.
+  </Step>
+  <Step title="Map the fields">
+    Under **4. Fields**, choose which field holds the **Text**. Optionally choose the **Title (optional)**, **Link (optional)** and **Section (optional)** fields. Dotted paths such as `metadata.title` reach into nested objects.
+  </Step>
+  <Step title="Add a fixed filter (optional)">
+    Under **5. Fixed filter (optional)**, click **Add condition**, pick a field and enter a value. Click **Reload sample** to see the narrowed records. Only records that match every condition are searched.
+  </Step>
+  <Step title="Choose the embedding model">
+    Under **6. Embedding model**, pick the model that built the collection.
+  </Step>
+  <Step title="Decide who may see what">
+    Under **7. Who may see what?**, choose **Everyone who can use this knowledge base sees everything** or **Each record lists who may see it**. See [Control access per record](#control-access-per-record).
+  </Step>
+  <Step title="Save">
+    Click **Save**. OxideChat sends one test embedding, billed to you, and checks the setup. The page then opens the **Sharing** tab.
+  </Step>
+</Steps>
+
+A new knowledge base is shared with nobody. Until you share it, only people who can manage knowledge can see it or run a test search on it.
+
+### What a filter and a field mapping do
+
+- The fixed filter is added to every search. Use it to split one collection into several knowledge bases, for example `site = HR`.
+- A filter has at most 10 conditions. Each value is a string, a number or a true/false value.
+- On Qdrant, filter values cannot be decimal numbers. Whole numbers work.
+- A record is skipped when its **Text** field is empty or missing.
+- A link is only shown when it starts with `https://` or `http://`.
+- Field paths and the optional field names can be up to 200 characters. The collection name can be up to 255.
+
+## Control access per record
+
+By default, everyone you share the knowledge base with finds every record. OxideChat does not check access rights from the source system.
+
+To check access per record, pick **Each record lists who may see it** and choose the **Field with the access list**. Each record then lists labels in that field, for example `HR Members`. A person finds a record only if they hold at least one of its labels.
+
+<Steps>
+  <Step title="Open the Access tab">
+    Open the knowledge base and go to the **Access** tab, **Who may see what**. It lists the labels found in the collection and how many people hold each.
+  </Step>
+  <Step title="Pick a label">
+    Click a label. The page shows **Who holds** that label.
+  </Step>
+  <Step title="Add holders">
+    Click **Add** and pick teams, roles or users. A team's members and everyone with a role hold the label.
+  </Step>
+  <Step title="Save">
+    Save the page.
+  </Step>
+</Steps>
+
+To add a label that is not in the collection yet, type it in the field with the placeholder **Add a label that isn't in the collection yet**. Labels that are not in the collection show **Not in the collection**.
+
+- A label nobody holds gives nobody access. Its records are found by nobody. The tab shows how many labels have no one assigned.
+- A label can be up to 200 characters.
+- A record without the access field is found by nobody.
+- Holding a label is checked at search time. If someone loses a team or role, the next search already reflects it.
+- On Qdrant, reading the labels from the collection needs a keyword payload index on the field. Without it you see the error, but you can still add labels by hand.
+- Only users with `admin.rag.edit` can change who holds a label.
+- Label access works on top of sharing. A person must also be able to use the knowledge base.
+
+## Share the knowledge base
+
+<Steps>
+  <Step title="Open the Sharing tab">
+    Open the knowledge base and go to the **Sharing** tab, **Who may search it**.
+  </Step>
+  <Step title="Add people">
+    Click **Add** and pick **Everyone**, a team, a role or a user.
+  </Step>
+  <Step title="Confirm a group share">
+    If you share with a whole group, the app asks **Share with a whole group?** when access per record is off. Read the warning and click **Share anyway**.
+  </Step>
+  <Step title="Save">
+    Save the page.
+  </Step>
+</Steps>
+
+- A viewer may search the knowledge base. An editor may also change its name and description. **Everyone** can only be a viewer.
+- Sharing with a person, team or role lets them attach the knowledge base to a chat.
+- Only users with `admin.rag.edit` can share an external knowledge base.
+
+## Limit which models see the content
+
+Use the **Model access** tab to restrict which providers, upstream providers and models may see the content. The limit applies to searches, to every later turn of a chat that holds excerpts, to chat titles and to the image tool.
+
+<Steps>
+  <Step title="Open the Model access tab">
+    Open the knowledge base and go to the **Model access** tab. It shows **No restriction: every model may see the content.** until you pick something.
+  </Step>
+  <Step title="Pick providers and models">
+    Choose **Providers** (every model of a provider) and **Models** (single models, whatever their provider). Use **Search models** to find one.
+  </Step>
+  <Step title="Narrow routing providers (optional)">
+    Under **Upstream providers**, add a provider slug, for example `anthropic`. Requests through a routing provider such as OpenRouter or Cortecs then reach only these upstream providers. Pick that routing provider under **Providers** as well.
+  </Step>
+  <Step title="Save">
+    Click **Save model access**.
+  </Step>
+</Steps>
+
+- Leave everything empty for no restriction.
+- The list must allow the embedding model of the knowledge base. Otherwise saving is refused.
+- Upstream providers without a routing provider in the list are refused.
+- If a chat already holds excerpts and the user picks a model that is not allowed, the chat shows that it contains knowledge this model or provider may not see. The user must pick an allowed model or start a new chat. In the composer, the knowledge base is greyed out for that model.
+- If a listed provider or model was deleted, no model may see the content until you save the list again. The tab shows a warning and offers **Save the list as it is now**.
+- Only users with `admin.rag.edit` can change model access. Others see **Only knowledge admins can change the model access.**
+
+## Run a test search
+
+<Steps>
+  <Step title="Open the Test search tab">
+    Open the knowledge base and go to the **Test search** tab.
+  </Step>
+  <Step title="Enter a question">
+    Type something the collection should answer and click **Search**.
+  </Step>
+  <Step title="Read the hits">
+    Each hit shows its text, title and link. You see the hits a chat would get. The query embedding and reranking are billed to you.
+  </Step>
+</Steps>
+
+If there are no hits, the tab says **No hits.**
+
+### Search as another user
+
+With `admin.rag.edit` you can check what a person would find.
+
+<Steps>
+  <Step title="Pick the person">
+    Next to **Search as**, choose a user. The default is **Myself**.
+  </Step>
+  <Step title="Search">
+    Enter the question and click **Search**.
+  </Step>
+  <Step title="Read the explanation">
+    The page shows exactly the hits this person would get. A line explains why, for example how many of the labels they hold, or that the knowledge base is not shared with them.
+  </Step>
+</Steps>
+
+Every search as someone else is recorded in the audit log. Other users cannot search as someone else. The request is refused.
+
+## Edit or delete
+
+- To change the source, open the **Source** tab, change it and save. Saving checks the setup again and sends another test embedding.
+- To delete, use the delete action on the knowledge base. A dialog titled **Delete this knowledge base?** asks you to confirm. Chats can no longer search it. The collection itself is not touched.
+- You cannot delete a connection while a knowledge base uses it.
+
+## Good to know
+
+- The embedding model must produce vectors with the size of the collection, and the vector must exist. Otherwise saving is refused: **The model's vectors do not have the collection's size. Pick the model that built the collection.** or **The collection has no vector of that name.**
+- A store that cannot be reached, or is re-indexing, shows an error in the test search. It does not break the page.
+- Members who may use the knowledge base can attach it to a chat in the composer. See [Knowledge in chat](/oxidechat/en/chat/knowledge).
+- Embedding of each question is billed to the person who searches.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Set up knowledge" href="/oxidechat/en/admin/knowledge-setup">
+    Create the read-only connection.
+  </Card>
+  <Card title="Knowledge bases" href="/oxidechat/en/workspace/knowledge-bases">
+    How people manage uploaded knowledge bases.
+  </Card>
+  <Card title="Knowledge in chat" href="/oxidechat/en/chat/knowledge">
+    How people attach and use knowledge.
+  </Card>
+  <Card title="Teams" href="/oxidechat/en/admin/teams">
+    Teams you can share with and use as label holders.
+  </Card>
+</CardGroup>
+
+{/* OPEN: Is the settings page reached as Settings → Knowledge (spec URL /settings/knowledge, page title "Knowledge")? Confirm the exact sidebar path. */}
+{/* OPEN: Sharing tab: how is the "Everyone" confirmation shown when access per record is on? Spec only shows it with per-record off; glossary note_per_record suggests people only find labelled records. */}
+{/* OPEN: Does a record whose Qdrant payload lacks the access field never match? Source only states this for pgvector. */}
+{/* OPEN: What is the label of the delete button on a knowledge base? The glossary has only the dialog title "Delete this knowledge base?". */}

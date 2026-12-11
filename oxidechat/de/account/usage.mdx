@@ -1,0 +1,70 @@
+---
+title: "Ihre Nutzung und Ihr Budget"
+description: "Sehen Sie, wie viel Sie genutzt haben und wie viel von Ihrem Budget noch übrig ist."
+---
+
+OxideChat zeigt Ihre eigene Nutzung auf der Seite **Meine Nutzung** und Ihr verbleibendes Budget in der Seitenleiste. Nutzen Sie beides, um zu sehen, wofür Sie Geld ausgeben, und um nicht mitten in einem Gespräch ohne Budget dazustehen.
+
+## Ihr Budget in der Seitenleiste ansehen
+
+Wenn ein Budget für Sie gilt, wird der verbleibende Betrag in dem Menü angezeigt, das sich öffnet, wenn Sie unten in der Seitenleiste auf Ihren Namen klicken. Er erscheint unter **Budgets** mit dem Text "{amount} übrig" (zum Beispiel "$12.50 übrig") und einem Balken darunter.
+
+- Wenn mehrere Budgets für Sie gelten, wird der kleinste verbleibende Betrag angezeigt. Der Balken zeigt das Budget, das Sie am stärksten genutzt haben.
+- Wenn Sie 90 % oder mehr eines Budgets verbraucht haben, werden der Balken und der Betrag rot.
+- Wenn kein Budget für Sie gilt, wird nichts angezeigt.
+
+## Das Budget in der Seitenleiste sichtbar halten
+
+<Steps>
+  <Step title="Menü öffnen">
+    Klicken Sie unten in der Seitenleiste auf Ihren Namen.
+  </Step>
+  <Step title="Budget anheften">
+    Klicken Sie auf die Pin-Schaltfläche neben dem verbleibenden Betrag (**In der Seitenleiste anheften**). Das Budget wird aus dem Menü entfernt und bleibt oberhalb Ihres Namens.
+  </Step>
+  <Step title="Budget wieder lösen">
+    Klicken Sie auf die Pin-Schaltfläche des angehefteten Budgets (**Von der Seitenleiste lösen**). Es wird wieder in das Menü verschoben.
+  </Step>
+</Steps>
+
+Ihre Auswahl wird in diesem Browser gespeichert und bleibt erhalten, wenn Sie die Seite neu laden. Das angeheftete Budget wird ausgeblendet, solange die Seitenleiste auf Symbole reduziert ist.
+
+## Ihre Nutzung prüfen
+
+<Steps>
+  <Step title="Einstellungen öffnen">
+    Klicken Sie unten in der Seitenleiste auf Ihren Namen und dann auf **Einstellungen**.
+  </Step>
+  <Step title="Ihre Nutzungsseite öffnen">
+    Klicken Sie auf **Meine Nutzung**. Die Seite trägt den Titel **Meine Nutzung** und die Beschreibung "Token- und Ausgabentrends prüfen".
+  </Step>
+  <Step title="Einen Zeitraum wählen">
+    Verwenden Sie den Datumsfilter, um den gewünschten Zeitraum auszuwählen.
+  </Step>
+  <Step title="Ansichten wechseln">
+    Verwenden Sie die Tabs **Übersicht**, **Trends** und **Erkunden**, um Ihre Nutzung auf unterschiedliche Weise zu betrachten, zum Beispiel Ihre Gesamtkosten, die Nutzung nach Modell und die Ausgaben im Zeitverlauf.
+  </Step>
+</Steps>
+
+Die Seite zeigt nur Ihre eigene Nutzung.
+
+## Gut zu wissen
+
+- Ihr verbleibendes Budget wird nach jeder Antwort aktualisiert, die Sie in einem Chat erhalten.
+- Wenn das Laden der Nutzungsdaten fehlschlägt, erscheint eine Fehlermeldung.
+- Wenn ein Budget, das Modelle sperrt, aufgebraucht ist, werden diese Modelle in der Modellauswahl mit **Budget erreicht** markiert.
+- Budgets werden von Administratoren festgelegt. Siehe [Budgets](/oxidechat/de/admin/budgets).
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Ihr Profil" href="/oxidechat/de/account/profile">
+    Verwalten Sie Ihre Kontodaten.
+  </Card>
+  <Card title="Budgets" href="/oxidechat/de/admin/budgets">
+    So legen Administratoren Ausgabenlimits fest.
+  </Card>
+</CardGroup>
+
+{/* OPEN: What exactly happens when a budget is used up and set to block: are chat requests rejected, and until when (reset or admin change)? The frontend only shows a "Budget reached" marker in the model picker. Server behaviour is not in the sources. */}
+{/* OPEN: What happens when a budget is set to warn? The sources show the option but not its effect. */}

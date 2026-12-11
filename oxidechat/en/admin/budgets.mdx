@@ -1,0 +1,204 @@
+---
+title: "Budgets"
+description: "Limit what users, teams and API keys can spend, and reset spend when needed."
+---
+
+A budget is a spending cap in USD. You create it once, then assign it to users and teams. OxideChat adds up the cost of each person's requests and acts when the cap is reached. You can block requests, warn, or let them through.
+
+## Who can use it
+
+- **View budgets and spend** (`admin.budgets.view`): see all four tabs.
+- **Manage budgets and their assignments** (`admin.budgets.edit`): create, change, delete, assign and reset budgets.
+
+Without the edit permission, the fields are read-only and the **Create budget**, **Reset** and delete buttons are hidden.
+
+Open **Settings → Budgets**. The four tabs are **Users**, **Teams**, **Budgets** and **History**. **Refresh** reloads the numbers.
+
+## Create a budget
+
+<Steps>
+  <Step title="Open the dialog">
+    Click **Create budget**.
+  </Step>
+  <Step title="Fill in the basics">
+    Enter a **Name** and an **Amount**. The amount must be greater than zero. The defaults are 10.0000, **Kind** pooled and **Interval** monthly.
+  </Step>
+  <Step title="Choose kind and interval">
+    Pick a **Kind** (`pooled` or `per_user`) and an **Interval** (`daily`, `weekly`, `monthly` or `total`).
+  </Step>
+  <Step title="Create it">
+    Click **Create**. The new budget opens on the **Budgets** tab.
+  </Step>
+</Steps>
+
+A new budget uses the `calendar` reset, the `block` action and is enabled. It limits nobody until you assign it.
+
+## Edit a budget
+
+<Steps>
+  <Step title="Select the budget">
+    On the **Budgets** tab, click a budget in the list. Each entry shows its action, amount, kind and interval.
+  </Step>
+  <Step title="Change the settings">
+    Under **Settings**, change any of these:
+    - **Name**, **Amount** and **Description**
+    - **Kind**: `pooled` or `per_user`
+    - **Interval**: `daily`, `weekly`, `monthly` or `total`
+    - **Reset**: `calendar`, `rolling` or `anchored`
+    - **Action**: `block`, `warn` or `allow`
+    - **Enabled**: a disabled budget is ignored everywhere.
+  </Step>
+  <Step title="Save">
+    Save the page. The toast reads **Budget saved**.
+  </Step>
+</Steps>
+
+To delete a budget, click the trash button next to **Settings**. Its assignments go with it.
+
+### Kind
+
+| Kind | Effect on a team | Effect on a user |
+| --- | --- | --- |
+| `pooled` | All members draw from the same amount. | The user has the amount alone. |
+| `per_user` | Each member gets the full amount for themselves. | Counts only this user's own spend. |
+
+### Interval and reset
+
+The interval sets the length of a budget period. `total` never ends.
+
+| Reset | Behaviour |
+| --- | --- |
+| `calendar` | The period starts at midnight UTC: today for `daily`, Monday for `weekly`, the 1st of the month for `monthly`. Spend starts again from zero at the next boundary. |
+| `rolling` | Counts spend of the last 1, 7 or 30 days (`daily`, `weekly`, `monthly`). There is no fixed reset date; the tabs show **Rolling window**. |
+| `anchored` | Periods of 1, 7 or 30 days counted from the day the budget was assigned. |
+
+With `total`, spend is never reset automatically. The tabs show **No reset**, or **Rolling window** if the reset is `rolling`.
+
+### Action
+
+| Action | When the budget is used up |
+| --- | --- |
+| `block` | Requests that cost money are rejected. |
+| `warn` | Requests still go through, but the budget is flagged as exceeded. |
+| `allow` | Nothing happens. The budget only tracks spend. |
+
+## Assign a budget
+
+<Steps>
+  <Step title="Select the budget">
+    Click the budget on the **Budgets** tab.
+  </Step>
+  <Step title="Add users and teams">
+    In **Assignments**, add the users and teams the budget applies to. The list shows what each assignment does, for example "All members draw from the same amount".
+  </Step>
+  <Step title="Save">
+    Save the page. Spend counts against the budget from the next request.
+  </Step>
+</Steps>
+
+<Note>
+A user or team has at most one `pooled` and one `per_user` budget. Assigning a budget replaces the current budget of the same kind. A person can still have several budgets at once: their own, one for each team, and one per kind.
+</Note>
+
+Until a budget has assignments, the page shows **This budget does not limit anyone yet**.
+
+## Watch spend
+
+<Tabs>
+  <Tab title="Users">
+    Lists every user with their teams, **Effective budgets**, **Used** and **Remaining**. Use **Search users** to filter by name or team. A user without budgets shows **No limit**. A remaining amount of zero is shown in red.
+
+    Click the arrow on a row to see each budget with its source (**user budget** or **team budget**), spent, amount, remaining and next reset.
+  </Tab>
+  <Tab title="Teams">
+    Lists each team that has a budget, with its members, used and remaining amounts, and each budget with its number of **affected** users. For a `per_user` budget the remaining amount is the amount times the number of members, minus what they spent.
+  </Tab>
+  <Tab title="History">
+    Shows the last 100 resets: **Reset at**, **Scope**, **Budget**, **Reason**, **Kind** and **Reset by**.
+  </Tab>
+</Tabs>
+
+A user's detail page also shows their budgets and links here with **Manage budgets**.
+
+## Reset spend
+
+A reset starts the accounting over from now. Usage history is kept.
+
+<Steps>
+  <Step title="Choose what to reset">
+    Click **Reset** on a user row, a team, or the small reset button on a single budget. For a user with several budgets, the row button resets all of them. With exactly one budget, it resets only that one.
+  </Step>
+  <Step title="Pick the kind">
+    Under **Kind**, choose **All kinds**, `pooled` or `per_user`.
+  </Step>
+  <Step title="Add a reason">
+    Optionally add a **Reason**. It goes to the audit log.
+  </Step>
+  <Step title="Confirm">
+    Click **Reset**. The toast reads **Budget reset**, and the reset appears on **History**.
+  </Step>
+</Steps>
+
+A reset moves the start of the period forward only. If the regular period began later, the regular period start applies.
+
+## What counts against a budget
+
+A budget counts the cost of requests made with a priced model:
+
+- Chat messages sent by the user.
+- Chat title generation after the first reply. It counts for the user who wrote the message.
+- Subagents started by a message, and their titles. Each counts for the user who wrote the message.
+- Knowledge indexing and searches, including OCR. If the budget runs out, indexing stops.
+- The image generation tool.
+- Guardrail checks and **Test** requests on the Guardrails page. They are real model requests billed to the person who runs them.
+- API requests through the Gateway.
+
+Models without a price do not count and are never blocked.
+
+Before a request runs, OxideChat reserves a conservative estimate of its cost. So with `block`, many requests at the same time can overshoot the cap by about one request. When the request ends, the actual cost replaces the estimate.
+
+If a person has several budgets, every one must have room. One exhausted `block` budget rejects the request.
+
+## What users see when a budget is used up
+
+- With `block`, Gateway requests fail with the error **Budget exceeded for this model**. In Chat, a message to a priced model fails with the same text. Priced models stay unavailable until the budget resets or you raise it.
+- With `warn`, requests continue.
+- While a user's budget blocks requests, the **API keys** page shows **Your budget is exhausted**. Requests are rejected until the budget resets or an administrator raises it.
+- If budget checking is down, requests fail with **Budget enforcement is temporarily unavailable**.
+- The sidebar menu shows a budget meter with the remaining amount, for example "$4.20 left". Users can pin it to the sidebar with **Pin to sidebar**.
+
+## Budgets for API keys and service accounts
+
+Budgets for a single API key are set on the key itself in the developer area, not on this page. They do not appear in the list on the **Budgets** tab.
+
+- A user's key counts against the user's budgets and the key's own budget.
+- A service-account key has no user. It belongs to a team. Only that key's budgets and the team's `pooled` budgets apply. A team's `per_user` budgets do not apply to service-account keys.
+- A key's spend counts against the team's pooled budget.
+
+## Good to know
+
+- Changes to budgets and assignments apply from the next request and are written to the audit log.
+- Disabled budgets are not listed in the Users and Teams tabs and are not enforced.
+- The Users tab lists every user, with or without a budget.
+- If you leave a budget with unsaved changes, you are asked to confirm discarding them.
+- Amounts are in USD with up to four decimals.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Teams" href="/oxidechat/en/admin/teams">
+    Manage team members and their access.
+  </Card>
+  <Card title="Users" href="/oxidechat/en/admin/users">
+    See the budgets that apply to one person.
+  </Card>
+  <Card title="Roles" href="/oxidechat/en/admin/roles">
+    Grant the budget permissions.
+  </Card>
+  <Card title="Model pricing" href="/oxidechat/en/admin/model-pricing">
+    Set the prices that budgets count.
+  </Card>
+</CardGroup>
+
+{/* OPEN: Is the amount in the create dialog limited to the "Amount (USD)" currency, or can the currency differ? The admin page labels it only "Amount". */}
+{/* OPEN: Which budget does the sidebar meter show when a user has several budgets? */}

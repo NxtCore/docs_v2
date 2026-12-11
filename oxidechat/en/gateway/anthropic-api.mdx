@@ -1,0 +1,107 @@
+---
+title: "Anthropic Messages API"
+description: "Call OxideChat models with the Anthropic Messages format and an x-api-key header."
+---
+
+The Gateway speaks the Anthropic Messages format under `/anthropic/v1`. Use it with Anthropic SDKs and tools such as Claude Code. Your request goes through the same key checks, limits and usage logging as the other Gateway endpoints.
+
+## Endpoints
+
+Base URL: `https://your-oxidechat-host/anthropic/v1`
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `POST` | `/messages` | Send a Messages request. |
+| `GET` | `/models` | List the models your key can call. |
+
+Any other path returns a not-found error. A wrong method on a known path returns a method-not-allowed error. Both use the Anthropic error shape.
+
+## Authenticate
+
+Send your Gateway API key in the `x-api-key` header, as Anthropic clients do. `Authorization: Bearer YOUR_API_KEY` works too. If both headers are present, `Authorization` is used.
+
+## Send a message
+
+<CodeGroup>
+```bash curl
+curl https://your-oxidechat-host/anthropic/v1/messages \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "content-type: application/json" \
+  -d '{
+    "model": "MODEL_ID",
+    "max_tokens": 256,
+    "messages": [{"role": "user", "content": "Hello"}]
+  }'
+```
+</CodeGroup>
+
+<ParamField body="model" type="string" required>
+  A model ID from `GET /models`. Without it the request fails with a 400 error.
+</ParamField>
+
+<ParamField body="stream" type="boolean">
+  Set to `true` to stream the answer.
+</ParamField>
+
+The body follows the Anthropic Messages format. The Gateway swaps the model you name for the model behind it and forwards the rest.
+
+<Info>
+The `anthropic-version` and `anthropic-beta` headers are forwarded unchanged.
+</Info>
+
+## List models
+
+```bash
+curl https://your-oxidechat-host/anthropic/v1/models \
+  -H "x-api-key: YOUR_API_KEY"
+```
+
+The response uses the Anthropic Models API shape:
+
+<ResponseField name="data" type="array">
+  One entry per model: `type` (always `model`), `id`, `display_name` (same as `id`) and `created_at` (always `1970-01-01T00:00:00Z`).
+</ResponseField>
+<ResponseField name="has_more" type="boolean">
+  Always `false`. There is no paging.
+</ResponseField>
+<ResponseField name="first_id" type="string">
+  The first model ID in the list.
+</ResponseField>
+<ResponseField name="last_id" type="string">
+  The last model ID in the list.
+</ResponseField>
+
+## Errors
+
+Errors use the Anthropic error body, also when the Gateway itself refuses the request (bad key, missing permission, limit reached). The `type` follows the HTTP status:
+
+| Status | Error type |
+| --- | --- |
+| 400, 422 | `invalid_request_error` |
+| 401 | `authentication_error` |
+| 402 | `billing_error` |
+| 403 | `permission_error` |
+| 404 | `not_found_error` |
+| 413 | `request_too_large` |
+| 429 | `rate_limit_error` |
+| 503, 529 | `overloaded_error` |
+| 504 | `timeout_error` |
+| anything else | `api_error` |
+
+## Good to know
+
+- `/models` lists only chat models. Other model types are left out.
+- Presets are not listed, and `/messages` does not apply them. Use a model ID, not a preset.
+- A request body can be up to 32 MiB.
+- `/models` and `/messages` need different key scopes. `/models` needs **List models and read gateway metadata** (`inference:read`). `/messages` needs **Run chat completions and responses** (`inference:write`). A key without the write scope gets a 403 `permission_error` from `/messages`.
+- Requests count toward usage and limits like other Gateway calls.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Connect clients" href="/oxidechat/en/gateway/connect-clients">Set up Claude Code and other tools.</Card>
+  <Card title="API keys" href="/oxidechat/en/gateway/api-keys">Create and manage Gateway keys.</Card>
+  <Card title="Chat API" href="/oxidechat/en/gateway/chat-api">The OpenAI-compatible endpoints.</Card>
+  <Card title="Gateway models" href="/oxidechat/en/gateway/gateway-models">Which models a key can use.</Card>
+</CardGroup>

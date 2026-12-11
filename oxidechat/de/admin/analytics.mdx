@@ -1,0 +1,81 @@
+---
+title: "Analysen und Nutzung"
+description: "Token-Verbrauch, Kosten und Anfragenzahl über alle Benutzer, Modelle und API-Schlüssel prüfen."
+---
+
+Die Analysen-Seite zeigt, was OxideChat über einen Zeitraum verbraucht hat: Tokens, Kosten und Anzahl der Anfragen. Nutzen Sie sie, um zu sehen, welche Modelle, Benutzer und API-Schlüssel Ihre Ausgaben verursachen.
+
+## Wer sie nutzen kann
+
+Sie benötigen die Berechtigung **Nutzungsanalysen aller ansehen** (`admin.analytics.view`). Benutzer ohne diese Berechtigung sehen nur ihre eigene Nutzung unter **Meine Nutzung**.
+
+## Die Analysen-Seite öffnen
+
+<Steps>
+  <Step title="Einstellungen öffnen">
+    Klicken Sie auf das Zahnrad in der Seitenleiste.
+  </Step>
+  <Step title="Analysen öffnen">
+    Gehen Sie zu **Einstellungen → Analysen**.
+  </Step>
+  <Step title="Zeitraum auswählen">
+    Verwenden Sie den Datumsfilter oben rechts. Die Voreinstellungen sind **Letzte 7 Tage**, **Letzte 30 Tage**, **Letzte 90 Tage**, **Diesen Monat**, **Letzten Monat** und **Dieses Jahr**. Wählen Sie **Benutzerdefinierter Zeitraum** und legen Sie Start- und Enddatum im Kalender fest. Die Zahlen aktualisieren sich für den neuen Zeitraum.
+  </Step>
+  <Step title="Tabs wechseln">
+    Verwenden Sie **Übersicht**, **Trends** und **Erkunden**, um dieselben Daten auf unterschiedliche Weise zu betrachten.
+  </Step>
+</Steps>
+
+## Einen Benutzer ansehen
+
+Standardmäßig zeigt die Seite **Alle Benutzer**. Um sie einzuschränken, öffnen Sie die Benutzerauswahl neben dem Datumsfilter, suchen Sie nach Benutzername oder E-Mail-Adresse und wählen Sie einen Benutzer aus. Der Seitentitel wechselt auf diesen Benutzer, und alle Zahlen beziehen sich nur auf dessen Anfragen. Wählen Sie **Alle Benutzer**, um zurückzukehren.
+
+Wenn Sie alle Benutzer ansehen, zeigt die Seite außerdem Aufschlüsselungen nach Benutzer und nach API-Schlüssel. Anfragen ohne Benutzer, etwa Anfragen von einem Dienstkonto-Schlüssel, werden unter **Servicekonten** aufgeführt.
+
+## Bedeutung der Kennzahlen
+
+| Kennzahl | Bedeutung |
+| --- | --- |
+| Eingabe-, Ausgabe- und Reasoning-Tokens | Tokens, die an das Modell gesendet wurden, Tokens, die es zurückgegeben hat, und Tokens, die es für das Nachdenken verbraucht hat. |
+| Kosten | Gesamtkosten der Anfragen, berechnet anhand Ihrer Modellpreise. |
+| Anfragen | Anzahl der Anfragen im Zeitraum. |
+
+Unter **Erkunden** können Sie die Kennzahlen nach Modell oder Benutzer gruppieren. Zeilen sind nach Kosten sortiert, die teuersten zuerst. Tageszeilen sind nach Datum sortiert.
+
+## Anfragetypen
+
+Jede Anfrage wird mit einem Typ erfasst, der angibt, woher sie stammt. Die Analysen-Seite addiert alle Typen. Sie teilt die Zahlen nicht nach Typ auf. Es gibt diese Typen:
+
+| Typ | Herkunft |
+| --- | --- |
+| `chat` | Eine Nachricht in einem Chat. |
+| `title` | Erzeugen eines Chat-Titels. |
+| `arena` | Eine Runde eines Arena-Presets. |
+| `subagent` | Eine Anfrage eines Subagenten. |
+| `image` | Bilderzeugung. |
+| `guard` | Eine Guardrails-Prüfung einer Nachricht. |
+| `guard_test` | Ein Testlauf in den Guardrails-Einstellungen. |
+| `rag_query` | Durchsuchen einer Wissensdatenbank oder Neusortieren ihrer Ergebnisse. |
+| `rag_ingest` | Indexieren eines Dokuments in einer Wissensdatenbank. |
+| `rag_setup` | Testen eines Embedding-Modells bei der Einrichtung einer Wissensdatenbank. |
+| `rag_ocr` | Lesen eines Dokuments mit OCR. |
+| `gateway.chat`, `gateway.responses`, … | Anfragen über das Gateway, benannt nach der Gateway-Route. |
+
+## Gut zu wissen
+
+- Ohne Datumsangaben umfasst der Zeitraum die letzten 30 Tage bis jetzt.
+- Zeilen eines gelöschten Modells werden als `[deleted]` angezeigt.
+- Die Zeile eines Benutzers zeigt den Benutzernamen, oder die E-Mail-Adresse, falls kein Benutzername vorhanden ist.
+- Die Nutzungshistorie bleibt erhalten, wenn Sie ein Budget zurücksetzen. Siehe [Budgets](/oxidechat/de/admin/budgets).
+- Guardrails-Prüfungen und Arbeit an Wissensdatenbanken kosten wie jede andere Anfrage Geld und fließen deshalb in die Summen ein.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Budgets" href="/oxidechat/de/admin/budgets">
+    Ausgaben pro Benutzer, Team oder API-Schlüssel begrenzen.
+  </Card>
+</CardGroup>
+
+{/* OPEN: usage_events.user_id is cleared when a user is deleted, so their requests probably appear under Service accounts. Is that intended? What happens to requests from a deleted API key? */}
+{/* OPEN: The store loads team totals, but no tab shows them. Should this page have a team breakdown? */}

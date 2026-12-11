@@ -1,0 +1,124 @@
+---
+title: "Managing presets and arenas"
+description: "Rename or turn off any preset in the installation, create arenas that compare models in blind tests, and read arena results."
+---
+
+A preset is a model with its own instructions and settings. An arena is a blind test: every message goes to 2 to 5 models, users pick the better answer, and the chat continues with it. As an admin you can see every preset in the installation, rename or turn off any of them, and set up arenas.
+
+## Who can use it
+
+- **View all presets of the installation** (`admin.presets.view`) shows the **All presets** tab on the **Presets** settings page.
+- **Manage installation presets and rename or turn off any preset** (`admin.presets.edit`) adds the switch and the actions menu to each row.
+- Arenas have their own page, **Settings → Arenas**. The **Create arena** button appears if you can own presets for the organization or for at least one team.
+
+## Turn a preset off or on
+
+<Steps>
+  <Step title="Open the list">
+    Go to **Settings → Presets** and open the **All presets** tab.
+  </Step>
+  <Step title="Find the preset">
+    Type in **Search by name or ID**. You can also filter by scope (**All scopes**, **Personal**, **Team**, **Organization**) and, when presets belong to teams, by team (**All teams**).
+  </Step>
+  <Step title="Flip the switch">
+    Use the **Enabled** switch on the row. A toast confirms **Preset updated**.
+  </Step>
+</Steps>
+
+## Change a preset's ID
+
+<Steps>
+  <Step title="Open the actions menu">
+    On the preset's row, open the **Actions** menu (the three dots).
+  </Step>
+  <Step title="Choose Change ID">
+    Click **Change ID**.
+  </Step>
+  <Step title="Enter the new ID">
+    Type the new ID after the fixed prefix. Use lowercase letters, digits and hyphens, with slashes between parts. Each part starts and ends with a letter or digit. The field holds up to 64 characters.
+  </Step>
+  <Step title="Save">
+    Click **Save**. The button stays off while the ID is invalid or unchanged.
+  </Step>
+</Steps>
+
+Changing an ID frees the old one for another preset. Apps that call the preset by its old ID will stop working.
+
+The **Actions** menu also has **Edit** for team and organization presets. It opens the preset's editor. Personal presets have no **Edit** entry; you can only turn them off or change their ID.
+
+## Create an arena
+
+<Steps>
+  <Step title="Open Arenas">
+    Go to **Settings → Arenas** and click **Create arena**.
+  </Step>
+  <Step title="Fill in General Info">
+    Enter a name in **General Info**. Then open the **Sharing** tab and choose the owner: a team or the organization. You cannot change the owner later. Arenas cannot be personal.
+  </Step>
+  <Step title="Add models">
+    On the **Models** tab, choose between 2 and 5 different models with **Add model**. Remove one with **Remove model**. Every model answers each message, in a random order.
+  </Step>
+  <Step title="Set options">
+    On the **Options** tab, set **Stream answers** and **Show reasoning** (see below).
+  </Step>
+  <Step title="Save">
+    Click **Save**. A toast confirms **Preset saved**.
+  </Step>
+</Steps>
+
+If the models are not valid, saving shows **Choose 2 to 5 models.** or **Each model can only be in the arena once.** If no owner is chosen it shows **Choose a team or the organization as owner.**
+
+The editor also has **Sharing**, **Instructions** and **Parameters** tabs, like a preset. An arena has no base model, levels, tools, knowledge or starters.
+
+### Arena options
+
+| Option | Effect |
+| --- | --- |
+| **Stream answers** | On by default. Answers appear while they are written. When off, all answers appear together once every model is done, so speed gives nothing away. |
+| **Show reasoning** | Off by default. Shows the models' reasoning before the pick. Reasoning styles can give a model away. |
+
+## Manage the arena list
+
+**Settings → Arenas** lists every arena you can see, with its owner (**Organization** or a team name) and **Blind test · N models**. Click a row to edit it.
+
+- The **Enabled** switch turns an arena on or off. It appears only on arenas you can edit.
+- A red badge shows when an arena cannot be used: **Disabled** (the arena is switched off), **Base model unavailable** or **No access to the base model**.
+- If an administrator turned an arena off, only someone who can own presets for the whole organization can turn it on again. For everyone else the switch is locked.
+- Arenas do not show in the **All presets** tab. They only appear on the **Arenas** page.
+
+## Read arena results
+
+<Steps>
+  <Step title="Open the arena">
+    Go to **Settings → Arenas** and click the arena.
+  </Step>
+  <Step title="Open Results">
+    Open the **Results** tab. It is not shown while you are creating a new arena.
+  </Step>
+</Steps>
+
+The table counts how often users picked each model in decided rounds. It has the columns **Model**, **Rounds**, **Wins** and **Win rate** (as a whole percentage). Before anyone has decided a round, it shows **No decided rounds yet.**
+
+## Good to know
+
+- Users find arenas in the model picker under **Arenas**. Users do not see which model wrote which answer until they pick one.
+- When a user picks an answer, the chat continues with that model.
+- If you turn **Stream answers** off, a user can only pick once every model has finished.
+- A preset that an admin turned off stays saved but cannot be picked.
+- If the results cannot be loaded, the tab shows **The results could not be loaded.**
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Presets" href="/oxidechat/en/workspace/presets">
+    How users create and share presets.
+  </Card>
+  <Card title="Arenas in chat" href="/oxidechat/en/chat/arenas">
+    How users run a blind test.
+  </Card>
+  <Card title="Roles" href="/oxidechat/en/admin/roles">
+    Grant the preset permissions.
+  </Card>
+</CardGroup>
+
+{/* OPEN: Who can edit an arena that belongs to a team? The code allows team managers and users it is shared with as editors; no permission name is shown for this. Should the page name them? */}

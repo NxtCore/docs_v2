@@ -1,0 +1,158 @@
+---
+title: "Gateway-Steuerung"
+description: "Verwalten Sie jeden API-Schlüssel, Ratenlimits pro Team und den Gateway-Zugriff der gesamten Installation und prüfen Sie das Audit-Protokoll."
+---
+
+Die Gateway-Steuerung bietet Admins einen Ort, um das Gateway für die gesamte Installation zu überwachen. Sie sehen alle API-Schlüssel, deaktivieren oder widerrufen einen Schlüssel, legen Ratenlimits und ein Limit für gleichzeitige Anfragen pro Team fest, schalten den Gateway-Zugriff für ein Team ein oder aus und lesen das Audit-Protokoll.
+
+Öffnen Sie sie unter **Entwickler → Gateway-Steuerung**. Sie hat vier Tabs: **API-Schlüssel**, **Teams**, **Audit-Protokoll** und **Ereignisse**.
+
+## Wer sie nutzen kann
+
+| Berechtigung | Was sie erlaubt |
+| --- | --- |
+| `admin.developer.view` | Die Tabs **API-Schlüssel**, **Teams** und **Ereignisse** sehen, Schlüsseldetails und Anfrage-Metadaten |
+| `admin.developer.keys.edit` | Jeden API-Schlüssel deaktivieren, aktivieren oder widerrufen |
+| `admin.developer.limits.edit` | Die Ratenlimits und das Limit gleichzeitiger Anfragen eines Teams bearbeiten |
+| `admin.developer.access.edit` | Den Gateway-Zugriff für ein ganzes Team ein- oder ausschalten |
+| `admin.developer.audit.view` | Den Tab **Audit-Protokoll** sehen |
+
+Sie sehen nur die Tabs, die Ihre Berechtigungen erlauben. Ohne die passende Bearbeitungsberechtigung sind die Aktionsschaltflächen bei Schlüsseln ausgeblendet und bei Teams ausgegraut.
+
+## API-Schlüssel finden
+
+<Steps>
+  <Step title="Öffnen Sie die Schlüsselliste">
+    Gehen Sie zu **Entwickler → Gateway-Steuerung**. Der Tab **API-Schlüssel** listet Schlüssel aus allen Teams. Jede Zeile zeigt den Namen, den Schlüsselpräfix und die letzten vier Zeichen, den **Besitzer**, das **Team**, den **Status**, **Läuft ab** und **Zuletzt verwendet**.
+  </Step>
+  <Step title="Filtern Sie die Liste">
+    Geben Sie in **Suche** (Name, Schlüsselpräfix, Besitzer oder Team) ein und drücken Sie die Eingabetaste. Sie können auch nach **Team**, **Status** (**Aktiv**, **Deaktiviert**, **Abgelaufen**, **Widerrufen**), **Läuft ab vor** und **Zuletzt verwendet vor** filtern. Aktivieren Sie **Nie verwendet**, um nur Schlüssel anzuzeigen, die nie verwendet wurden.
+  </Step>
+  <Step title="Blättern Sie durch die Ergebnisse">
+    Nutzen Sie **Vorherige** und **Nächste** unter der Tabelle. Klicken Sie auf **Aktualisieren**, um die Liste neu zu laden.
+  </Step>
+</Steps>
+
+Schlüssel, die keiner Person gehören, zeigen **Service-Account** als Besitzer.
+
+## Einen Schlüssel prüfen
+
+<Steps>
+  <Step title="Klicken Sie auf Schlüssel prüfen">
+    Klicken Sie in der Zeile auf das Augensymbol. Ein Dialog öffnet sich.
+  </Step>
+  <Step title="Lesen Sie die Details">
+    Der Dialog zeigt Besitzer, Team, Schlüssel, Status, Ablauf und letzte Verwendung. Unter **Wirksame Limits** sehen Sie die **Team**-Limits und die **Schlüssel**-Limits nebeneinander, jeweils mit Limit gleichzeitiger Anfragen und Ratenregeln. **Budgets** listet jedes zutreffende Budget mit ausgegebenem und Gesamtbetrag, markiert mit **ausgeschöpft**, wenn es aufgebraucht ist. **Nutzung** zeigt **Anfragen**, **Fehler**, **Tokens ein / aus** und **Kosten**. **Letzte Anfragen** listet das Modell, den Status und die Zeit.
+  </Step>
+</Steps>
+
+Der geheime Teil eines Schlüssels wird nie angezeigt. Ist der Gateway-Zugriff für das Team ausgeschaltet, weist der Dialog darauf hin.
+
+## Einen Schlüssel deaktivieren, aktivieren oder widerrufen
+
+<Steps>
+  <Step title="Klicken Sie auf das Aktionssymbol">
+    Klicken Sie in der Zeile des Schlüssels auf **Deaktivieren**, **Aktivieren** oder **Widerrufen**. Diese Symbole benötigen `admin.developer.keys.edit`.
+  </Step>
+  <Step title="Fügen Sie einen Grund hinzu">
+    Schreiben Sie optional eine Notiz in **Grund**. Sie landet im Audit-Protokoll. Die Grenze liegt bei 500 Zeichen.
+  </Step>
+  <Step title="Bestätigen Sie">
+    Klicken Sie zur Bestätigung auf **Deaktivieren**, **Aktivieren** oder **Widerrufen**. Die App zeigt **Schlüssel aktualisiert**. Schlägt es fehl, sehen Sie **Der Schlüssel konnte nicht aktualisiert werden**.
+  </Step>
+</Steps>
+
+- **Deaktivieren**: Anfragen mit dem Schlüssel werden abgewiesen, bis Sie ihn wieder aktivieren.
+- **Aktivieren**: Anfragen mit dem Schlüssel werden wieder angenommen.
+- **Widerrufen**: Dauerhaft. Der Schlüssel kann nie wieder verwendet werden.
+
+<Warning>
+Ein Widerruf kann nicht rückgängig gemacht werden. Deaktivieren Sie den Schlüssel stattdessen, wenn Sie ihn vielleicht wieder brauchen.
+</Warning>
+
+Ein widerrufener Schlüssel zeigt außer **Schlüssel prüfen** keine Aktionssymbole.
+
+## Die Limits eines Teams bearbeiten
+
+<Steps>
+  <Step title="Öffnen Sie den Tab Teams">
+    Jede Zeile zeigt das Team, seine Schlüssel (zum Beispiel „2 aktiv von 5“), eine Zusammenfassung der Limits (Regeln und Gleichzeitigkeit) und den Schalter für den Gateway-Zugriff.
+  </Step>
+  <Step title="Klicken Sie auf Limits bearbeiten">
+    Ein Dialog mit dem Titel **Gateway-Limits für {team}** öffnet sich. Die Regeln und das Limit gelten für jeden Schlüssel des Teams.
+  </Step>
+  <Step title="Legen Sie das Limit gleichzeitiger Anfragen fest">
+    Geben Sie eine Zahl (1 oder mehr) in **Limit gleichzeitiger Anfragen** ein. Lassen Sie das Feld leer, wenn es kein Limit geben soll.
+  </Step>
+  <Step title="Fügen Sie Ratenregeln hinzu">
+    Klicken Sie auf **Regel hinzufügen**. Legen Sie für jede Regel **Endpunkte** (**Inferenz** oder **Hilfsfunktionen**), **Metrik** (**Anfragen** oder **Tokens**), **Kapazität** und **Auffüllung (Sekunden)** fest. Eine neue Regel startet mit 60 Anfragen pro 60 Sekunden für **Inferenz**. Klicken Sie auf das Papierkorbsymbol, um eine Regel zu entfernen.
+  </Step>
+  <Step title="Speichern">
+    Fügen Sie optional einen **Grund** hinzu und klicken Sie auf **Speichern**. Die App zeigt **Team-Limits gespeichert** oder bei Fehler **Die Team-Limits konnten nicht gespeichert werden**.
+  </Step>
+</Steps>
+
+Beim Speichern wird die gesamte Regelliste und das Limit des Teams durch den Inhalt des Dialogs ersetzt.
+
+## Gateway-Zugriff für ein Team ein- oder ausschalten
+
+<Steps>
+  <Step title="Schalter umlegen">
+    Nutzen Sie im Tab **Teams** den Schalter in der Spalte **Gateway-Zugriff** (**An** / **Aus**).
+  </Step>
+  <Step title="Grund hinzufügen und bestätigen">
+    Der Dialog fragt „Gateway-Zugriff für {team} abschalten?“ oder „Gateway-Zugriff für {team} einschalten?“. Fügen Sie optional einen **Grund** hinzu und klicken Sie dann auf **Abschalten** oder **Einschalten**.
+  </Step>
+</Steps>
+
+Ist der Zugriff aus, wird jeder API-Schlüssel des Teams abgewiesen, bis Sie ihn wieder einschalten. Die Schlüssel selbst werden nicht verändert.
+
+## Das Audit-Protokoll lesen
+
+<Steps>
+  <Step title="Öffnen Sie den Tab Audit-Protokoll">
+    Sie benötigen `admin.developer.audit.view`.
+  </Step>
+  <Step title="Filtern">
+    Wählen Sie eine **Kategorie**: **Schlüssel**, **Limits**, **Budget**, **Modellrichtlinie** oder **Zugriff**. Legen Sie **Von**- und **Bis**-Datum fest, wenn Sie einen Zeitraum wünschen.
+  </Step>
+  <Step title="Lesen Sie die Einträge">
+    Jede Zeile zeigt **Zeit**, **Akteur**, **Aktion**, **Ziel**, **Grund** und **Vorher und nachher**.
+  </Step>
+</Steps>
+
+Admin-Änderungen erscheinen hier, mit dem Grund, falls einer angegeben wurde.
+
+## Ereignisse beobachten
+
+Der Tab **Ereignisse** listet Dinge, die jetzt Aufmerksamkeit brauchen:
+
+- **Schlüssel läuft ab**: Schlüssel, die innerhalb der Anzahl an Tagen ablaufen, die Sie unter **Schlüssel, die ablaufen in (Tagen)** festlegen. Standard ist 7. Erlaubt sind 1 bis 365.
+- **Budgetschwelle erreicht**: Schlüssel oder Teams, deren Budgetnutzung die **Budgetschwelle (%)** erreicht hat. Standard ist 80. Erlaubt sind 1 bis 100.
+
+Jeder Eintrag zeigt den Namen des Schlüssels oder Teams und entweder das Ablaufdatum oder „{percent} % genutzt ({spent} von {amount})“. Trifft nichts zu, sehen Sie **Aktuell keine Ereignisse.**
+
+## Gut zu wissen
+
+- Eine Filteränderung setzt die Liste auf Seite 1 zurück.
+- Datumsfilter schließen den gesamten gewählten Tag ein.
+- Der Grund ist optional und auf 500 Zeichen begrenzt.
+- Team-Limits gelten zusätzlich zu Limits, die für einen einzelnen Schlüssel gesetzt sind.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="API-Schlüssel" href="/oxidechat/de/gateway/api-keys">
+    Wie Nutzer ihre eigenen Schlüssel erstellen und verwalten.
+  </Card>
+  <Card title="Budgets" href="/oxidechat/de/admin/budgets">
+    Ausgabenlimits, die auch für Schlüssel gelten.
+  </Card>
+  <Card title="Playground, Modelle und Logs" href="/oxidechat/de/gateway/playground-and-logs">
+    Anfrageprotokolle für das Gateway.
+  </Card>
+</CardGroup>
+
+{/* OPEN: Is "Gateway controls" reached via Developer in the sidebar only, or also under Settings? The source shows only the nav key, not the full menu path. */}
+{/* OPEN: Do audit entries also record changes made by users to their own keys, or only admin actions? Categories include Budget and Model policy, whose triggers are not in these sources. */}
+{/* OPEN: Does "Never used" combined with other filters narrow the list, and what does "Expires before" do for keys with no expiry? */}

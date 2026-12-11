@@ -1,0 +1,107 @@
+---
+title: "Anthropic-Messages-API"
+description: "Rufen Sie OxideChat-Modelle im Anthropic-Messages-Format mit einem x-api-key-Header auf."
+---
+
+Das Gateway spricht das Anthropic-Messages-Format unter `/anthropic/v1`. Verwenden Sie es mit Anthropic-SDKs und Werkzeugen wie Claude Code. Ihre Anfrage durchläuft dieselben Schlüsselprüfungen, Limits und Nutzungsprotokolle wie die anderen Gateway-Endpunkte.
+
+## Endpunkte
+
+Basis-URL: `https://your-oxidechat-host/anthropic/v1`
+
+| Methode | Pfad | Zweck |
+| --- | --- | --- |
+| `POST` | `/messages` | Senden Sie eine Messages-Anfrage. |
+| `GET` | `/models` | Listet die Modelle auf, die Ihr Schlüssel aufrufen kann. |
+
+Jeder andere Pfad liefert einen Fehler „nicht gefunden“. Eine falsche Methode auf einem bekannten Pfad liefert einen Fehler „Methode nicht erlaubt“. Beide verwenden die Fehlerstruktur der Anthropic-API.
+
+## Authentifizieren
+
+Senden Sie Ihren Gateway-API-Schlüssel im Header `x-api-key`, wie es Anthropic-Clients tun. `Authorization: Bearer YOUR_API_KEY` funktioniert ebenfalls. Sind beide Header vorhanden, wird `Authorization` verwendet.
+
+## Nachricht senden
+
+<CodeGroup>
+```bash curl
+curl https://your-oxidechat-host/anthropic/v1/messages \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "content-type: application/json" \
+  -d '{
+    "model": "MODEL_ID",
+    "max_tokens": 256,
+    "messages": [{"role": "user", "content": "Hello"}]
+  }'
+```
+</CodeGroup>
+
+<ParamField body="model" type="string" required>
+  Eine Modell-ID aus `GET /models`. Ohne sie schlägt die Anfrage mit einem 400-Fehler fehl.
+</ParamField>
+
+<ParamField body="stream" type="boolean">
+  Setzen Sie den Wert auf `true`, um die Antwort zu streamen.
+</ParamField>
+
+Der Body folgt dem Anthropic-Messages-Format. Das Gateway ersetzt das von Ihnen angegebene Modell durch das dahinterliegende Modell und leitet den Rest unverändert weiter.
+
+<Info>
+Die Header `anthropic-version` und `anthropic-beta` werden unverändert weitergeleitet.
+</Info>
+
+## Modelle auflisten
+
+```bash
+curl https://your-oxidechat-host/anthropic/v1/models \
+  -H "x-api-key: YOUR_API_KEY"
+```
+
+Die Antwort verwendet die Struktur der Anthropic-Models-API:
+
+<ResponseField name="data" type="array">
+  Ein Eintrag pro Modell: `type` (immer `model`), `id`, `display_name` (entspricht `id`) und `created_at` (immer `1970-01-01T00:00:00Z`).
+</ResponseField>
+<ResponseField name="has_more" type="boolean">
+  Immer `false`. Es gibt keine Seitenaufteilung.
+</ResponseField>
+<ResponseField name="first_id" type="string">
+  Die erste Modell-ID in der Liste.
+</ResponseField>
+<ResponseField name="last_id" type="string">
+  Die letzte Modell-ID in der Liste.
+</ResponseField>
+
+## Fehler
+
+Fehler verwenden den Fehlerkörper der Anthropic-API, auch wenn das Gateway selbst die Anfrage ablehnt (ungültiger Schlüssel, fehlende Berechtigung, erreichtes Limit). Der `type` richtet sich nach dem HTTP-Status:
+
+| Status | Fehlertyp |
+| --- | --- |
+| 400, 422 | `invalid_request_error` |
+| 401 | `authentication_error` |
+| 402 | `billing_error` |
+| 403 | `permission_error` |
+| 404 | `not_found_error` |
+| 413 | `request_too_large` |
+| 429 | `rate_limit_error` |
+| 503, 529 | `overloaded_error` |
+| 504 | `timeout_error` |
+| alles andere | `api_error` |
+
+## Gut zu wissen
+
+- `/models` listet nur Chat-Modelle auf. Andere Modelltypen werden weggelassen.
+- Presets werden nicht aufgelistet, und `/messages` wendet sie nicht an. Verwenden Sie eine Modell-ID, kein Preset.
+- Ein Request-Body darf bis zu 32 MiB groß sein.
+- `/models` und `/messages` benötigen unterschiedliche Schlüssel-Berechtigungen. `/models` benötigt **Modelle auflisten und Gateway-Metadaten lesen** (`inference:read`). `/messages` benötigt **Chat-Completions und Responses ausführen** (`inference:write`). Ein Schlüssel ohne Schreibberechtigung erhält von `/messages` einen 403-Fehler `permission_error`.
+- Anfragen zählen wie andere Gateway-Aufrufe auf Nutzung und Limits.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Clients verbinden" href="/oxidechat/de/gateway/connect-clients">Claude Code und andere Werkzeuge einrichten.</Card>
+  <Card title="API-Schlüssel" href="/oxidechat/de/gateway/api-keys">Gateway-Schlüssel erstellen und verwalten.</Card>
+  <Card title="Chat API" href="/oxidechat/de/gateway/chat-api">Die OpenAI-kompatiblen Endpunkte.</Card>
+  <Card title="Gateway-Modelle" href="/oxidechat/de/gateway/gateway-models">Welche Modelle ein Schlüssel verwenden kann.</Card>
+</CardGroup>

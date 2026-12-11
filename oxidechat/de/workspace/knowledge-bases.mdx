@@ -1,0 +1,180 @@
+---
+title: "Wissensdatenbanken"
+description: "Dokumente in eine Wissensdatenbank hochladen, sie teilen und testen, was ein Chat darin findet."
+---
+
+Eine Wissensdatenbank ist eine Sammlung von Dokumenten, die Chats durchsuchen und zitieren können. Sie laden Dateien hoch, OxideChat indexiert sie im Hintergrund, und Sie hängen die Wissensdatenbank an einen Chat an, um Antworten auf Basis Ihres eigenen Materials zu erhalten.
+
+Sie finden sie unter **Einstellungen → Wissen**.
+
+## Wer das nutzen kann
+
+Alle sehen die Wissensdatenbanken, die mit ihnen geteilt wurden. Um eigene zu erstellen, benötigen Sie **Eigene Wissensdatenbanken erstellen und verwalten** (`settings.knowledge.edit`). Team-Admins können Wissensdatenbanken auch für ihr Team erstellen. Administratoren mit **Wissensverbindungen, Embedding- und Rerank-Modelle verwalten** (`admin.rag.edit`) können sie für die gesamte Installation erstellen.
+
+Wenn Sie nichts erstellen können, fehlt die Schaltfläche **Neue Wissensdatenbank**. Wissensdatenbanken, die eine bestehende Sammlung anbinden, richten Administratoren ein (siehe [Bestehende Vektor-Sammlungen anbinden](/oxidechat/de/admin/external-knowledge)).
+
+## Wissensdatenbank finden
+
+Die Liste zeigt jede Wissensdatenbank mit ihrem Typ (**Verwaltet** für hochgeladene Dokumente, **Extern** für eine angebundene Sammlung), ihrem Geltungsbereich (bei verwalteten: **Persönlich**, **Team** oder **Installation** bzw. der Teamname) sowie einer kurzen Beschreibung oder der Anzahl der Dokumente. Verwenden Sie die Reiter, um zu filtern:
+
+| Reiter | Zeigt |
+|---|---|
+| **Meine** | Wissensdatenbanken, die Ihnen gehören. |
+| **Mit mir geteilt** | Wissensdatenbanken, die andere mit Ihnen geteilt haben. |
+| **Alle** | Jede Wissensdatenbank. Nur Nutzer mit **Wissensverbindungen und Einrichtung ansehen** (`admin.rag.view`) oder **Wissensverbindungen, Embedding- und Rerank-Modelle verwalten** (`admin.rag.edit`) sehen diesen Reiter, und er öffnet sich für sie zuerst. |
+
+Ohne den Reiter **Alle** öffnet sich die Liste auf **Meine**. Wenn Ihnen keine gehört, aber etwas mit Ihnen geteilt wurde, öffnet sie sich auf **Mit mir geteilt**.
+
+## Wissensdatenbank erstellen
+
+<Steps>
+  <Step title="Starten">
+    Klicken Sie auf **Neue Wissensdatenbank**.
+  </Step>
+  <Step title="Typ wählen">
+    Wenn Sie auch Sammlungen anbinden können, wählen Sie unter **Typ** die Option **Dokumente hochladen**. Andernfalls ist dies die einzige Auswahl.
+  </Step>
+  <Step title="Benennen">
+    Geben Sie unter **Name** einen Namen ein (bis zu 100 Zeichen). Fügen Sie unter **Beschreibung** eine Beschreibung hinzu (bis zu 2000 Zeichen), die Menschen und dem Modell verrät, was die Wissensdatenbank enthält.
+  </Step>
+  <Step title="Eigentümer wählen">
+    Wenn Sie an mehr als einer Stelle erstellen können, wählen Sie unter **Eigentümer**: **Persönlich**, **Team** oder **Installation**. Bei **Team** wählen Sie das **Team** aus.
+  </Step>
+  <Step title="Suchsprache festlegen">
+    Wählen Sie unter **Suchsprache** die Sprache, die zu Ihren Dokumenten passt, zum Beispiel `english` oder `german`. Sie wird neben der semantischen Suche für die Stichwortsuche verwendet. Der Standard ist `simple`.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**. Die Wissensdatenbank öffnet sich auf dem Reiter **Dokumente**.
+  </Step>
+</Steps>
+
+<Note>
+Das Hochladen von Dokumenten benötigt einen Speicher mit einem Embedding-Modell. Ist er nicht eingerichtet, zeigt ein Hinweis das an, und Sie können nicht speichern. Ein Administrator richtet ihn unter [Wissen einrichten](/oxidechat/de/admin/knowledge-setup) ein.
+</Note>
+
+## Dokumente hochladen
+
+<Steps>
+  <Step title="Den Reiter Dokumente öffnen">
+    Öffnen Sie die Wissensdatenbank und wählen Sie **Dokumente**.
+  </Step>
+  <Step title="Dateien hinzufügen">
+    Ziehen Sie Dateien in den Upload-Bereich, oder klicken Sie darauf oder auf **Dateien auswählen**. Sie können mehrere Dateien gleichzeitig auswählen.
+  </Step>
+  <Step title="Auf die Indexierung warten">
+    Jede Datei erscheint mit einem Status in der Liste. Die Dateien werden im Hintergrund aufgeteilt und eingebettet, und die Liste aktualisiert sich selbstständig.
+  </Step>
+</Steps>
+
+Unterstützt werden Text-, Markdown-, HTML-, CSV-, JSON-, Code- und PDF-Dateien, jeweils bis zu 25 MB. Bilder werden nur akzeptiert, wenn Administratoren das Lesen von Dokumenten eingerichtet haben und dessen Modell für diese Wissensdatenbank erlaubt ist. Leere Dateien und andere Dateitypen werden mit einer Meldung abgelehnt.
+
+Der Upload-Bereich wird nur angezeigt, wenn Sie die Wissensdatenbank bearbeiten dürfen.
+
+### Dokumentstatus
+
+| Status | Bedeutung |
+|---|---|
+| **Warteschlange** | Wartet auf die Verarbeitung. |
+| **Wird indexiert** | Wird gelesen, aufgeteilt und eingebettet. |
+| **Bereit** | Durchsuchbar. |
+| **Fehlgeschlagen** | Die Verarbeitung ist fehlgeschlagen. Der Fehler wird unter dem Dateinamen angezeigt. |
+| **Wird gelöscht** | Wird entfernt. |
+
+Neben dem Status zeigt jedes Dokument seine Größe und, sofern bekannt, seine Seiten und Chunks.
+
+### Ein fehlgeschlagenes Dokument erneut versuchen
+
+Klicken Sie bei einem fehlgeschlagenen Dokument auf **Wiederholen**. Es wird erneut in die Warteschlange gestellt. Die Schaltfläche erscheint nur, solange der Originalinhalt noch gespeichert ist. Ist er verloren, laden Sie die Datei erneut hoch.
+
+### Den extrahierten Text anzeigen
+
+Klicken Sie auf die Augen-Schaltfläche (**Extrahierten Text anzeigen**), um den aus der Datei gelesenen Text zu sehen, so wie er durchsucht und an Chats übergeben wird. Wurde die Datei noch nicht gelesen, meldet der Dialog, dass noch kein Text extrahiert wurde.
+
+### Ein Dokument löschen
+
+Klicken Sie auf die Papierkorb-Schaltfläche am Dokument. Es wird zum Löschen eingereiht und verschwindet, sobald es entfernt wurde.
+
+## Zugriff auf ein Dokument einschränken
+
+Standardmäßig sieht jeder, der die Wissensdatenbank nutzen kann, jedes Dokument. So schränken Sie ein einzelnes Dokument ein:
+
+<Steps>
+  <Step title="Den Dialog öffnen">
+    Klicken Sie am Dokument auf **Zugriff einschränken**.
+  </Step>
+  <Step title="Festlegen, wer es finden darf">
+    Fügen Sie Teams, Rollen oder Nutzer hinzu. Nur diese sowie Bearbeiter der Wissensdatenbank können das Dokument dann finden oder öffnen.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**. Das Dokument zeigt nun **Eingeschränkt**.
+  </Step>
+</Steps>
+
+Um die Einschränkung aufzuheben, entfernen Sie alle Einträge und speichern Sie. Das Dokument folgt dann wieder der Freigabe der Wissensdatenbank.
+
+## Wissensdatenbank teilen
+
+Eine neue Wissensdatenbank ist mit niemandem geteilt.
+
+<Steps>
+  <Step title="Freigabe öffnen">
+    Öffnen Sie die Wissensdatenbank und wählen Sie **Freigabe**.
+  </Step>
+  <Step title="Personen hinzufügen">
+    Fügen Sie Teams, Rollen oder Nutzer hinzu oder alle. Betrachter können die Wissensdatenbank durchsuchen. Bearbeiter können zusätzlich Name und Beschreibung ändern und die Dokumente verwalten.
+  </Step>
+  <Step title="Speichern">
+    Speichern Sie Ihre Änderungen.
+  </Step>
+</Steps>
+
+Die Freigabe für alle gewährt nur Betrachterzugriff. Geteilte Wissensdatenbanken erscheinen für die Personen, die Sie hinzugefügt haben, unter **Mit mir geteilt**, und diese können sie an einen Chat anhängen (siehe [Wissen im Chat durchsuchen](/oxidechat/de/chat/knowledge)).
+
+Der Reiter **Freigabe** ist für Wissens-Administratoren sowie für den Eigentümer (oder Team-Admin) sichtbar, der die Wissensdatenbank verwaltet.
+
+## Die Suche testen
+
+Der Reiter **Testsuche** zeigt die Treffer, die ein Chat für eine Frage erhalten würde.
+
+<Steps>
+  <Step title="Testsuche öffnen">
+    Öffnen Sie die Wissensdatenbank und wählen Sie **Testsuche**.
+  </Step>
+  <Step title="Eine Frage stellen">
+    Geben Sie etwas ein, das die Dokumente beantworten sollten, und klicken Sie auf **Suchen**.
+  </Step>
+  <Step title="Die Treffer lesen">
+    Jeder Treffer zeigt die passende Textstelle und bei Dokumenten die Seite. Wenn nichts passt, sehen Sie **Keine Treffer.**
+  </Step>
+</Steps>
+
+Das Erstellen der Abfrage-Einbettung und das Re-Ranking werden Ihnen berechnet. Administratoren mit **Wissensverbindungen, Embedding- und Rerank-Modelle verwalten** (`admin.rag.edit`) können auch **als** eine andere Person suchen, um genau die Treffer zu sehen, die diese Person erhalten würde, mit einer Erklärung. Jede solche Suche wird im Audit-Log protokolliert.
+
+## Wissensdatenbank bearbeiten oder löschen
+
+Öffnen Sie sie aus der Liste. Unter **Allgemein** können Sie Name, Beschreibung und Suchsprache ändern, wenn Sie dazu berechtigt sind. Eigentümer und Team können danach nicht mehr geändert werden. Ohne Bearbeitungsrechte sind die Felder nur lesbar.
+
+Um sie zu löschen, klicken Sie auf **Löschen** und bestätigen Sie **Diese Wissensdatenbank löschen?**. Nur Personen, die die Wissensdatenbank verwalten, sehen die Schaltfläche. Ihre Dokumente werden zum Entfernen eingereiht.
+
+## Gut zu wissen
+
+- Sie sehen nur Dokumente, die Sie sehen dürfen. Ein Dokument, das anderen vorbehalten ist, wird in der Liste, der Textansicht und der Suche ausgeblendet.
+- Der Reiter **Modellzugriff**, sichtbar für Bearbeiter und Wissens-Administratoren, begrenzt, welche Modelle das Wissen sehen dürfen. Nur Administratoren mit **Wissensverbindungen, Embedding- und Rerank-Modelle verwalten** (`admin.rag.edit`) können ihn ändern.
+- Uploads zählen auf Ihr Dateispeicher-Kontingent und das stündliche Upload-Limit. Ist eines davon erreicht, schlägt der Upload mit einer Meldung fehl.
+- Kann die gesamte Wissensdatenbank nicht gefunden werden oder ist sie nicht mit Ihnen geteilt, sehen Sie: „Diese Wissensdatenbank existiert nicht oder ist nicht mit Ihnen geteilt.“
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Wissen im Chat durchsuchen" href="/oxidechat/de/chat/knowledge">
+    Eine Wissensdatenbank an einen Chat anhängen.
+  </Card>
+  <Card title="Wissen einrichten" href="/oxidechat/de/admin/knowledge-setup">
+    Speicher, Embedding-Modell und Dokumentlesen.
+  </Card>
+  <Card title="Bestehende Vektor-Sammlungen anbinden" href="/oxidechat/de/admin/external-knowledge">
+    Eine Sammlung durchsuchen, die ein anderes System füllt.
+  </Card>
+</CardGroup>
+
+{/* OPEN: Files without readable text (for example a scanned PDF with no document reading set up): is the document shown as Failed, and with which message? The sources only show that the upload itself is refused for empty files and unsupported types. */}

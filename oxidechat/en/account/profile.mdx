@@ -1,0 +1,117 @@
+---
+title: "Profile, sessions and appearance"
+description: "See your account details, sign out other devices, and change language, display mode, themes and how replies appear."
+---
+
+Three settings pages belong to your own account. **Profile Information** shows who you are. **Active Sessions** lists where you are signed in. **Appearance** controls language, display mode, themes and how replies appear while they stream.
+
+## Who can use it
+
+**Profile Information** needs **View own profile and usage** (`settings.profile.view`). The other pages depend on your role:
+
+- **Appearance**: **Change own appearance settings** (`settings.appearance.edit`)
+- **Active Sessions** (list): **View own sign-in sessions** (`settings.sessions.view`)
+- **Active Sessions** (sign out): **Sign out own sessions** (`settings.sessions.revoke`)
+
+If you cannot see a page or button, ask your admin to change your role.
+
+## Check your profile
+
+Open **Settings → Profile**. The page shows:
+
+- Your initials (the first two letters of your name, in capitals)
+- **Name**
+- **Email**
+- **User ID**
+
+Click the copy icon next to a value to copy it to the clipboard. You need your **User ID** when you contact support or an admin.
+
+The page is read-only. You cannot edit these values here.
+
+## Sign out other devices
+
+<Steps>
+  <Step title="Open the page">
+    Go to **Settings → Sessions**.
+  </Step>
+  <Step title="Find the session">
+    Each row shows **Current** or **Other session**, with the time you signed in (**Signed in**) and when the session ends (**Expires**).
+  </Step>
+  <Step title="Sign it out">
+    Click **Sign Out** on the row. A message confirms **Session signed out** and the row disappears.
+  </Step>
+</Steps>
+
+The session you are using now is marked **Current** and has no **Sign Out** button.
+
+## Change the language
+
+<Steps>
+  <Step title="Open the page">
+    Go to **Settings → Appearance**.
+  </Step>
+  <Step title="Pick a language">
+    Open the **Language** list and choose **English**, **German** or **Installation default**.
+  </Step>
+  <Step title="Save">
+    Click **Save** in the bar that appears at the bottom.
+  </Step>
+</Steps>
+
+The choice belongs to your account. It changes the interface and also the language of error messages from the server. **Installation default** follows the language your admin set for everyone.
+
+## Choose a display mode
+
+On **Settings → Appearance**, click **Light**, **Dark** or **System** under **Display Mode**. **System** follows your device.
+
+The page changes right away as a preview. Click **Save** to keep it, or **Reset** to go back to the last saved look. A saved choice stays after you reload the page.
+
+## Pick or import a theme
+
+Under **Themes**, click a theme card to apply it. Cards are grouped as **My Themes** (ones you imported) and **Built-in Themes**. Each group shows how many themes it holds.
+
+- Type in **Search themes...** to filter by name. If nothing matches, the page shows **No themes found**.
+- Click the shuffle icon (**Random theme**) to try a random theme.
+- Click the reset icon (**Reset to default**) to return to the default theme.
+- Click **Import Theme** to add your own. You can delete an imported theme from its card.
+
+A selected theme is applied in this browser right away. **Save** stores your theme on your account, so it follows you to other devices. You can find more themes at tweakcn.com, linked at the bottom of the page.
+
+## Change how replies appear
+
+Under **Reply animation**, choose how new text shows up while a reply is streaming:
+
+| Option | What you see |
+| --- | --- |
+| **Fade** | New text fades in softly |
+| **Slide** | New text slides in from below |
+| **Typewriter** | Text is typed out character by character with a cursor |
+| **None** | Text appears without animation |
+
+**Fade** is the default.
+
+The switch **Repair incomplete Markdown** is on by default. While a reply streams, it closes open formatting such as bold text or code blocks, so the reply does not jump around. Turn it off to see the text exactly as it arrives.
+
+Click **Save** to apply both settings. They take effect on your next reply.
+
+## Good to know
+
+- Changes on **Appearance** are saved together. The save bar shows **Careful, you have unsaved changes!** with **Reset** and **Save**.
+- If you leave the page with unsaved changes, a dialog titled **Unsaved changes** asks whether to **Keep editing** or **Discard changes**.
+- If saving fails, you see an error message and nothing is saved.
+- The animations are turned off if your device is set to reduce motion.
+- If the session list cannot be loaded, you see **Could not load sessions**. If signing out fails, you see **Could not sign out the session**.
+- A saved theme and language follow your account to other devices. The last used display mode and selected theme are also remembered in the browser.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Sign in" href="/oxidechat/en/getting-started/sign-in">How you sign in to OxideChat</Card>
+  <Card title="The message composer" href="/oxidechat/en/chat/composer">Write and send messages</Card>
+  <Card title="Conversations" href="/oxidechat/en/chat/conversations">Work with your chats</Card>
+  <Card title="Roles" href="/oxidechat/en/admin/roles">What each role can do</Card>
+</CardGroup>
+
+{/* OPEN: Profile is read-only here, yet the glossary has chat default keys (default model, provider, tools) under settings.profile. Do they appear on another page, and should this page mention them? */}
+{/* OPEN: The sessions glossary has "Last seen", but the page does not show it. Is it intentionally unused? */}
+{/* OPEN: Is a signed-out session ended immediately on the other device, and how long does a session last by default? */}

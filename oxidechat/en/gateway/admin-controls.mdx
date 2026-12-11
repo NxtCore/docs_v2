@@ -1,0 +1,158 @@
+---
+title: "Gateway controls"
+description: "Manage every API key, team rate limits and gateway access across the installation, and review the audit trail."
+---
+
+Gateway controls give admins one place to oversee the gateway for the whole installation. You can see all API keys, disable or revoke a key, set rate limits and a concurrency cap per team, turn gateway access on or off for a team, and read the audit trail.
+
+Open it under **Developer → Gateway controls**. It has four tabs: **API keys**, **Teams**, **Audit trail** and **Events**.
+
+## Who can use it
+
+| Permission | What it allows |
+| --- | --- |
+| `admin.developer.view` | See the **API keys**, **Teams** and **Events** tabs, key details and request metadata |
+| `admin.developer.keys.edit` | Disable, enable or revoke any API key |
+| `admin.developer.limits.edit` | Edit a team's rate limits and concurrent request cap |
+| `admin.developer.access.edit` | Turn gateway access on or off for a whole team |
+| `admin.developer.audit.view` | See the **Audit trail** tab |
+
+You only see the tabs your permissions allow. Without the matching edit permission, the action buttons are hidden (keys) or greyed out (teams).
+
+## Find an API key
+
+<Steps>
+  <Step title="Open the keys list">
+    Go to **Developer → Gateway controls**. The **API keys** tab lists keys from all teams. Each row shows the name, the key prefix and last four characters, the **Owner**, the **Team**, the **Status**, **Expires** and **Last used**.
+  </Step>
+  <Step title="Filter the list">
+    Type in **Search** (name, key prefix, owner or team) and press Enter. You can also filter by **Team**, **Status** (**Active**, **Disabled**, **Expired**, **Revoked**), **Expires before** and **Last used before**. Turn on **Never used** to show only keys that were never used.
+  </Step>
+  <Step title="Page through the results">
+    Use **Previous** and **Next** below the table. Click **Refresh** to reload.
+  </Step>
+</Steps>
+
+Keys that belong to no person show **Service account** as the owner.
+
+## Inspect a key
+
+<Steps>
+  <Step title="Click Inspect key">
+    Click the eye icon in the row. A dialog opens.
+  </Step>
+  <Step title="Read the details">
+    The dialog shows owner, team, key, status, expiry and last use. Under **Effective limits** you see the **Team** limits and the **Key** limits side by side, each with its concurrency cap and rate rules. **Budgets** lists each budget that applies with spent and total amount, marked **exhausted** when used up. **Usage** shows **Requests**, **Errors**, **Tokens in / out** and **Cost**. **Recent requests** lists the model, the status and the time.
+  </Step>
+</Steps>
+
+The secret of a key is never shown. If gateway access is off for the team, the dialog says so.
+
+## Disable, enable or revoke a key
+
+<Steps>
+  <Step title="Click the action icon">
+    In the key's row, click **Disable**, **Enable** or **Revoke**. These icons need `admin.developer.keys.edit`.
+  </Step>
+  <Step title="Add a reason">
+    Write an optional note in **Reason**. It goes into the audit trail. The limit is 500 characters.
+  </Step>
+  <Step title="Confirm">
+    Click **Disable**, **Enable** or **Revoke** to confirm. The app shows **Key updated**. If it fails, you see **Could not update the key**.
+  </Step>
+</Steps>
+
+- **Disable**: requests with the key are rejected until you enable it again.
+- **Enable**: requests with the key are accepted again.
+- **Revoke**: permanent. The key can never be used again.
+
+<Warning>
+Revoking cannot be undone. Disable the key instead if you may need it again.
+</Warning>
+
+A revoked key shows no action icons except **Inspect key**.
+
+## Edit a team's limits
+
+<Steps>
+  <Step title="Open the Teams tab">
+    Each row shows the team, its keys (for example "2 active of 5"), a limits summary (rules and concurrency) and the gateway access switch.
+  </Step>
+  <Step title="Click Edit limits">
+    A dialog titled **Gateway limits for {team}** opens. The rules and the cap apply to every key of the team.
+  </Step>
+  <Step title="Set the concurrent request cap">
+    Enter a number (1 or more) in **Concurrent request cap**. Leave it empty for no cap.
+  </Step>
+  <Step title="Add rate rules">
+    Click **Add rule**. For each rule set **Endpoints** (**Inference** or **Utility**), **Metric** (**Requests** or **Tokens**), **Capacity** and **Refill (seconds)**. A new rule starts at 60 requests per 60 seconds for **Inference**. Click the trash icon to remove a rule.
+  </Step>
+  <Step title="Save">
+    Add an optional **Reason** and click **Save**. The app shows **Team limits saved**, or **Could not save the team limits** on failure.
+  </Step>
+</Steps>
+
+Saving replaces the team's whole rule list and cap with what the dialog shows.
+
+## Turn gateway access on or off for a team
+
+<Steps>
+  <Step title="Flip the switch">
+    On the **Teams** tab, use the switch in the **Gateway access** column (**On** / **Off**).
+  </Step>
+  <Step title="Add a reason and confirm">
+    The dialog asks "Turn off gateway access for {team}?" or "Turn on gateway access for {team}?". Add an optional **Reason**, then click **Turn off** or **Turn on**.
+  </Step>
+</Steps>
+
+When access is off, every API key of the team is rejected until you turn it on again. The keys are not changed.
+
+## Read the audit trail
+
+<Steps>
+  <Step title="Open the Audit trail tab">
+    You need `admin.developer.audit.view`.
+  </Step>
+  <Step title="Filter">
+    Choose a **Category**: **Key**, **Limits**, **Budget**, **Model policy** or **Access**. Set **From** and **To** dates if you want a time range.
+  </Step>
+  <Step title="Read the entries">
+    Each row shows **Time**, **Actor**, **Action**, **Target**, **Reason** and **Before and after**.
+  </Step>
+</Steps>
+
+Admin changes appear here, with the reason if one was entered.
+
+## Watch events
+
+The **Events** tab lists things that need attention right now:
+
+- **Key expiring**: keys that expire within the number of days you set in **Keys expiring within (days)**. The default is 7. Allowed values are 1 to 365.
+- **Budget threshold reached**: keys or teams whose budget use reached **Budget threshold (%)**. The default is 80. Allowed values are 1 to 100.
+
+Each entry shows the key or team name and either the expiry date or "{percent}% used ({spent} of {amount})". If nothing applies, you see **No events right now.**
+
+## Good to know
+
+- Changing a filter resets the list to page 1.
+- Date filters include the whole selected day.
+- The reason is optional and limited to 500 characters.
+- Team limits are applied on top of any limits set on a single key.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="API keys" href="/oxidechat/en/gateway/api-keys">
+    How users create and manage their own keys.
+  </Card>
+  <Card title="Budgets" href="/oxidechat/en/admin/budgets">
+    Spending limits that also apply to keys.
+  </Card>
+  <Card title="Playground and logs" href="/oxidechat/en/gateway/playground-and-logs">
+    Request logs for the gateway.
+  </Card>
+</CardGroup>
+
+{/* OPEN: Is "Gateway controls" reached via Developer in the sidebar only, or also under Settings? The source shows only the nav key, not the full menu path. */}
+{/* OPEN: Do audit entries also record changes made by users to their own keys, or only admin actions? Categories include Budget and Model policy, whose triggers are not in these sources. */}
+{/* OPEN: Does "Never used" combined with other filters narrow the list, and what does "Expires before" do for keys with no expiry? */}

@@ -1,0 +1,103 @@
+---
+title: "MCP-Server"
+description: "Installationsweite MCP-Server hinzufügen, OAuth-Anmeldung einrichten und die Funktion prüfen."
+---
+
+Ein MCP-Server gibt Chats zusätzliche Werkzeuge. Ein Server, den Sie als Administrator hinzufügen, steht allen Nutzerinnen und Nutzern der Installation zur Verfügung. OxideChat verbindet sich ausschließlich über **Streamable HTTP** mit Servern.
+
+## Wer kann es nutzen
+
+- **Werkzeuge und MCP-Server ansehen** (`admin.tools.view`): Sie sehen die Liste der Server und prüfen den Status eines Servers.
+- **Werkzeuge und MCP-Server verwalten** (`admin.tools.edit`): Sie fügen Server hinzu, bearbeiten, löschen und testen sie.
+
+## Server hinzufügen
+
+<Steps>
+  <Step title="Tools-Einstellungen öffnen">
+    Gehen Sie zu **Einstellungen → Tools** und klicken Sie auf **MCP-Server verwalten**.
+  </Step>
+  <Step title="Server hinzufügen">
+    Klicken Sie auf **Server hinzufügen**.
+  </Step>
+  <Step title="Angaben eintragen">
+    Geben Sie einen **Name** und die **Server-URL** ein, zum Beispiel `https://example.com/mcp`. Für **Transport** steht nur **Streamable HTTP** zur Auswahl.
+  </Step>
+  <Step title="Header hinzufügen (optional)">
+    Klicken Sie auf **Header hinzufügen**, um feste Header mit jeder Anfrage zu senden, etwa einen API-Schlüssel. Geben Sie den **Header-Name** und den **Header-Wert** ein.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**. **Speichern** bleibt deaktiviert, bis sowohl der Name als auch die URL ausgefüllt sind.
+  </Step>
+</Steps>
+
+## Server bearbeiten oder löschen
+
+<Steps>
+  <Step title="Server öffnen">
+    Klicken Sie unter **Einstellungen → Tools** auf das Stift-Symbol neben dem Server. Der Dialog **Bearbeiten** öffnet sich.
+  </Step>
+  <Step title="Einstellungen ändern">
+    Ändern Sie den Namen, die URL, die Header oder die OAuth-Einstellungen.
+  </Step>
+  <Step title="Speichern oder löschen">
+    Klicken Sie auf **Speichern**. Um den Server für alle Nutzerinnen und Nutzer zu entfernen, klicken Sie auf **Löschen**.
+  </Step>
+</Steps>
+
+Wenn das Speichern oder Löschen fehlschlägt, zeigt OxideChat eine Fehlermeldung an (**Der MCP-Server konnte nicht aktualisiert werden.** bzw. **Der MCP-Server konnte nicht gelöscht werden.**), sofern der Server keinen eigenen Grund angibt.
+
+## Server testen und Werkzeuge finden
+
+Klicken Sie auf das Symbol **Werkzeuge testen & finden** (das Pfeil-Symbol), um eine Verbindung zum Server herzustellen. Die gefundenen Werkzeuge erscheinen unter dem Server, und die Anzahl steht bei **Gefundene Werkzeuge**. Schlägt die Verbindung fehl, sehen Sie **Verbindung zum MCP-Server fehlgeschlagen.**
+
+Klicken Sie auf das Symbol **Status prüfen**, um die Verbindung zu testen. Das Status-Abzeichen neben dem Server zeigt **Erreichbar** oder **Nicht erreichbar**. Wurde noch kein Status erfasst, zeigt es **Unbekannt**. Eine Statusprüfung schließt außerdem jede offene Verbindung zum Server, sodass die nächste Anfrage neu verbindet.
+
+## Nutzern die Anmeldung mit OAuth erlauben
+
+Manche MCP-Server verlangen, dass sich jede Person mit ihrem eigenen Konto anmeldet. Aktivieren Sie dies im Dialog **Bearbeiten** des Servers.
+
+<Steps>
+  <Step title="OAuth aktivieren">
+    Schalten Sie **Nutzer melden sich mit OAuth an** ein. Der Hinweis erklärt, dass jede Person ihr eigenes Konto verbindet.
+  </Step>
+  <Step title="Client leer lassen für automatische Registrierung">
+    Wenn Sie die Client-Einstellungen leer lassen, registriert sich OxideChat automatisch beim Server.
+  </Step>
+  <Step title="Client-Einstellungen eintragen (optional)">
+    Öffnen Sie **Client-Einstellungen** und tragen Sie ein, was der Server benötigt:
+
+    - **Client-ID (optional)**: die Client-ID, die Sie beim Server registriert haben.
+    - **Client-Secret (optional)**: erscheint erst, wenn Sie eine Client-ID eingeben.
+    - **Scopes (optional, durch Leerzeichen getrennt)**: die Berechtigungen, die angefragt werden.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**.
+  </Step>
+</Steps>
+
+Ist OAuth aktiviert, verbinden Nutzerinnen und Nutzer ihre eigenen Konten und wählen aus, welche Konten ein Chat verwenden darf. Siehe [Eigene MCP-Server](/oxidechat/de/chat/mcp-servers).
+
+<Note>
+Der Bereich **Client-Einstellungen** öffnet sich automatisch, wenn bereits eine Client-ID oder Scopes gesetzt sind.
+</Note>
+
+## Gut zu wissen
+
+- Server, die Sie hier hinzufügen, stehen allen Nutzerinnen und Nutzern zur Verfügung. Nutzerinnen und Nutzer können außerdem eigene Server hinzufügen.
+- Es werden nur Streamable-HTTP-Server unterstützt. Serverseitige `stdio`-Server werden nicht unterstützt.
+- Der Bereich OAuth ist für lokale Adressen ausgeblendet (`localhost`, `127.0.0.1` sowie Hosts, die auf `.localhost` oder `.local` enden). Wenn Sie einen solchen Server speichern, werden alle OAuth-Einstellungen verworfen.
+- Das Client-Secret wird nur gespeichert, wenn zusätzlich eine Client-ID gesetzt ist.
+- Enthält **Header (JSON)** im Formular ungültiges JSON, werden die Header als leer gespeichert.
+- Das Speichern oder Löschen eines Servers schließt jede offene Verbindung zu ihm.
+- Anmeldeprobleme, die Nutzerinnen und Nutzer sehen können:
+  - **BASE_URL ist auf dem Server nicht gesetzt, daher können Anmeldungen nicht hierher zurückkehren.** Der Server benötigt die Einstellung `BASE_URL`.
+  - **Der Server erlaubt OxideChat keine Registrierung. Bitte eine Administratorin oder einen Administrator, eine Client-ID einzutragen.** Tragen Sie unter **Client-Einstellungen** eine Client-ID und ein Secret ein.
+  - **Der Server veröffentlicht keine OAuth-Einstellungen, die OxideChat nutzen kann.** Der Server ist nicht für die OAuth-Anmeldung eingerichtet.
+
+## Verwandt
+
+<CardGroup cols={2}>
+  <Card title="Eigene MCP-Server" href="/oxidechat/de/chat/mcp-servers">
+    Wie Nutzerinnen und Nutzer eigene Server hinzufügen und Konten verbinden.
+  </Card>
+</CardGroup>

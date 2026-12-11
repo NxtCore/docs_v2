@@ -1,0 +1,112 @@
+---
+title: "Configuration"
+description: "Set the name, icon, language, theme, chat behaviour, file storage and registration rules for your whole OxideChat installation."
+---
+
+The **Configuration** page holds the installation-wide settings. Most values apply to all users. Users can pick their own language and theme, and users or teams can set their own default model. Changes are collected in a save bar and only take effect when you save them.
+
+## Who can use it
+
+- **View installation settings** (`admin.config.view`) opens the page.
+- **Change installation settings and sign-in providers** (`admin.config.edit`) lets you change and save values. Without it the fields are read-only.
+
+Open it under **Settings → Configuration**. It has four tabs: **General**, **Chat**, **Provider routing** and **Sign-in**. A link with `?tab=` in the address opens a specific tab (`general`, `chat`, `providers`, `sign_in`).
+
+## Change the general settings
+
+<Steps>
+  <Step title="Open the General tab">
+    Go to **Settings → Configuration → General**.
+  </Step>
+  <Step title="Set the instance name">
+    Enter a name in **Instance name** (up to 64 characters). It appears in the top left and in the browser tab. Leave it empty to use OxideChat.
+  </Step>
+  <Step title="Set the instance icon">
+    Pick an image for **Instance icon**. It is used as the favicon and in the top left. Use PNG, JPEG, GIF or WebP; square images work best. Links to external images are not accepted, you pick an uploaded image.
+  </Step>
+  <Step title="Choose the language">
+    Select **English** or **German** under **Language**. It applies to everyone who has not picked their own language.
+  </Step>
+  <Step title="Choose the default theme">
+    Select a theme under **Default theme**. It applies to everyone who has not picked their own theme. Choose **No default theme** to remove it. If the current default is not one of the listed themes, the list shows **Current custom theme**.
+  </Step>
+  <Step title="Limit file storage">
+    Enter a whole number of at least 1 in **File storage per user (MB)**. It limits the space each person's uploaded images and attached files may take. Leave it empty for **No limit**.
+  </Step>
+  <Step title="Save">
+    Click **Save** in the save bar.
+  </Step>
+</Steps>
+
+Attached files count with their extracted text. Kept original PDFs count with their size as well.
+
+## Change the chat settings
+
+<Steps>
+  <Step title="Open the Chat tab">
+    Go to **Settings → Configuration → Chat**.
+  </Step>
+  <Step title="Pick the default model">
+    Choose a model under **Default model**. It is pre-selected for all users when no team or personal default is set. The empty choice reads **Use global default**.
+  </Step>
+  <Step title="Decide on original PDFs">
+    Turn **Send original PDFs to models** on to keep attached PDFs and send the whole file to models that can read PDFs. They then also see images, scans and layout. The provider receives everything in the file, including embedded images, hidden text and metadata. When it is off, only the extracted text is kept and sent. PDFs attached while it was off are always sent as text.
+  </Step>
+  <Step title="Set up chat titles">
+    Turn **Generate chat titles** on to name each chat with a short model request after the first reply. Then choose a **Title model**. A small, cheap model is enough. If you leave it empty, the chat's own model is used.
+  </Step>
+  <Step title="Set the subagent limits">
+    Under **Subagent limits**, enter two numbers: **At once** (1–16) is how many subagents of one turn may run at the same time, and **Per turn** (1–32) is how many one turn may start.
+  </Step>
+  <Step title="Set the subagent model and titles">
+    Choose a **Default subagent model**. It runs subagents when the chat model picks no model and the user fixed none for the chat. Empty means **The chat's model**. Turn **Generate subagent titles** on to name subagent chats with a short model request instead of their shortened task.
+  </Step>
+  <Step title="Save">
+    Click **Save** in the save bar.
+  </Step>
+</Steps>
+
+<Warning>
+Chat titles and subagent titles each cost a model request. It counts against the budget of the user who wrote the message. Every subagent counts against that user's budget too.
+</Warning>
+
+## Save or discard changes
+
+When you change a value, a bar appears with the message that you have unsaved changes.
+
+- Click **Save** to apply all changes of every tab at once. On success the page shows **Configuration saved**.
+- Click **Reset** to go back to the last saved values. The bar disappears.
+- If you leave the page with unsaved changes, a dialog asks first. Choose **Keep editing** to stay, or **Discard changes** to leave and lose them.
+
+If saving fails, the page shows **Could not save the configuration**. The bar stays open and your edits are kept.
+
+## Other tabs
+
+- **Provider routing** controls the chat provider selector and which upstream providers requests may reach. See [Provider routing](/oxidechat/en/admin/provider-routing).
+- **Sign-in** holds the **Allow registration** switch and the list of sign-in providers. See [Sign-in providers](/oxidechat/en/admin/sign-in-providers).
+
+## Good to know
+
+- The default model, title model and subagent model lists show the models you manage under [Models](/oxidechat/en/admin/models).
+- If you select a reasoning model as **Title model**, a warning appears: titles are slower and cost more, and can be missing when the thinking uses up the reply. A small model without reasoning works best.
+- Saving is refused with an error if the storage value is not a whole number of at least 1, or if a subagent limit is not a whole number in its range.
+- The default theme, language, default model and provider routing are readable by every signed-in user. Changing the configuration is recorded in the audit log.
+- A change of the language or theme is applied to your own session right after saving.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Provider routing" href="/oxidechat/en/admin/provider-routing">
+    Choose which upstream providers requests may reach.
+  </Card>
+  <Card title="Sign-in providers" href="/oxidechat/en/admin/sign-in-providers">
+    Let people sign in with an external account.
+  </Card>
+  <Card title="Models" href="/oxidechat/en/admin/models">
+    Manage the models you can choose here.
+  </Card>
+  <Card title="Budgets" href="/oxidechat/en/admin/budgets">
+    Limit what titles and subagents may cost.
+  </Card>
+</CardGroup>
+

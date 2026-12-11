@@ -1,0 +1,230 @@
+---
+title: "Guardrails"
+description: "Prüfen Sie Prompts, bevor sie ein Modell erreichen, und blockieren, leiten um oder protokollieren Sie die, die einer Richtlinie entsprechen."
+---
+
+Guardrails prüfen jeden Prompt, bevor ein Modell ihn sieht. Sie beschreiben in einfachen Worten, was erkannt werden soll. Ein Prüf-Modell bewertet jede Nachricht anhand dieser Beschreibung. Wenn eine Nachricht passt, blockiert die Regel sie, leitet sie an ein anderes Modell weiter oder protokolliert sie nur.
+
+Legen Sie eine neue Regel im Modus **Nur beobachten** an, sehen Sie sich die Ereignisse an und durchsetzen Sie die Regel danach.
+
+## Wer es nutzen kann
+
+Öffnen Sie **Einstellungen → Guardrails**. Die Seite zeigt einen Tab für jede Berechtigung, die Sie haben:
+
+| Tab | Berechtigung |
+| --- | --- |
+| **Regeln** | **Guardrail-Regeln ansehen** (`admin.guard.view`) |
+| **Testen** | **Guardrail-Regeln mit Beispiel-Prompts testen** (`admin.guard.test`) |
+| **Ereignisse** | **Guardrail-Ereignisse ansehen** (`admin.guard.events.view`) |
+
+Um Regeln anzulegen, zu ändern oder zu löschen, sie zuzuweisen oder festzulegen, wie lange Ereignisse aufbewahrt werden, benötigen Sie außerdem **Guardrail-Regeln anlegen, ändern und löschen** (`admin.guard.edit`). Ohne diese Berechtigung fehlt die Schaltfläche **Neue Regel**.
+
+## So funktioniert eine Regel
+
+Eine Regel hat eine Prüfung und für jedes Ergebnis dieser Prüfung eine Aktion:
+
+- **Ein Treffer.** Die Nachricht erreicht den Schwellenwert oder liegt darüber. Die Regel blockiert sie, leitet sie um oder protokolliert sie nur.
+- **Kein Treffer.** Die Nachricht wird an das Modell weitergegeben.
+- **Die Prüfung schlägt fehl.** Zum Beispiel wenn das Prüf-Modell nicht erreichbar oder zu langsam ist. Die Regel blockiert die Nachricht, leitet sie um oder lässt sie durch.
+
+Das Prüf-Modell vergibt für jede Nachricht einen Score von 0 (kein Treffer) bis 1 (sicherer Treffer). Die **Empfindlichkeit** legt fest, ab welchem Score eine Nachricht als Treffer gilt:
+
+| Empfindlichkeit | Trifft ab einem Score von | Wirkung |
+| --- | --- | --- |
+| **Niedrig** | 0,8 | Nur eindeutige Fälle, wenige Fehlalarme. |
+| **Mittel** | 0,6 | Ausgewogen, ein guter Start. |
+| **Hoch** | 0,4 | Auch Grenzfälle, mehr Fehlalarme. |
+
+### Nur beobachten oder durchgesetzt
+
+| Modus | Was bei einem Treffer passiert |
+| --- | --- |
+| **Nur beobachten** | Nichts wird blockiert oder umgeleitet. Der Treffer wird in den Ereignissen protokolliert. |
+| **Durchgesetzt** | Die Regel wendet die Aktion auf den Treffer an. |
+
+Neue Regeln starten im Modus **Nur beobachten**. Prüfungen sind nie zu 100 % genau. Sehen Sie sich deshalb die Ereignisse an, bevor Sie eine Regel durchsetzen.
+
+### Blockieren, umleiten oder nur protokollieren
+
+| Aktion | Wirkung |
+| --- | --- |
+| **Blockieren** | Die Nachricht erreicht das Modell nie. Der Nutzer sieht einen Hinweis. |
+| **Umleiten** | Ein anderes Modell antwortet. Im Web-Chat bleibt der Chat bei diesem Modell, weil sein Verlauf nun die Nachricht enthält. |
+| **Nur protokollieren** | Die Nachricht wird durchgelassen. Der Treffer erscheint in den Ereignissen. |
+
+Wenn mehrere Regeln passen, gewinnt eine Blockierung gegenüber einer Protokollierung. Haben Regeln dieselbe Aktion, entscheidet die **Priorität**: Die höhere Priorität gewinnt.
+
+### Prüf-Modelle
+
+Sie wählen das Prüf-Modell für jede Regel. Der Text der Nachricht wird an dieses Modell gesendet. Wählen Sie deshalb ein Modell, dem Sie das zutrauen. Ein kleines, schnelles Modell hält die Verzögerung gering. Wie das Modell befragt wird, hängt von seinem Typ ab:
+
+- **Entscheidungs-Modell.** Beantwortet die Trefferfrage direkt.
+- **System-One-Modell.** Beantwortet dieselbe Frage. Ihre Beispiele werden ihm als Kriterien für Treffer und Nicht-Treffer übergeben.
+- **Chat-Modell.** Antwortet in einem festen strukturierten Format mit einem Score, einer optionalen Kategorie und einer kurzen Begründung.
+
+Jede Prüfung ist eine echte Modellanfrage. Sie wird dem Budget des Nutzers belastet, der die Nachricht gesendet hat, bei Gateway-Anfragen dem Budget des Keys. Testprüfungen werden Ihrem eigenen Budget belastet.
+
+## Eine Regel anlegen
+
+<Steps>
+  <Step title="Regeln öffnen">
+    Gehen Sie zu **Einstellungen → Guardrails** und klicken Sie auf **Neue Regel**.
+  </Step>
+  <Step title="Mit einer Vorlage starten">
+    Wählen Sie unter **Mit einer Vorlage starten** eine der Vorlagen **Zugangsdaten**, **Gefährliche Inhalte**, **Firmeninterne Informationen** oder **Personenbezogene Daten**. Oder wählen Sie **Eigene** und beschreiben Sie selbst, was erkannt werden soll. Eine Vorlage füllt Name, Richtlinie und Beispiele vorab aus.
+  </Step>
+  <Step title="Regel benennen">
+    Geben Sie einen **Name** ein.
+  </Step>
+  <Step title="Richtlinie beschreiben">
+    Klicken Sie unter **Richtlinie** auf **Beschreibung bearbeiten**. Beschreiben Sie in einfachen Worten, was eine passende Nachricht enthält. Die Beschreibung wird zur Anleitung für das Prüf-Modell.
+  </Step>
+  <Step title="Beispiele und Kategorien hinzufügen (optional)">
+    Fügen Sie **Beispiele, die zutreffen** und **Beispiele, die nicht zutreffen** hinzu. Geben Sie jedes Beispiel ein und drücken Sie Enter. Fügen Sie unter **Kategorien (optional)** Kategorien hinzu, wenn die Prüfung auch benennen soll, welche zutraf. Eine Kategorie darf nicht `none` heißen.
+  </Step>
+  <Step title="Prüf-Modell wählen">
+    Klicken Sie unter **Prüf-Modell** auf **Modell wählen** und wählen Sie eines aus.
+  </Step>
+  <Step title="Empfindlichkeit, Kontext und Timeout festlegen">
+    Wählen Sie eine **Empfindlichkeit**. Legen Sie **Vorherige Nachrichten als Kontext** fest (0 bis 10, Standard 3): wie viele frühere Nachrichten des Chats die Prüfung sieht, um die neue Nachricht zu verstehen. Nur die neue Nachricht wird bewertet. Legen Sie **Timeout (ms)** fest, zwischen 100 und 30000: wie lange der Nutzer höchstens auf diese Prüfung wartet.
+  </Step>
+  <Step title="Nachrichtenquelle wählen">
+    Wählen Sie unter **Prüft Nachrichten aus** **Web-Chat** (im Chat eingegebene Nachrichten), **Gateway** (Anfragen mit einem API-Key) oder beides.
+  </Step>
+  <Step title="Aktion wählen">
+    Öffnen Sie den Schritt für einen Treffer und wählen Sie **Blockieren**, **Umleiten** oder **Nur protokollieren**. Bei **Blockieren** können Sie eine **Meldung an den User** eingeben (leer lassen für den Standard) und **Begründung anzeigen** ein- oder ausschalten. Bei **Umleiten** wählen Sie das Modell unter **Antworten mit**. Es stehen nur aktive Chat-Modelle zur Wahl.
+  </Step>
+  <Step title="Festlegen, was passiert, wenn die Prüfung fehlschlägt">
+    Wählen Sie unter **Wenn die Prüfung fehlschlägt** die Option **Blockieren**, **Durchlassen** oder **Umleiten**. **Blockieren** ist sicherer: Solange das Prüf-Modell ausfällt, rutscht nichts durch. **Durchlassen** hält Chats am Laufen, die Nachrichten bleiben aber ungeprüft.
+  </Step>
+  <Step title="Speichern">
+    Legen Sie optional **Priorität** und den Schalter **Aktiv** fest. Lassen Sie unter **Durchsetzung** vorerst **Nur beobachten** eingestellt. Klicken Sie in der Speichenleiste auf Speichern. Sie sehen **Regel gespeichert**.
+  </Step>
+</Steps>
+
+Der Editor zeigt die Regel als Ablauf: die Nachrichtenquelle, die Prüfung und den Schritt für jedes Ergebnis. Klicken Sie auf den Stift bei einem Schritt, um ihn zu ändern.
+
+Eine deaktivierte Regel kann ohne brauchbares Prüf-Modell oder Umleitungsziel gespeichert werden. So können Sie eine Regel abschalten, deren Modell nicht mehr verfügbar ist.
+
+## Auswählen, für wen eine Regel gilt
+
+Eine neue Regel prüft nichts, solange Sie sie nicht zuweisen. Der Bereich **Gilt für** erscheint nach dem ersten Speichern.
+
+<Steps>
+  <Step title="Regel zuerst speichern">
+    Bis dahin zeigt der Editor **Die Regel zuerst speichern, dann festlegen, für wen sie gilt.**
+  </Step>
+  <Step title="Ziele hinzufügen">
+    Fügen Sie unter **Gilt für** die Personen, Teams, Modelle oder Presets hinzu, die die Regel abdeckt. Die Regel kann auch alle abdecken. Jedes Ziel zeigt seine Wirkung, zum Beispiel **Prüft jede Anfrage an** ein Modell.
+  </Step>
+  <Step title="Speichern">
+    Speichern Sie Ihre Änderungen.
+  </Step>
+</Steps>
+
+Gut zu wissen über Ziele:
+
+- Eine Regel gilt für eine Anfrage, wenn deren User, Key, Team, Modell oder Preset zugewiesen ist. Eine Regel für einen User gilt auch für die Teams dieses Users, sofern die Anfrage kein Team nennt.
+- Eine Regel, die einem Modell oder Preset zugewiesen ist, gilt für Anfragen an dieses Modell oder Preset, von jedem User.
+- Zuweisungen werden getrennt von den Einstellungen der Regel gespeichert.
+
+## Eine Regel einschalten und durchsetzen
+
+<Steps>
+  <Step title="Zuerst beobachten">
+    Lassen Sie die Regel auf **Nur beobachten**. Öffnen Sie den Tab **Ereignisse** und prüfen Sie die Treffer.
+  </Step>
+  <Step title="Durchsetzen">
+    Öffnen Sie die Regel, klicken Sie auf den Stift beim Aktionsschritt und wählen Sie **Durchgesetzt**.
+  </Step>
+  <Step title="Speichern">
+    Speichern Sie. Die Regelliste zeigt **Durchgesetzt** auf der Karte der Regel.
+  </Step>
+</Steps>
+
+Auf dem Tab **Regeln** zeigt jede Regel eine Zusammenfassung in einem Satz, ihren Modus sowie **Prüfungen**, **Treffer** und **Kosten** der **Letzten 7 Tage**, außerdem die Anzahl fehlgeschlagener Prüfungen. Dort können Sie eine Regel auch ein- und ausschalten.
+
+## Eine Regel testen
+
+Ein Test führt die Prüf-Modelle mit einer Beispielnachricht aus. Nichts wird blockiert oder umgeleitet, und die Beispielnachricht wird nicht an das Zielmodell gesendet.
+
+<Steps>
+  <Step title="Test öffnen">
+    Nutzen Sie den Tab **Testen**, um beliebige Regeln auszuprobieren. Oder nutzen Sie **Ausprobieren** im Regel-Editor, um die Regel so zu testen, wie sie gerade ist, auch mit ungespeicherten Änderungen. Der Weg, den die Nachricht genommen hat, wird dabei markiert.
+  </Step>
+  <Step title="Nachricht eingeben">
+    Geben Sie die **Nachricht** ein. Sie können außerdem **Gesendet über** (Web-Chat oder Gateway) und **Als User** (oder **Beliebiger User (alle aktiven Regeln)**) festlegen und wählen, welche **Regeln** laufen sollen. Bei Gateway-Anfragen wird optional auch ein **System-Prompt (optional)** geprüft.
+  </Step>
+  <Step title="Test starten">
+    Klicken Sie auf **Test starten**. Das Ergebnis zeigt **Würde durchgelassen** oder dass die Nachricht wegen einer Regel blockiert, protokolliert oder von einem anderen Modell beantwortet würde. Außerdem werden der Score, der Schwellenwert, die Art der Prüfung und die Verzögerung angezeigt, die der Nutzer bemerken würde.
+  </Step>
+</Steps>
+
+Standardmäßig werden beobachtende Regeln so getestet, wie im Modus **Nur beobachten**. Aktivieren Sie **Beobachtende Regeln wie durchgesetzt werten**, um zu sehen, was die Durchsetzung bewirken würde.
+
+Jede Testprüfung ist eine echte Modellanfrage, die Ihrem Budget belastet wird. Sie können pro Minute nur eine begrenzte Anzahl an Testprüfungen ausführen. Wenn Sie das Limit erreichen, sehen Sie: **Zu viele Testprüfungen in der letzten Minute. Bitte kurz warten und erneut versuchen.**
+
+## Was Nutzer und API-Clients sehen
+
+### Web-Chat
+
+- **Blockiert.** Der Nutzer sieht den Hinweis **Von einer Sicherheitsregel blockiert** mit **Diese Nachricht wurde von einer Sicherheitsregel blockiert.** oder der eigenen Meldung der Regel. Ist **Begründung anzeigen** aktiv, wird die Begründung des Prüf-Modells ergänzt. Die blockierte Nachricht bleibt im Chat und ist als blockiert markiert. Sie wird bei späteren Antworten nicht an Modelle gesendet.
+- **Umgeleitet.** Der Chat zeigt **Wegen einer Sicherheitsregel von {model} beantwortet**. Der Chat bleibt bei diesem Modell, daher bleiben auch spätere Nachrichten, Werkzeugschritte und der Titel bei ihm, selbst wenn keine Regel mehr greift.
+- **Umleitung nicht möglich.** Wenn das gewählte Modell nicht mehr verfügbar ist, wird die Nachricht abgelehnt mit dem Hinweis **Diese Unterhaltung wird nur von einem Modell beantwortet, das eine Sicherheitsregel gewählt hat, und dieses Modell ist gerade nicht verfügbar.**
+- **Arena.** Eine Unterhaltung, die eine Regel umleiten würde, kann nicht in einer Arena verglichen werden.
+
+### Gateway und API-Clients
+
+Gateway-Anfragen werden Nachricht für Nachricht geprüft, einschließlich Werkzeugergebnissen. Eine Nachricht, die bereits bestanden hat, wird nicht erneut geprüft, wenn der Client die Unterhaltung erneut sendet.
+
+| Ergebnis | Antwort |
+| --- | --- |
+| Blockiert | HTTP `403`, Fehlercode `guard_blocked`, Header `x-oxide-guard: blocked`. Clients im Anthropic-Format erhalten einen Fehler vom Typ `permission_error`. |
+| Umgeleitet | Die Anfrage wird vom anderen Modell beantwortet, mit dem Header `x-oxide-guard: rerouted`. |
+| Durchgelassen oder nur protokolliert | Kein Header `x-oxide-guard`. |
+
+Blockierte Anfragen erscheinen in den Anfrageprotokollen in der Kategorie **Von einer Guardrail blockiert**. Umgeleitete Anfragen sind mit **Von einer Guardrail umgeleitet** markiert. Das Protokoll zeigt sowohl das Modell, das geantwortet hat, als auch das Modell, das der Client angefragt hat.
+
+## Ereignisse und Aufbewahrung
+
+Der Tab **Ereignisse** listet für jede Nachricht, die eine Regel geprüft hat, ein Ereignis auf. Jedes zeigt **Zeit**, **Regel**, **User oder Key**, **Prüf-Modell**, **Score**, **Aktion**, **Begründung**, **Latenz** und **Kosten**. Filtern Sie nach **Regel**, **Ergebnis** und **Modus**. Klicken Sie auf **Mehr laden**, um ältere Ereignisse zu sehen.
+
+Die Aktion lautet **Blockiert**, **Umgeleitet**, **Protokolliert** oder **Durchgelassen**. Bei Regeln im Modus **Nur beobachten** lautet sie **Würde blockieren**, **Würde umleiten** oder **Würde protokollieren**.
+
+Ereignisse speichern nie die Nachricht selbst. Sie enthalten nur den Score, die Kategorie, eine kurze Begründung, die Latenz und die Kosten.
+
+Um festzulegen, wie lange Ereignisse aufbewahrt werden, geben Sie unter **Ereignisse aufbewahren für** eine Zahl ein und klicken Sie auf **Speichern**. Der Standard sind 90 Tage. Der Wert muss zwischen 7 und 3650 Tagen liegen. Ältere Ereignisse werden jede Stunde gelöscht. Zum Speichern benötigen Sie `admin.guard.edit`.
+
+## Gut zu wissen
+
+- Wenn Sie eine Regel löschen, bleiben ihre vergangenen Ereignisse erhalten. Sie erscheinen als **Gelöschte Regel**.
+- Wenn zwei Admins dieselbe Regel bearbeiten, wird das zweite Speichern abgelehnt mit dem Hinweis **Jemand anderes hat diese Regel geändert. Die Liste wurde neu geladen.**
+- Eine Regel, deren gespeicherte Schritte nicht gelesen werden können, gilt als fehlgeschlagen und blockiert.
+- Eine Prüfung schlägt fehl, wenn das Prüf-Modell die Nachricht zusammen mit seiner Anleitung nicht lesen kann oder keine eindeutige Antwort liefert. Dann entscheidet **Wenn die Prüfung fehlschlägt** über das Ergebnis.
+- Lange Nachrichten werden in sich überlappende Teile zerlegt und in Teilen geprüft. Der höchste Score zählt. Schlägt ein Teil fehl, passt aber ein anderer, trifft die Regel trotzdem zu.
+- Eine Nachricht, die mehr als 32 Teile bräuchte, kann nicht geprüft werden. Die Prüfung schlägt dann fehl, und **Wenn die Prüfung fehlschlägt** entscheidet über das Ergebnis.
+- Eine Prüfung im Web-Chat schlägt fehl, wenn die Wissensquellen des Chats das Prüf-Modell nicht erlauben.
+- Die Begründung des Prüf-Modells wird verworfen, wenn sie den geprüften Text wiederholt.
+- Im Web-Chat wird nur die neue Nachricht des Users geprüft. Werkzeugschritte desselben Durchgangs werden nicht erneut geprüft.
+- Fehler in einer Regel werden mit einem Grund gemeldet, zum Beispiel **Der Schwellenwert muss zwischen 0 und 1 liegen.**
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Modelle" href="/oxidechat/de/admin/models">
+    Aktivieren Sie die Chat-Modelle, zu denen Regeln umleiten können.
+  </Card>
+  <Card title="Budgets" href="/oxidechat/de/admin/budgets">
+    Prüfungen werden über Budgets abgerechnet.
+  </Card>
+  <Card title="Rollen" href="/oxidechat/de/admin/roles">
+    Vergeben Sie die Guardrail-Berechtigungen.
+  </Card>
+  <Card title="Anbieter" href="/oxidechat/de/admin/providers">
+    Fügen Sie die Modelle für Prüfungen hinzu.
+  </Card>
+</CardGroup>
+
+{/* OPEN: The settings page title says "Guardrails" but the sidebar group name for it (AGENTS.md says "AI group") was not confirmed in the glossary; is the path Settings → Guardrails correct? */}
+{/* OPEN: How many test checks per minute are allowed (AGENTS.md says 60 check rows per minute); should the number be published? */}
+{/* OPEN: Which models does the check model picker list? The editor filters by model type "guard", but the backend accepts decision, System One and chat models, and the e2e spec expects System One models outside type "chat". Confirm the list before documenting it. */}

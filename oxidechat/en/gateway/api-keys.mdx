@@ -1,0 +1,206 @@
+---
+title: "API keys"
+description: "Create, rotate and revoke the keys your applications use to call the gateway, and set limits and a budget per key."
+---
+
+An API key lets your own application call the OxideChat gateway. Each key is pinned to one of your teams and can use the models that team grants. You manage your keys under **Developer → API Keys**.
+
+## Who can use it
+
+Everyone who is a member of at least one team can create keys. Without a team, **Create key** is disabled. If you have no keys yet, the page shows "You are not a member of any team, so you cannot create keys yet."
+
+Team admins can also manage the keys of their teams (see [Manage team keys](#manage-team-keys)). A user with **Turn off, turn on or revoke any API key** (`admin.developer.keys.edit`) can manage the service-account keys of every team and sees every team in the **Team keys** section.
+
+## Create a key
+
+<Steps>
+  <Step title="Open the key list">
+    Go to **Developer → API Keys**.
+  </Step>
+  <Step title="Start the dialog">
+    Click **Create key**. The dialog is titled **Create API key**.
+  </Step>
+  <Step title="Fill in the fields">
+    Enter a **Name** (1 to 100 characters). Choose the **Team** and the **Scopes**. Optionally set **Expires (optional)** and **Concurrent requests (optional)**. Leave them empty for a key that never expires and has no cap.
+  </Step>
+  <Step title="Create and copy the key">
+    Click **Create key**. The dialog **Copy your new API key** shows the full key. Click **Copy**, store the key somewhere safe, then confirm with **I have copied this key**.
+  </Step>
+</Steps>
+
+<Warning>
+The full key is shown only once, right after you create or rotate it. The list afterwards shows only the key prefix and the last four characters. If you lose a key, rotate it to get a new one.
+</Warning>
+
+### Scopes
+
+| Scope | What it allows |
+| --- | --- |
+| `inference:read` | List models and read gateway metadata |
+| `inference:write` | Run chat completions and responses |
+
+A key needs at least one scope. Unknown scopes are rejected.
+
+## Read the key list
+
+Each key shows its name, a status badge (**Active**, **Disabled**, **Expired** or **Revoked**), the masked key, the team, its scopes, when it was created, when it was last used (or **Never used**), its expiry and its concurrency cap ("Max N concurrent requests").
+
+Notes shown under a key:
+
+- An expired key says "This key has expired. Rotate it to get a new one."
+- A key turned off by an administrator says "Disabled by an administrator. Only an administrator can enable this key again."
+- A revoked key is dimmed and says "Revoked … This key can no longer be used." Revoked keys have no actions.
+
+Your list contains only keys that belong to you. Newest keys come first.
+
+## Turn a key off and on
+
+Use the **Enabled** switch on the key. A switched-off key shows as **Disabled**. If an administrator turned the key off, the switch is locked and reads **Disabled by administrator**; only an administrator can enable it again.
+
+## Rename a key
+
+<Steps>
+  <Step title="Open rename">
+    Click **Rename** on the key.
+  </Step>
+  <Step title="Save the new name">
+    Enter the **Name** (up to 100 characters) and click **Save**.
+  </Step>
+</Steps>
+
+## Rotate a key
+
+Rotating issues a replacement key and lets the old key keep working for a while, so your application has time to switch.
+
+<Steps>
+  <Step title="Open rotate">
+    Click **Rotate** on the key. The button is hidden while an administrator has the key disabled.
+  </Step>
+  <Step title="Choose the overlap">
+    Under **Keep the old key working for**, choose **Not at all**, **1 hour**, **1 day** or **7 days**.
+  </Step>
+  <Step title="Rotate and copy">
+    Click **Rotate key**. Copy the new key from **Copy your rotated API key**. The dialog tells you when the previous key stops working.
+  </Step>
+</Steps>
+
+The new key has the same name, team, scopes, expiry, concurrent-request cap and key limits as the old one. It shares the old key's budget. The old key's expiry is moved to the end of the overlap; if it already expired sooner, it keeps the earlier date.
+
+Through the API, `POST /api/v1/developer/keys/{id}/rotate` takes an optional `overlap_seconds`. It defaults to 1 day (86400) and must be between 0 and 7 days (604800). The response is `201` with `Cache-Control: no-store`.
+
+Rotation fails if the key has already expired, if an administrator disabled it, or if the key's owner is no longer a member of its team.
+
+## Set limits on a key
+
+<Steps>
+  <Step title="Open limits">
+    Click **Limits** on the key. The dialog is **Key limits**.
+  </Step>
+  <Step title="Add rules">
+    Click **Add rule**. For each rule choose the **Endpoints** class (**Inference** or **Utility**), the **Metric** (**Requests** or **Tokens**), the **Capacity**, and the refill time in **Refill (seconds)**.
+  </Step>
+  <Step title="Save">
+    Click **Save**. The app confirms with "Limits saved".
+  </Step>
+</Steps>
+
+- Saving replaces all rules of the key. Saving an empty list removes them.
+- You cannot have two rules with the same endpoint class, metric and refill time.
+- Key limits apply only to this key. Team and installation limits still apply on top.
+
+## Set a budget on a key
+
+<Steps>
+  <Step title="Open the budget">
+    Click **Budget** on the key. The dialog is **Key budget**.
+  </Step>
+  <Step title="Set the cap">
+    Enter the **Amount (USD)**, choose the **Period** (**Daily**, **Weekly**, **Monthly** or **Total (no reset)**) and choose what happens **When exceeded**: **Block requests** or **Only warn**.
+  </Step>
+  <Step title="Save">
+    Click **Save**. The app confirms with "Budget saved".
+  </Step>
+</Steps>
+
+The dialog also shows what the key has spent in the period, how much remains and when the budget resets ("Never resets" for **Total (no reset)**). To remove it, click **Remove budget**.
+
+- The amount must be greater than zero and at most 99,999,999.9999.
+- Without a key budget, team and user budgets still apply.
+- A rotated key shares this budget with the key it replaces.
+- If your own budget is exhausted, a banner on the page says "Your budget is exhausted". Gateway requests are rejected until the budget resets or an administrator raises it.
+
+## Revoke a key
+
+<Steps>
+  <Step title="Open revoke">
+    Click **Revoke** on the key.
+  </Step>
+  <Step title="Confirm">
+    In **Revoke API key**, click **Revoke**.
+  </Step>
+</Steps>
+
+<Warning>
+Revoking is permanent. Applications that use the key stop working immediately.
+</Warning>
+
+## Try a key in the playground
+
+Active keys with the `inference:write` scope show a **Try** button. It opens the playground with that key selected.
+
+## Manage team keys
+
+If you are a team admin, a **Team keys** section appears below your own keys. It lists every key pinned to the teams you administer, including keys of other members, with the team and the owner ("Owned by the team" or "Owned by" and the user's name). Service-account keys carry a **Service account** badge.
+
+Service-account keys belong to the team, not to a person. They keep working when members leave, and their usage counts against the team's budgets.
+
+<Steps>
+  <Step title="Start the dialog">
+    In **Team keys**, click **Create service-account key**.
+  </Step>
+  <Step title="Fill in the fields">
+    Fill in the dialog as for a normal key, choosing one of the teams you administer.
+  </Step>
+  <Step title="Copy the key">
+    Copy the key shown once, as for a personal key.
+  </Step>
+</Steps>
+
+On a service-account key you can use **Limits**, **Budget**, **Rotate** and **Revoke**. On a member's personal key you can only **Revoke**. Only team admins (and holders of `admin.developer.keys.edit`) can manage service-account keys; others get "Only team admins can manage service-account keys of this team".
+
+## API
+
+All endpoints are under `/api/v1/developer` and need a signed-in session.
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /keys` | List your keys |
+| `POST /keys` | Create a key. Body: `name`, `team_id`, `scopes`, optional `expires_at`, optional `max_concurrent_requests`, optional `service_account` |
+| `PATCH /keys/{id}` | Update `name`, `is_enabled`, `scopes`, `expires_at` or `max_concurrent_requests`. `null` clears the expiry or the cap |
+| `POST /keys/{id}/revoke` | Revoke a key |
+| `POST /keys/{id}/rotate` | Rotate a key |
+| `GET`, `PUT`, `DELETE /keys/{id}/limits` | Read, replace or clear the rate rules. A rule has `route_class`, `metric`, `capacity` and `refill_period_seconds` |
+| `GET`, `PUT`, `DELETE /keys/{id}/budget` | Read, replace or clear the budget. `PUT` takes `amount`, `interval` (`daily`, `weekly`, `monthly`, `total`) and `on_exceed` (`block`, `warn`) |
+| `GET /team-keys` | List the teams you administer and their keys |
+| `GET /teams` | List your teams and the models each grants |
+
+Create and rotate return the key with a one-time `token`, with `Cache-Control: no-store`. Key objects never include the secret.
+
+## Good to know
+
+- Names are trimmed and must be 1 to 100 characters.
+- An expiry must be in the future. A concurrent-request cap must be greater than zero.
+- A revoked key cannot be changed in any way.
+- Creating a personal key needs membership in the chosen team.
+- Every create, update, rotate, revoke, limit and budget change is written to the audit log.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Gateway overview" href="/oxidechat/en/gateway/overview" />
+  <Card title="Connect clients" href="/oxidechat/en/gateway/connect-clients" />
+  <Card title="Playground and logs" href="/oxidechat/en/gateway/playground-and-logs" />
+  <Card title="Budgets" href="/oxidechat/en/admin/budgets" />
+</CardGroup>
+
+{/* OPEN: How a client sends the key (header name) is not shown in these sources; confirm whether to document it here or on connect-clients only. */}

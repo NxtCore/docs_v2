@@ -1,0 +1,130 @@
+---
+title: "Routing zu Upstream-Anbietern"
+description: "Legen Sie fest, zu welchen Upstream-Anbietern Anfragen über OpenRouter und Cortecs gelangen dürfen, und ob Nutzer die Anbieterauswahl im Chat erhalten."
+---
+
+OpenRouter und Cortecs leiten jede Anfrage an einen Upstream-Anbieter weiter, etwa Azure oder Together. Sie können einschränken, welche Upstream-Anbieter erlaubt sind, für die gesamte Installation und pro Team. Außerdem legen Sie fest, ob Nutzer im Chat eine Anbieterauswahl erhalten, um selbst einen Anbieter zu wählen.
+
+Diese Regeln gelten für jede Anfrage über Modelle von OpenRouter oder Cortecs, aus dem Webchat und aus dem Gateway. Andere Anbietertypen sind davon nicht betroffen.
+
+## Wer kann das verwenden
+
+- **Installationseinstellungen ansehen** (`admin.config.view`) oder **Teams ansehen** (`admin.teams.view`): Sie sehen die Anbieterlisten.
+- **Installationseinstellungen und Anmeldeanbieter ändern** (`admin.config.edit`): Sie ändern die Installationseinstellung und synchronisieren die Listen.
+- **Teams, ihre Mitglieder und Modellzugriff verwalten** (`admin.teams.edit`): Sie ändern das Routing eines Teams.
+
+## Anbieterauswahl ein- oder ausschalten
+
+<Steps>
+  <Step title="Installationseinstellungen öffnen">
+    Öffnen Sie den Tab **Anbieter-Routing** auf der Seite mit den Installationseinstellungen.
+  </Step>
+  <Step title="Anbieterauswahl umschalten">
+    Verwenden Sie **Chat-Anbieterauswahl**, damit Nutzer wählen können, welcher Upstream-Anbieter ihre Anfragen bearbeitet.
+  </Step>
+  <Step title="Speichern">
+    Speichern Sie die Änderung über **Speichern**.
+  </Step>
+</Steps>
+
+Um diese Einstellung für ein einzelnes Team zu überschreiben, öffnen Sie das Team, wechseln Sie zu seinem Tab **Anbieter-Routing** und setzen Sie **Chat-Anbieterauswahl** auf **An**, **Aus** oder **Einstellung der Installation**.
+
+Nutzer sehen die Anbieterauswahl bei Modellen von OpenRouter- und Cortecs-Anbietern. Sie zeigt eine Liste **Anbieter** mit den Spalten **Latenz**, **Durchsatz**, **Verfügbarkeit**, **Kontext** und Preis. Außerdem können Nutzer mit **Automatisch** einen Anbieter automatisch auswählen lassen.
+
+## Anbieterliste synchronisieren
+
+Der Editor für die Erlaubnisliste bietet die Upstream-Anbieter an, die der Routing-Anbieter meldet. Synchronisieren Sie die Liste, bevor Sie daraus auswählen.
+
+<Steps>
+  <Step title="Tab Anbieter-Routing öffnen">
+    Der Tab zeigt jeden Routing-Anbieter (OpenRouter, Cortecs) mit dem Zeitpunkt **Zuletzt synchronisiert**, oder **Noch nicht synchronisiert**, wenn noch nie synchronisiert wurde.
+  </Step>
+  <Step title="Auf Anbieter synchronisieren klicken">
+    Die Liste wird vom Routing-Anbieter abgerufen und ersetzt die bisherige Liste.
+  </Step>
+</Steps>
+
+Bei der Synchronisierung werden folgende Daten gelesen:
+
+- **OpenRouter**: die Anbieterliste mit Namen, Hauptsitz und Ländern der Rechenzentren.
+- **Cortecs**: die Anbieter, die in den Modellen von Cortecs gefunden werden. Cortecs liefert keine Namen oder Standorte, daher wird nur der Slug angezeigt.
+
+Wenn ein Routing-Anbieter nicht erreichbar ist, sehen Sie **{gateway} war nicht erreichbar. Die bisherige Liste bleibt erhalten.** und die alte Liste bleibt bestehen.
+
+## Upstream-Anbieter für die Installation einschränken
+
+<Steps>
+  <Step title="Routing-Anbieter öffnen">
+    Öffnen Sie auf dem Tab **Anbieter-Routing** OpenRouter oder Cortecs.
+  </Step>
+  <Step title="Einschränkung aktivieren">
+    Klicken Sie auf **Upstream-Anbieter einschränken**.
+  </Step>
+  <Step title="Anbieter auswählen">
+    Haken Sie Anbieter in der Liste an. Verwenden Sie das Suchfeld, um einen Anbieter zu finden, oder geben Sie einen Slug wie `azure` ein und fügen Sie ihn mit **„{slug}“ hinzufügen** hinzu. Die Kopfzeile zeigt **{count} erlaubt**.
+  </Step>
+  <Step title="Speichern">
+    Speichern Sie in der Speicherleiste. Eine Einschränkung ohne Anbieter können Sie nicht speichern: **Fügen Sie mindestens einen Anbieter hinzu oder schalten Sie die Einschränkung aus.**
+  </Step>
+</Steps>
+
+Ein Routing-Anbieter ohne Einschränkung zeigt **Alle Anbieter**, und jeder Upstream-Anbieter ist erlaubt.
+
+## Upstream-Anbieter für ein Team einschränken
+
+<Steps>
+  <Step title="Team öffnen">
+    Öffnen Sie das Team in den Team-Einstellungen und wählen Sie den Tab **Anbieter-Routing**.
+  </Step>
+  <Step title="Routing-Anbieter einschränken">
+    Öffnen Sie OpenRouter oder Cortecs und klicken Sie auf **Upstream-Anbieter einschränken**.
+  </Step>
+  <Step title="Anbieter auswählen">
+    Die Liste bietet nur Anbieter an, die die Installation erlaubt. Haken Sie die Anbieter an, die das Team verwenden darf.
+  </Step>
+  <Step title="Speichern">
+    Speichern Sie in der Speicherleiste.
+  </Step>
+</Steps>
+
+## Wie die Einstellungen zusammenwirken
+
+Ein Nutzer kann mehreren Teams angehören. Für jede Anfrage, die OpenRouter oder Cortecs erhält, gilt:
+
+- **Erlaubnislisten**: Die Liste der Installation und die Listen aller Teams des Nutzers müssen übereinstimmen. Nur Anbieter, die auf allen Listen stehen, sind erlaubt. Ein Routing-Anbieter ohne Liste ist uneingeschränkt.
+- **Auswahl**: Wenn eines der Teams des Nutzers sie auf **Aus** setzt, ist sie ausgeschaltet. Andernfalls ist sie eingeschaltet, wenn die Installation oder ein Team sie einschaltet.
+- **Gateway-Anfragen** verwenden das Team des API-Schlüssels.
+- Ein erlaubter Slug erlaubt auch seine Varianten. Wenn `deepinfra` erlaubt ist, ist auch `deepinfra/fp8` erlaubt.
+
+Wenn eine Anfrage einen Anbieter nennt, der nicht erlaubt ist, oder kein Anbieter erlaubt ist, wird sie mit HTTP 403 abgelehnt (Fehlercode `provider_not_allowed`). Nennt eine Anfrage keine eigenen Anbieter, wird sie auf die erlaubten Anbieter beschränkt.
+
+## Gut zu wissen
+
+- Slugs werden in Kleinbuchstaben umgewandelt und doppelte Einträge entfernt. Ein Slug darf Buchstaben, Ziffern sowie `-`, `_`, `.` und `/` enthalten und bis zu 64 Zeichen lang sein. Eine Liste enthält höchstens 200 Anbieter.
+- Die API lehnt eine leere Liste, einen fehlerhaften Slug oder eine Liste für einen anderen Anbietertyp als OpenRouter oder Cortecs ab (HTTP 400).
+- Der Editor zeigt auch Anbieter aus den synchronisierten Modellen eines Anbieters, einschließlich Varianten wie `google-vertex/europe`. Vor der ersten Synchronisierung sehen Sie **Noch nicht synchronisiert. Angezeigt werden Anbieter aus den synchronisierten Modellen.**
+- Wenn keine Anbieter bekannt sind, sehen Sie **Noch keine Upstream-Anbieter synchronisiert. Geben Sie einen Slug ein, um einen hinzuzufügen.**
+- Ein Routing-Anbieter erscheint, sobald ein aktivierter Anbieter dieses Typs existiert, er synchronisiert wurde oder die Installation eine Liste dafür hat. Ohne eines davon sehen Sie **Es ist noch kein Routing-Anbieter wie OpenRouter eingerichtet.**
+- Änderungen an Teams gelten ab der nächsten Anfrage.
+- Wissensdatenbanken können Upstream-Anbieter für Chats einschränken, die sie verwenden. Siehe [Wissen einrichten](/oxidechat/de/admin/knowledge-setup).
+
+## Für Entwickler
+
+| Endpunkt | Zweck | Benötigt |
+| --- | --- | --- |
+| `GET /api/v1/admin/upstream-providers` | Routing-Anbietertypen mit ihren Upstream-Anbietern und `synced_at` | `admin.config.view` oder `admin.teams.view` |
+| `POST /api/v1/admin/upstream-providers/sync` | Synchronisiert alle Routing-Anbieter, gibt die neuen Listen und die Typen zurück, die `failed` sind | `admin.config.edit` |
+| `PATCH /api/v1/admin/config` | Speichert `provider_routing` mit `selector_enabled` und `allowed_providers` (zum Beispiel `{"OPENROUTER": ["azure"]}`) | `admin.config.edit` |
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Anbieter" href="/oxidechat/de/admin/providers">OpenRouter oder Cortecs hinzufügen.</Card>
+  <Card title="Teams" href="/oxidechat/de/admin/teams">Team-Einstellungen und Mitglieder.</Card>
+  <Card title="Konfiguration" href="/oxidechat/de/admin/configuration">Weitere installationsweite Einstellungen.</Card>
+  <Card title="Wissen einrichten" href="/oxidechat/de/admin/knowledge-setup">Modelle und Anbieter pro Wissensdatenbank einschränken.</Card>
+</CardGroup>
+
+{/* OPEN: What is the exact name of the installation settings page/menu entry that holds the "Provider routing" tab (settings/admin-config)? */}
+{/* OPEN: Which permission is required to edit a team's routing (assumed admin.teams.edit)? */}
+{/* OPEN: Does the "Provider routing" tab sync button sync one routing provider or all? The API syncs all. */}

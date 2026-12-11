@@ -1,0 +1,166 @@
+---
+title: "Modellpreise"
+description: "Überschreiben Sie den Preis eines Modells mit Preisen für langen Kontext, Service-Stufen, Zeitfenstern und Aktionspreisen."
+---
+
+Ein Modell kann einen Katalogpreis haben, den OxideChat kennt. Sie können ihn für ein einzelnes Modell überschreiben. Verwenden Sie eine Überschreibung, wenn Ihr Vertrag vom Listenpreis abweicht, wenn ein Modell keinen Katalogpreis hat oder wenn Sie eine Aktion anbieten.
+
+## Wer kann es nutzen
+
+Preise einsehen erfordert **KI-Anbieter und Modelle ansehen** (`admin.providers.view`). Preise ändern erfordert **KI-Anbieter und Modelle konfigurieren** (`admin.providers.edit`).
+
+## So wirken Preise zusammen
+
+- **Katalogpreis**: Der Preis, den OxideChat für das Modell kennt. Lassen Sie ein Feld leer, wird der Katalogpreis verwendet. Der Katalogpreis wird als Platzhalter angezeigt.
+- **Überschreibung**: Ihre eigenen Preise. Jeder Preis oder jede Liste, die Sie leer lassen, behält den Katalogwert. Ausgefüllte Felder ersetzen ihn.
+- **Abgerechneter Preis**: Das Ergebnis der Überschreibung auf dem Katalogpreis. Anfragen werden zu diesem Preis abgerechnet.
+
+Eine leere Liste in einer Überschreibung ersetzt die Liste des Katalogs durch keine Liste. Wenn Sie Kontextstufen als leere Liste speichern, entfernen Sie zum Beispiel die Preise für langen Kontext aus dem Katalog.
+
+Token-Preise sind in USD pro eine Million Tokens angegeben. Die Preise **Pro Audiosekunde**, **Pro Zeichen**, **Pro Anfrage**, **Pro Suche** und **Pro Seite** sind in USD pro Einheit angegeben.
+
+| Preis | Bedeutung |
+| --- | --- |
+| **Eingabe**, **Ausgabe** | Text-Tokens. Erforderlich, wenn der Katalog keinen Preis hat. |
+| **Cache-Lesen**, **Cache-Schreiben** | Gecachte Prompt-Tokens. |
+| **Reasoning** | Reasoning-Tokens. |
+| **Audio-Eingabe**, **Audio-Ausgabe** | Audio-Tokens. |
+| **Pro Audiosekunde** | Audio-Eingabe, zum Beispiel Sprache zu Text. |
+| **Pro Zeichen** | Eingabezeichen, zum Beispiel Text zu Sprache. |
+| **Pro Anfrage** | Jede Anfrage. |
+| **Pro Suche** | Jede Suche, zum Beispiel Reranking. |
+| **Pro Seite** | Jede gelesene Dokumentseite, zum Beispiel OCR. |
+
+## Preisüberschreibung festlegen
+
+<Steps>
+  <Step title="Modell öffnen">
+    Gehen Sie zu **Einstellungen → Modelle** und öffnen Sie das Modell.
+  </Step>
+  <Step title="Tab Anbieter öffnen">
+    Klicken Sie auf **Anbieter**. Der Preiseditor befindet sich auf diesem Tab.
+  </Step>
+  <Step title="Grundpreise eingeben">
+    Füllen Sie unter **Grundpreise** die Preise aus, die Sie ändern möchten, zum Beispiel **Eingabe** und **Ausgabe**. Lassen Sie die übrigen leer, um den Katalogpreis beizubehalten.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie in der Speicherleiste auf **Speichern**. Die Speicherleiste schließt sich, sobald der Preis gespeichert ist.
+  </Step>
+</Steps>
+
+Um zum Katalogpreis zurückzukehren, klicken Sie auf **Katalogpreis verwenden**.
+
+<Note>
+Wenn der Katalog keinen Preis für das Modell hat, müssen Sie einen Preis für **Eingabe** und **Ausgabe** eingeben. Andernfalls schlägt das Speichern fehl.
+</Note>
+
+## Kontextstufen hinzufügen
+
+Kontextstufen legen Preise für lange Prompts fest. Eine Stufe gilt, sobald der Prompt mindestens die angegebene Anzahl an Eingabe-Tokens hat.
+
+<Steps>
+  <Step title="Kontextstufen anpassen">
+    Klicken Sie unter **Kontextstufen** auf **Anpassen**.
+  </Step>
+  <Step title="Stufe hinzufügen">
+    Klicken Sie auf **Stufe hinzufügen**.
+  </Step>
+  <Step title="Schwellenwert und Preise festlegen">
+    Geben Sie die Tokenanzahl unter **Ab Eingabe-Tokens** ein, dann die Preise für diese Stufe, zum Beispiel **Eingabe**. Leere Preise verwenden den **Grundpreis**.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**.
+  </Step>
+</Steps>
+
+Schwellenwerte müssen ganze Zahlen über null sein, und keine zwei Stufen dürfen denselben Schwellenwert haben. Stufen werden nach Schwellenwert sortiert gespeichert.
+
+## Service-Stufen hinzufügen
+
+Service-Stufen legen Preise für Anfragen fest, die der Anbieter auf einer Stufe wie `flex`, `priority` oder `batch` ausführt.
+
+<Steps>
+  <Step title="Service-Stufen anpassen">
+    Klicken Sie unter **Service-Stufen** auf **Anpassen**.
+  </Step>
+  <Step title="Stufe hinzufügen">
+    Klicken Sie auf **Service-Stufe hinzufügen**.
+  </Step>
+  <Step title="Stufe benennen">
+    Geben Sie einen **Stufenname** ein. Namen verwenden Kleinbuchstaben, Ziffern, `-` und `_`, bis zu 32 Zeichen. Leerzeichen um den Namen werden entfernt, und Großbuchstaben werden zu Kleinbuchstaben. `Flex` wird also als `flex` gespeichert.
+  </Step>
+  <Step title="Preise festlegen">
+    Füllen Sie die Preise für diese Stufe aus, zum Beispiel **Ausgabe**. Eine Service-Stufe kann eigene Kontextstufen haben.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**.
+  </Step>
+</Steps>
+
+## Zeitfenster hinzufügen
+
+Ein Zeitfenster legt einen Preis für Anfragen fest, die zu bestimmten Zeiten beginnen, zum Beispiel einen günstigeren Preis nachts.
+
+<Steps>
+  <Step title="Fenster hinzufügen">
+    Klicken Sie unter **Zeitfenster** auf **Zeitfenster hinzufügen**.
+  </Step>
+  <Step title="Tage und Uhrzeiten wählen">
+    Wählen Sie die **Tage** aus oder lassen Sie sie leer für **Jeden Tag**. Geben Sie **Beginn** und **Ende** als `HH:MM` ein. Die Endzeit ist nicht enthalten. Ein Ende vor dem Beginn reicht über Mitternacht hinaus: `16:30` bis `00:30` deckt den Abend bis zum nächsten Morgen ab. Gleiche Zeiten decken den ganzen Tag ab.
+  </Step>
+  <Step title="Zeitzone festlegen">
+    Geben Sie eine **Zeitzone** ein, zum Beispiel `UTC` oder `Europe/Berlin`. Der Standard ist `UTC`.
+  </Step>
+  <Step title="Preisart des Fensters wählen">
+    Wählen Sie unter **Wie das Zeitfenster bepreist** entweder **Fester Preis** und geben Sie die Preise ein, oder wählen Sie **Faktor** und geben Sie unter **Faktor auf den Preis (0,5 = halber Preis)** einen Wert ein.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**.
+  </Step>
+</Steps>
+
+Ein Zeitfenster ist entweder ein fester Preis oder ein Faktor, nicht beides.
+
+## Aktion mit Datum laufen lassen
+
+Um ein Zeitfenster auf einen Datumsbereich zu begrenzen, füllen Sie **Gültig ab** und **Gültig bis** aus. Schreiben Sie Daten als Tag und Uhrzeit in der Zeitzone des Fensters, zum Beispiel `2026-12-01 00:00`. **Gültig ab** ist enthalten, **Gültig bis** nicht. **Gültig bis** muss nach **Gültig ab** liegen.
+
+- Ein Fenster mit Datum darf sich mit einem Fenster ohne Datum überschneiden. Das Fenster mit Datum gewinnt, solange seine Daten gelten.
+- Sobald **Gültig bis** vergangen ist, gilt das Zeitfenster nicht mehr und zählt nicht mehr in der Preisübersicht.
+
+## Rabatte mit Faktoren kombinieren
+
+Ein Zeitfenster mit Faktor skaliert die Preise, die alle anderen Ebenen bereits ergeben haben. Ein Faktor von `0.5` bedeutet halber Preis. Faktor-Fenster werden nach Fenstern mit festen Preisen angewendet. Überlappende Faktor-Fenster multiplizieren sich daher.
+
+Zum Beispiel ergibt ein Aktionspreis mit festem Preis am 1.–15. Dezember und einem Faktor von `0.5` von 18:00 bis 22:00 am Abend den halben Aktionspreis.
+
+## Preisübersicht lesen
+
+Der Editor zeigt den **Katalogpreis** und den **Abgerechneten Preis**. Hat der Preis mehr als eine Preisangabe, ist der abgerechnete Preis eine Spanne wie `$0.001–$99` für die Eingabe. Die Spanne hängt von der Promptlänge, der Service-Stufe oder der Tageszeit ab. Ein Faktor-Fenster erweitert die Spanne, als ob alle aktuellen Fenster gleichzeitig gälten.
+
+**Sonderpreise** zeigen, was hinter der Spanne steckt:
+
+- **Preise für langen Kontext ab {tokens} Tokens**
+- **Service-Stufen**, mit ihren Namen
+- **Zeitfenster**, mit ihrer Anzahl
+
+Dieselbe Spanne und dieselben Sonderpreise erscheinen in der Modellliste unter **Entwickler → Modelle**. Bewegen Sie den Mauszeiger über das Symbol für Sonderpreise, um sie anzuzeigen. Ein Strich bedeutet, dass der Preis nicht bekannt ist.
+
+## Gut zu wissen
+
+- Das Speichern wird mit einem Grund abgelehnt, wenn die Überschreibung ungültig ist. Ihre Änderungen bleiben im Editor, damit Sie sie korrigieren können.
+- Preise müssen Zahlen von null oder mehr sein.
+- Zeiten müssen `HH:MM` von `00:00` bis `24:00` sein. Die Zeitzone muss `UTC` oder ein Name wie `Europe/Berlin` sein.
+- Zwei Zeitfenster in derselben Zeitzone dürfen sich nicht überschneiden, mit drei Ausnahmen: Ein Fenster mit Faktor darf sich mit allem überschneiden, ein Fenster mit Datum darf sich mit einem Fenster ohne Datum überschneiden, und zwei Fenster mit Datum dürfen sich überschneiden, wenn ihre Datumsbereiche sich nicht berühren.
+- Die Preise aus Kontextstufen und Zeitfenstern gelten für den Preis jeder Anfrage und für Budgetreservierungen.
+- Die Modellliste, Budgets und die Abrechnung verwenden alle den abgerechneten Preis.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Modelle" href="/oxidechat/de/admin/models" />
+  <Card title="Anbieter" href="/oxidechat/de/admin/providers" />
+  <Card title="Budgets" href="/oxidechat/de/admin/budgets" />
+</CardGroup>
+
+{/* OPEN: Time windows can also scale only some modalities (text, audio, image) via the API (`modalities`); the editor has no control for it. Should the page mention it? */}

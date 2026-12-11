@@ -1,0 +1,210 @@
+---
+title: "Bestehende Vektor-Sammlungen anbinden"
+description: "Lassen Sie Chats eine Qdrant- oder pgvector-Sammlung durchsuchen, die eine andere Pipeline befüllt, ohne deren Daten zu kopieren."
+---
+
+Eine Wissensdatenbank vom Typ **Vorhandene Sammlung durchsuchen** ist eine schreibgeschützte Ansicht auf eine Sammlung in einem Vektorspeicher. Eine andere Pipeline befüllt die Sammlung. OxideChat durchsucht sie nur. Sie ordnen die Felder der Sammlung zu, schränken sie optional mit einem festen Filter ein, wählen das Embedding-Modell, mit dem sie erstellt wurde, und legen fest, wer welche Einträge finden darf.
+
+## Wer sie nutzen kann
+
+- **Wissensverbindungen, Embedding- und Rerank-Modelle verwalten** (`admin.rag.edit`) können diese Wissensdatenbanken anlegen, ändern, teilen und löschen sowie ihre Zugriffslabels und den Modellzugriff verwalten.
+- **Wissensverbindungen und Einrichtung ansehen** (`admin.rag.view`) können alle Wissensdatenbanken sehen, einschließlich ihrer Quelle, können sie aber nicht ändern.
+- Alle anderen sehen nur die Wissensdatenbanken, die mit ihnen geteilt wurden. Sie erhalten eine schreibgeschützte Seite mit dem Tab **Testsuche**. Quelle, Verbindung und Freigabe bleiben ihnen verborgen.
+
+## Bevor Sie beginnen
+
+- Legen Sie unter **Einstellungen → Wissen einrichten** eine schreibgeschützte Verbindung zum Speicher an. Siehe [Wissen einrichten](/oxidechat/de/admin/knowledge-setup). Eine Verbindung, die nicht schreibgeschützt ist, wird abgelehnt. Gibt es noch keine, zeigt der Tab **Quelle** an: **Es gibt noch keine schreibgeschützte Verbindung.**
+- Fügen Sie einem Anbieter ein Embedding-Modell hinzu. Es muss das Modell sein, mit dem die Sammlung erstellt wurde. Siehe [Anbieter](/oxidechat/de/admin/providers).
+
+## Eine Sammlung anbinden
+
+<Steps>
+  <Step title="Neue Wissensdatenbank starten">
+    Öffnen Sie **Einstellungen → Wissen** und klicken Sie auf **Neue Wissensdatenbank**. Wählen Sie unter **Typ** die Option **Vorhandene Sammlung durchsuchen**.
+  </Step>
+  <Step title="Benennen">
+    Geben Sie einen **Name** ein. Fügen Sie eine **Beschreibung** hinzu, damit Personen und das Modell wissen, was die Sammlung enthält.
+  </Step>
+  <Step title="Tab Quelle öffnen">
+    Wechseln Sie zum Tab **Quelle**. Er führt Sie durch die folgenden Schritte.
+  </Step>
+  <Step title="Verbindung und Sammlung wählen">
+    Wählen Sie **1. Verbindung** und danach **2. Sammlung**. Bei pgvector ist die Sammlung ein `schema.table`. Hat die Sammlung mehr als einen Vektor, wählen Sie den **Vektor**. Der Standard ist **Standardvektor**. Bei pgvector wählen Sie außerdem den **Abstand**. Qdrant meldet seinen eigenen.
+  </Step>
+  <Step title="Beispieleinträge prüfen">
+    **3. Beispieleinträge** zeigt einige Einträge so, wie der Speicher sie liefert, ohne deren Vektoren. Langer Text wird nach 500 Zeichen abgeschnitten. Lässt sich der Speicher nicht lesen, sehen Sie **Die Sammlung konnte nicht gelesen werden**.
+  </Step>
+  <Step title="Felder zuordnen">
+    Wählen Sie unter **4. Felder**, welches Feld den **Text** enthält. Optional wählen Sie die Felder **Titel (optional)**, **Link (optional)** und **Abschnitt (optional)**. Punktpfade wie `metadata.title` greifen auf verschachtelte Objekte zu.
+  </Step>
+  <Step title="Festen Filter hinzufügen (optional)">
+    Klicken Sie unter **5. Fester Filter (optional)** auf **Bedingung hinzufügen**, wählen Sie ein Feld und geben Sie einen Wert ein. Klicken Sie auf **Beispieleinträge neu laden**, um die eingegrenzten Einträge zu sehen. Es werden nur Einträge durchsucht, die jede Bedingung erfüllen.
+  </Step>
+  <Step title="Embedding-Modell wählen">
+    Wählen Sie unter **6. Embedding-Modell** das Modell, mit dem die Sammlung erstellt wurde.
+  </Step>
+  <Step title="Festlegen, wer was sehen darf">
+    Wählen Sie unter **7. Wer darf was sehen?** entweder **Alle, die diese Wissensdatenbank nutzen dürfen, sehen alles** oder **Jeder Eintrag sagt, wer ihn sehen darf**. Siehe [Zugriff pro Eintrag steuern](#zugriff-pro-eintrag-steuern).
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**. OxideChat sendet eine Test-Einbettung, die Ihnen berechnet wird, und prüft die Einrichtung. Danach öffnet die Seite den Tab **Freigabe**.
+  </Step>
+</Steps>
+
+Eine neue Wissensdatenbank ist mit niemandem geteilt. Solange Sie sie nicht teilen, können nur Personen, die Wissen verwalten dürfen, sie sehen oder eine Testsuche darauf ausführen.
+
+### Was Filter und Feldzuordnung bewirken
+
+- Der feste Filter wird jeder Suche hinzugefügt. Nutzen Sie ihn, um eine Sammlung auf mehrere Wissensdatenbanken aufzuteilen, zum Beispiel `site = HR`.
+- Ein Filter hat höchstens 10 Bedingungen. Jeder Wert ist eine Zeichenkette, eine Zahl oder ein Wahr/Falsch-Wert.
+- Bei Qdrant können Filterwerte keine Dezimalzahlen sein. Ganze Zahlen funktionieren.
+- Ein Eintrag wird übersprungen, wenn sein Feld **Text** leer ist oder fehlt.
+- Ein Link wird nur angezeigt, wenn er mit `https://` oder `http://` beginnt.
+- Feldpfade und die optionalen Feldnamen dürfen bis zu 200 Zeichen lang sein. Der Name der Sammlung darf bis zu 255 Zeichen lang sein.
+
+## Zugriff pro Eintrag steuern
+
+Standardmäßig findet jede Person, mit der Sie die Wissensdatenbank teilen, jeden Eintrag. OxideChat prüft keine Zugriffsrechte aus dem Quellsystem.
+
+Um den Zugriff pro Eintrag zu prüfen, wählen Sie **Jeder Eintrag sagt, wer ihn sehen darf** und wählen das **Feld mit der Zugriffsliste**. Jeder Eintrag nennt dann Labels in diesem Feld, zum Beispiel `HR Members`. Eine Person findet einen Eintrag nur, wenn sie mindestens eines seiner Labels hat.
+
+<Steps>
+  <Step title="Tab Zugriff öffnen">
+    Öffnen Sie die Wissensdatenbank und wechseln Sie zum Tab **Zugriff**, **Wer darf was sehen**. Er listet die Labels auf, die in der Sammlung gefunden wurden, und wie viele Personen jedes Label haben.
+  </Step>
+  <Step title="Label wählen">
+    Klicken Sie auf ein Label. Die Seite zeigt **Wer {label} hat**.
+  </Step>
+  <Step title="Inhaber hinzufügen">
+    Klicken Sie auf **Hinzufügen** und wählen Sie Teams, Rollen oder Benutzer. Die Mitglieder eines Teams und alle mit einer Rolle haben das Label.
+  </Step>
+  <Step title="Speichern">
+    Speichern Sie die Seite.
+  </Step>
+</Steps>
+
+Um ein Label hinzuzufügen, das noch nicht in der Sammlung ist, tippen Sie es in das Feld mit dem Platzhalter **Label hinzufügen, das noch nicht in der Sammlung ist**. Labels, die nicht in der Sammlung sind, zeigen **Nicht in der Sammlung**.
+
+- Ein Label, das niemand hat, gibt niemandem Zugriff. Seine Einträge findet niemand. Der Tab zeigt, wie viele Labels niemandem zugewiesen sind.
+- Ein Label darf bis zu 200 Zeichen lang sein.
+- Ein Eintrag ohne das Zugriffsfeld wird von niemandem gefunden.
+- Ob eine Person ein Label hat, wird zum Suchzeitpunkt geprüft. Verliert jemand ein Team oder eine Rolle, berücksichtigt die nächste Suche das bereits.
+- Bei Qdrant braucht das Auslesen der Labels aus der Sammlung einen Keyword-Payload-Index auf dem Feld. Ohne ihn sehen Sie den Fehler, können Labels aber weiterhin von Hand hinzufügen.
+- Nur Benutzer mit `admin.rag.edit` können ändern, wer ein Label hat.
+- Der Zugriff über Labels gilt zusätzlich zur Freigabe. Eine Person muss die Wissensdatenbank außerdem nutzen dürfen.
+
+## Die Wissensdatenbank teilen
+
+<Steps>
+  <Step title="Tab Freigabe öffnen">
+    Öffnen Sie die Wissensdatenbank und wechseln Sie zum Tab **Freigabe**, **Wer sie durchsuchen darf**.
+  </Step>
+  <Step title="Personen hinzufügen">
+    Klicken Sie auf **Hinzufügen** und wählen Sie **Alle**, ein Team, eine Rolle oder einen Benutzer.
+  </Step>
+  <Step title="Gruppenfreigabe bestätigen">
+    Teilen Sie mit einer ganzen Gruppe, fragt die App, wenn der Zugriff pro Eintrag ausgeschaltet ist, **Mit einer ganzen Gruppe teilen?**. Lesen Sie die Warnung und klicken Sie auf **Trotzdem teilen**.
+  </Step>
+  <Step title="Speichern">
+    Speichern Sie die Seite.
+  </Step>
+</Steps>
+
+- Eine Person, die nur nutzen darf, kann die Wissensdatenbank durchsuchen. Wer bearbeiten darf, kann außerdem Name und Beschreibung ändern. Für **Alle** ist nur die Berechtigung zum Nutzen möglich.
+- Eine Freigabe an eine Person, ein Team oder eine Rolle erlaubt, die Wissensdatenbank an einen Chat anzuhängen.
+- Nur Benutzer mit `admin.rag.edit` können eine externe Wissensdatenbank teilen.
+
+## Einschränken, welche Modelle die Inhalte sehen
+
+Nutzen Sie den Tab **Modellzugriff**, um festzulegen, welche Anbieter, Upstream-Anbieter und Modelle die Inhalte sehen dürfen. Die Einschränkung gilt für Suchen, für jeden späteren Schritt eines Chats, der Auszüge enthält, für Chat-Titel und für das Bildwerkzeug.
+
+<Steps>
+  <Step title="Tab Modellzugriff öffnen">
+    Öffnen Sie die Wissensdatenbank und wechseln Sie zum Tab **Modellzugriff**. Er zeigt **Keine Einschränkung: Jedes Modell darf den Inhalt sehen.**, bis Sie etwas auswählen.
+  </Step>
+  <Step title="Anbieter und Modelle wählen">
+    Wählen Sie **Anbieter** (jedes Modell eines Anbieters) und **Modelle** (einzelne Modelle, unabhängig von ihrem Anbieter). Nutzen Sie **Modelle suchen**, um eines zu finden.
+  </Step>
+  <Step title="Routing-Anbieter eingrenzen (optional)">
+    Fügen Sie unter **Upstream-Anbieter** einen Anbieter-Slug hinzu, zum Beispiel `anthropic`. Anfragen über einen Routing-Anbieter wie OpenRouter oder Cortecs erreichen dann nur diese Upstream-Anbieter. Wählen Sie diesen Routing-Anbieter außerdem unter **Anbieter**.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Modellzugriff speichern**.
+  </Step>
+</Steps>
+
+- Lassen Sie alles leer für keine Einschränkung.
+- Die Liste muss das Embedding-Modell der Wissensdatenbank erlauben. Sonst wird das Speichern abgelehnt.
+- Upstream-Anbieter ohne Routing-Anbieter in der Liste werden abgelehnt.
+- Enthält ein Chat bereits Auszüge und wählt die Person ein nicht erlaubtes Modell, zeigt der Chat an, dass er Wissen enthält, das dieses Modell oder dieser Anbieter nicht sehen darf. Die Person muss ein erlaubtes Modell wählen oder einen neuen Chat starten. Im Eingabefeld ist die Wissensdatenbank für dieses Modell ausgegraut.
+- Ist ein aufgeführter Anbieter oder ein Modell gelöscht, darf kein Modell die Inhalte sehen, bis Sie die Liste erneut speichern. Der Tab zeigt eine Warnung und bietet **Liste so speichern, wie sie jetzt ist** an.
+- Nur Benutzer mit `admin.rag.edit` können den Modellzugriff ändern. Andere sehen **Nur Wissens-Admins können den Modellzugriff ändern.**
+
+## Eine Testsuche ausführen
+
+<Steps>
+  <Step title="Tab Testsuche öffnen">
+    Öffnen Sie die Wissensdatenbank und wechseln Sie zum Tab **Testsuche**.
+  </Step>
+  <Step title="Frage eingeben">
+    Geben Sie eine Frage ein, die die Sammlung beantworten sollte, und klicken Sie auf **Suchen**.
+  </Step>
+  <Step title="Treffer lesen">
+    Jeder Treffer zeigt seinen Text, Titel und Link. Sie sehen die Treffer, die ein Chat erhalten würde. Die Einbettung der Anfrage und das Reranking werden Ihnen berechnet.
+  </Step>
+</Steps>
+
+Gibt es keine Treffer, zeigt der Tab **Keine Treffer.**
+
+### Als andere Person suchen
+
+Mit `admin.rag.edit` können Sie prüfen, was eine Person finden würde.
+
+<Steps>
+  <Step title="Person auswählen">
+    Wählen Sie neben **Suchen als** einen Benutzer. Der Standard ist **Ich selbst**.
+  </Step>
+  <Step title="Suchen">
+    Geben Sie die Frage ein und klicken Sie auf **Suchen**.
+  </Step>
+  <Step title="Erklärung lesen">
+    Die Seite zeigt genau die Treffer, die diese Person erhalten würde. Eine Zeile erklärt warum, zum Beispiel wie viele ihrer Labels sie hat oder dass die Wissensdatenbank nicht mit ihr geteilt ist.
+  </Step>
+</Steps>
+
+Jede Suche als andere Person wird im Audit-Protokoll erfasst. Andere Benutzer können nicht als jemand anderes suchen. Die Anfrage wird abgelehnt.
+
+## Bearbeiten oder löschen
+
+- Um die Quelle zu ändern, öffnen Sie den Tab **Quelle**, ändern Sie sie und speichern Sie. Beim Speichern wird die Einrichtung erneut geprüft und eine weitere Test-Einbettung gesendet.
+- Zum Löschen nutzen Sie die Löschaktion der Wissensdatenbank. Ein Dialog mit dem Titel **Diese Wissensdatenbank löschen?** bittet Sie um Bestätigung. Chats können sie danach nicht mehr durchsuchen. Die Sammlung selbst bleibt unberührt.
+- Sie können eine Verbindung nicht löschen, solange eine Wissensdatenbank sie verwendet.
+
+## Gut zu wissen
+
+- Das Embedding-Modell muss Vektoren mit der Größe der Sammlung erzeugen, und der Vektor muss existieren. Sonst wird das Speichern abgelehnt: **Die Vektoren des Modells haben nicht die Größe der Sammlung. Wählen Sie das Modell, mit dem die Sammlung erstellt wurde.** oder **Die Sammlung hat keinen Vektor mit diesem Namen.**
+- Ein Speicher, der nicht erreicht werden kann oder gerade neu indiziert wird, zeigt einen Fehler in der Testsuche. Die Seite bricht dadurch nicht ab.
+- Berechtigte Mitglieder können die Wissensdatenbank im Eingabefeld an einen Chat anhängen. Siehe [Wissen im Chat](/oxidechat/de/chat/knowledge).
+- Die Einbettung jeder Frage wird der Person berechnet, die sucht.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Wissen einrichten" href="/oxidechat/de/admin/knowledge-setup">
+    Die schreibgeschützte Verbindung anlegen.
+  </Card>
+  <Card title="Wissensdatenbanken" href="/oxidechat/de/workspace/knowledge-bases">
+    So verwalten Personen hochgeladene Wissensdatenbanken.
+  </Card>
+  <Card title="Wissen im Chat" href="/oxidechat/de/chat/knowledge">
+    So hängen Personen Wissen an und nutzen es.
+  </Card>
+  <Card title="Teams" href="/oxidechat/de/admin/teams">
+    Teams, mit denen Sie teilen und die Sie als Inhaber von Labels nutzen können.
+  </Card>
+</CardGroup>
+
+{/* OPEN: Is the settings page reached as Settings → Knowledge (spec URL /settings/knowledge, page title "Knowledge")? Confirm the exact sidebar path. */}
+{/* OPEN: Sharing tab: how is the "Everyone" confirmation shown when access per record is on? Spec only shows it with per-record off; glossary note_per_record suggests people only find labelled records. */}
+{/* OPEN: Does a record whose Qdrant payload lacks the access field never match? Source only states this for pgvector. */}
+{/* OPEN: What is the label of the delete button on a knowledge base? The glossary has only the dialog title "Delete this knowledge base?". */}

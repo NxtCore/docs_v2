@@ -1,0 +1,202 @@
+---
+title: "Anbieter"
+description: "Verbinden Sie KI-Anbieter mit ihren API-Schlüsseln, testen Sie die Verbindung, synchronisieren Sie Modelle und steuern Sie, wie Anfragen und Kosten behandelt werden."
+---
+
+Ein Anbieter ist ein KI-Dienst, an den OxideChat Anfragen sendet, etwa OpenRouter, OpenAI oder Ihr eigener OpenAI-kompatibler Server. Sie fügen jeden Anbieter einmal mit seinem API-Schlüssel hinzu. OxideChat lädt danach die Modelle des Anbieters, und alle Nutzer der Instanz können sie verwenden.
+
+Die Seite trägt den Titel **BYOK AI-Anbieter** und ist unter `/settings/providers` erreichbar.
+
+## Wer kann die Seite nutzen
+
+- **KI-Anbieter und Modelle ansehen** (`admin.providers.view`): Sie sehen die Liste, öffnen einen Anbieter, führen **Verbindung testen** für einen gespeicherten Anbieter aus und lesen Wechselkurse und Abrechnungsübersichten.
+- **KI-Anbieter und Modelle konfigurieren** (`admin.providers.edit`): Sie fügen Anbieter hinzu, ändern, löschen, aktivieren, deaktivieren und synchronisieren sie und verwalten die Abrechnungsverbindung. Das Testen einer neuen, noch nicht gespeicherten Konfiguration erfordert ebenfalls diese Berechtigung.
+
+## Anbieterarten
+
+Die Seite listet diese fertig vorbereiteten Anbieter auf. Jeder hat eine feste Basis-URL, Sie geben also nur den API-Schlüssel ein. Mistral fragt zusätzlich nach einer Region.
+
+| Anbieter | Hinweise |
+| --- | --- |
+| OpenRouter | Hat außerdem einen Tab **Abrechnung** und einen Tab **Katalog**. |
+| Cortecs | Startet mit den gemeldeten Kosten in Euro. |
+| OpenAI | |
+| Anthropic | |
+| Google | |
+| Mistral | Wählen Sie eine **Region**: **Global**, **EU** oder **USA**. |
+
+Für jeden anderen Dienst klicken Sie auf **Benutzerdefinierten Anbieter hinzufügen**. Ein benutzerdefinierter Anbieter ist ein OpenAI-kompatibler Server: Sie legen seinen Namen und seine Basis-URL selbst fest.
+
+Ein konfigurierter Anbieter zeigt das Abzeichen **Konfiguriert**.
+
+## Anbieter hinzufügen
+
+<Steps>
+  <Step title="Dialog öffnen">
+    Klicken Sie bei einem fertig vorbereiteten Anbieter auf **Konfigurieren** oder oben auf der Seite auf **Benutzerdefinierten Anbieter hinzufügen**.
+  </Step>
+  <Step title="Namen vergeben (nur benutzerdefiniert)">
+    Geben Sie einen **Anzeigename** ein. Der Name `presets` ist reserviert und wird abgelehnt.
+  </Step>
+  <Step title="API-Schlüssel eingeben">
+    Fügen Sie den Schlüssel in **API-Schlüssel** ein. Ist auf dem Server eine Verschlüsselung eingerichtet, wird der Schlüssel auch im Ruhezustand verschlüsselt.
+  </Step>
+  <Step title="Adresse festlegen">
+    Geben Sie bei einem benutzerdefinierten Anbieter die **Basis-URL** ein, zum Beispiel `https://api.example.com`. Ein abschließendes `/` wird beim Speichern entfernt. Wählen Sie bei Mistral stattdessen eine **Region**.
+  </Step>
+  <Step title="Verbindung testen">
+    Klicken Sie auf **Verbindung testen**. Eine Erfolgsmeldung zeigt, wie viele Modelle gefunden wurden. Andernfalls sehen Sie **Verbindung fehlgeschlagen** mit dem Grund. Die Schaltfläche ist verfügbar, sobald Sie einen API-Schlüssel und eine Adresse eingegeben haben.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**. Der Anbieter wird angelegt, und wenn er aktiviert ist, werden seine Modelle geladen.
+  </Step>
+</Steps>
+
+## Anbieter ein- oder ausschalten
+
+Verwenden Sie den Schalter auf der Karte des Anbieters. Er bleibt aus, bis der Anbieter konfiguriert ist.
+
+## Modelle synchronisieren
+
+Klicken Sie auf der Karte eines konfigurierten Anbieters auf das Aktualisierungssymbol. OxideChat lädt die Modellliste dieses Anbieters neu. Eine Meldung zeigt **Modelle erfolgreich synchronisiert** oder **Modelle konnten nicht synchronisiert werden** mit dem Grund. Wenn Sie eine Änderung an einem aktivierten Anbieter speichern, werden dessen Modelle ebenfalls synchronisiert.
+
+Die Modelle selbst verwalten Sie auf der Seite [Modelle](/oxidechat/de/admin/models).
+
+## Gespeicherten Anbieter testen
+
+Öffnen Sie den Anbieter und klicken Sie auf **Verbindung testen**. Lassen Sie **API-Schlüssel** leer, wird der gespeicherte Schlüssel verwendet. Geben Sie einen neuen Schlüssel ein, läuft der Test mit den Werten, die gerade im Dialog stehen. So können Sie eine Änderung prüfen, bevor Sie sie speichern.
+
+## Schlüssel oder Adresse ändern
+
+Lassen Sie **API-Schlüssel** leer, um den gespeicherten Schlüssel zu behalten. Geben Sie einen Schlüssel nur ein, um ihn zu ersetzen.
+
+<Warning>
+  Wenn Sie die **Basis-URL** auf einen anderen Host ändern, müssen Sie den API-Schlüssel erneut eingeben. So wird ein gespeicherter Schlüssel nicht unbemerkt an einen anderen Server gesendet. Ohne neuen Schlüssel wird das Speichern mit dieser Meldung abgelehnt: „Die Adresse verweist auf einen anderen Host. Geben Sie die Schlüssel-, Secret- oder Header-Werte erneut ein, damit sie nicht unbemerkt dorthin gesendet werden.“ Wenn Sie nur den Pfad desselben Hosts ändern, ist der Schlüssel nicht erneut nötig.
+</Warning>
+
+## Native Endpunkte
+
+Neben seiner normalen Chat-API bietet ein Anbieter möglicherweise weitere Routen an. Das Menü **Native Endpunkte** listet die Routen auf, die OxideChat unverändert an diesen Anbieter weitergeben kann. Das Menü erscheint bei jedem Anbieter.
+
+Die Routen sind gruppiert als **Chat**, **Entscheidungen** und **Weitere Endpunkte**. Zu Chat gehören Chat Completions, Responses und Anthropic Messages. Zu den weiteren Routen gehören Embeddings, Rerank, Image generation, Image editing, Transcriptions, Translations, Text to speech und Document reading (OCR).
+
+<Steps>
+  <Step title="Menü öffnen">
+    Öffnen Sie im Anbieter-Dialog das Menü **Native Endpunkte**. Jede Route zeigt die Adresse, an die sie gesendet wird.
+  </Step>
+  <Step title="Routen markieren, die der Anbieter anbietet">
+    Setzen Sie bei jeder Route einen Haken, die der Anbieter tatsächlich anbietet. Markieren Sie nur Routen, von denen Sie wissen, dass der Anbieter sie unterstützt.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**.
+  </Step>
+</Steps>
+
+Gut zu wissen:
+
+- Routen mit dem Hinweis **eigenes Protokoll** sind die Haupt-Chat-API des Anbieters und gesperrt, außer bei einem benutzerdefinierten Anbieter, bei dem ein anderes Chat-Protokoll markiert ist (siehe unten).
+- Routen mit dem Hinweis **eigene API** werden über eine separate API des Anbieters bedient und sind gesperrt.
+- Ist nichts markiert, lautet das Feld **Nur die eigene API des Anbieters**.
+- Fertig vorbereitete Anbieter starten mit den zusätzlichen Routen, die ihr Hersteller anbietet. OpenRouter und Cortecs starten zum Beispiel mit Chat Completions und Anthropic Messages.
+- Eine Anfrage für eine Route, die der Anbieter auf keine Weise bedient, wird mit einem Fehler 400 abgelehnt, bevor etwas gesendet wird.
+- Auf der Seite Entwickler-Modelle zeigt jedes Modell, welche Routen unverändert weitergegeben und welche umgewandelt werden.
+
+### Ein OpenAI-kompatibler Server mit eigenem Chat-Protokoll
+
+Ein benutzerdefinierter Anbieter spricht standardmäßig Chat Completions. Verwendet Ihr Server stattdessen Responses oder Anthropic Messages, machen Sie dieses Protokoll zu seinem eigenen Protokoll:
+
+<Steps>
+  <Step title="Protokoll markieren">
+    Setzen Sie unter **Native Endpunkte** einen Haken bei dem Chat-Protokoll, das Ihr Server bereitstellt.
+  </Step>
+  <Step title="Als eigenes Protokoll festlegen">
+    Klicken Sie daneben auf **Als eigenes Protokoll**. Das bisherige eigene Protokoll wird zu einem normalen Eintrag, den Sie abwählen können.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**. Chat-Anfragen in anderen Protokollen werden in das eigene umgewandelt.
+  </Step>
+</Steps>
+
+Ein eigenes Protokoll kann nicht abgewählt werden, solange kein anderes Chat-Protokoll markiert ist, das seinen Platz übernimmt.
+
+### Eigene Pfade
+
+Wenn der Anbieter eine Route unter einem anderen Pfad bereitstellt, klicken Sie im Dialog eines benutzerdefinierten Anbieters auf **Eigene Pfade**. Dort stehen alle markierten Routen sowie **Modellliste** (`/v1/models`), jeweils mit dem üblichen Pfad als Platzhalter. Tragen Sie nur dort einen Pfad ein, wo der Anbieter abweicht. Pfade müssen einfache Pfade sein, keine vollständigen URLs. Die Adresse im Menü **Native Endpunkte** passt sich entsprechend an.
+
+Ein Beispiel: Bietet ein Server die Modellliste unter `/systemone/v1/models` an, tragen Sie diesen Wert im Feld **Modellliste** ein.
+
+## Gemeldete Kosten
+
+Standardmäßig berechnet OxideChat die Kosten einer Anfrage aus den Tokenpreisen. Manche Anbieter nennen in ihren Antworten die tatsächlich berechneten Kosten. Stellen Sie **Gemeldete Kosten** ein, um diesen Wert stattdessen zu verwenden.
+
+| Option | Bedeutung |
+| --- | --- |
+| **Aus (Tokenpreise verwenden)** | Standard. Die Kosten ergeben sich aus den Tokenpreisen. |
+| **US-Dollar** | Der Anbieter meldet US-Dollar. |
+| **Andere Währung** | Der Anbieter meldet eine andere Währung. Wählen Sie die **Währung**. |
+| **Credits** | Der Anbieter meldet Credits. Geben Sie **US-Dollar pro Credit** ein. |
+
+Ist die Einheit nicht auf Aus gestellt, erscheinen zwei weitere Felder:
+
+- **Kostenfeld**: Hier steht der Kostenwert in der Antwort. Verwenden Sie einen Pfad wie `usage.cost` oder `header:name`, um einen Antwort-Header zu lesen. Lassen Sie das Feld leer, um die gängigen Felder automatisch zu erkennen.
+- **Wertfaktor**: Eine Zahl, mit der der gemeldete Wert multipliziert wird. Ein Anbieter, der Millionstel einer Einheit meldet, benötigt zum Beispiel `0.000001`. Cortecs startet mit dem Euro, `usage.cost` und dem Wertfaktor `0.000001`.
+
+Gut zu wissen:
+
+- Bei einer anderen Währung zeigt der Dialog den Wechselkurs, den er verwendet, von der EZB, mit Datum. Wurde noch kein Kurs abgerufen, wird das angezeigt, und bis die täglichen Kurse vorliegen, werden die Tokenpreise verwendet.
+- Wird das Kostenfeld in einer Antwort nicht gefunden, werden für diese Anfrage die Tokenpreise verwendet.
+- **Credits** benötigt einen Wert über null. Ein Wertfaktor, falls angegeben, muss ebenfalls über null liegen. Andernfalls schlägt das Speichern mit einem Fehler fehl.
+
+## Tab Abrechnung (OpenRouter)
+
+Jeder gespeicherte Anbieter hat einen Tab **Abrechnung**. Bei OpenRouter zeigt er Ausgaben und Credits direkt von OpenRouter.
+
+<Steps>
+  <Step title="Tab öffnen">
+    Öffnen Sie den OpenRouter-Anbieter und wechseln Sie zu **Abrechnung**.
+  </Step>
+  <Step title="Management-Schlüssel hinzufügen (optional)">
+    Geben Sie einen **OpenRouter-Management-Schlüssel (optional)** ein. Mit einem Management-Schlüssel sehen Sie kontoweite Credits und Ausgaben. Ohne ihn sehen Sie nur die Nutzung des Inferenzschlüssels.
+  </Step>
+  <Step title="Aktualisieren">
+    Klicken Sie auf **Aktualisieren**. Dabei wird der Schlüssel gespeichert und danach werden die Werte abgerufen.
+  </Step>
+</Steps>
+
+Zum Trennen klicken Sie auf **Abrechnungsverbindung entfernen**. Das Speichern eines Abrechnungsschlüssels setzt voraus, dass auf dem Server eine Verschlüsselung eingerichtet ist. Andernfalls wird es abgelehnt.
+
+Andere Anbieter zeigen: „OxideChat erfasst lokale Ausgaben. Für diesen Anbieter gibt es keine unterstützte Upstream-Abrechnungsintegration.“
+
+Oben auf der Seite zeigt der Bereich **Abrechnungsübersicht** pro Anbieter mit Abrechnungsdaten eine Karte. Jede Karte zeigt den Status, die Werte des Anbieters, **Von OxideChat erfasst**-Ausgaben, den Zeitpunkt der letzten Aktualisierung und das Abzeichen **Veraltet**, wenn die letzte Aktualisierung überholt ist. **Aktualisieren** aktualisiert eine Karte oder alle.
+
+## Tab Katalog (OpenRouter)
+
+Der Tab **Katalog** listet die Modelle im Katalog von OpenRouter. Suchen Sie nach Name oder Modell-ID. Modelle, die Ihr Schlüssel nicht ausführen kann, sind mit **Für diesen Schlüssel deaktiviert** markiert, die übrigen mit **Verfügbar**.
+
+## Anbieter löschen
+
+Klicken Sie im Tab **Einstellungen** eines gespeicherten Anbieters auf **Löschen**.
+
+## Gut zu wissen
+
+- Die Felder **Basis-URL**, **Native Endpunkte** und **Eigene Pfade** erscheinen nur, wo sie zutreffen. Fertig vorbereitete Anbieter haben eine feste Adresse.
+- Fehlgeschlagene Speichervorgänge zeigen **Fehler beim Speichern der Anbieterkonfiguration** mit dem Grund.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Modelle" href="/oxidechat/de/admin/models">
+    Verwalten Sie die Modelle, die ein Anbieter bereitstellt.
+  </Card>
+  <Card title="Modellpreise" href="/oxidechat/de/admin/model-pricing">
+    Tokenpreise, die verwendet werden, wenn keine Kosten gemeldet werden.
+  </Card>
+  <Card title="Anbieter-Routing" href="/oxidechat/de/admin/provider-routing">
+    Legen Sie fest, welche vorgelagerten Anbieter ein Router verwenden darf.
+  </Card>
+  <Card title="Budgets" href="/oxidechat/de/admin/budgets">
+    Begrenzen Sie die Ausgaben pro Nutzer oder Team.
+  </Card>
+</CardGroup>
+
+{/* OPEN: What is the sidebar label for this page under Settings (the page title is "BYOK AI Providers")? */}

@@ -1,0 +1,206 @@
+---
+title: "API-Schlüssel"
+description: "Erstellen, rotieren und widerrufen Sie die Schlüssel, mit denen Ihre Anwendungen das Gateway aufrufen, und legen Sie Limits und ein Budget pro Schlüssel fest."
+---
+
+Ein API-Schlüssel erlaubt Ihrer eigenen Anwendung, das OxideChat-Gateway aufzurufen. Jeder Schlüssel ist einem Ihrer Teams zugeordnet und kann die Modelle nutzen, die dieses Team freigibt. Sie verwalten Ihre Schlüssel unter **Entwickler → API-Schlüssel**.
+
+## Wer das nutzen kann
+
+Jeder, der Mitglied mindestens eines Teams ist, kann Schlüssel erstellen. Ohne Team ist **Schlüssel erstellen** deaktiviert. Haben Sie noch keine Schlüssel, zeigt die Seite den Hinweis „Sie sind keinem Team zugeordnet und können daher noch keine Schlüssel erstellen.“
+
+Team-Admins können außerdem die Schlüssel ihrer Teams verwalten (siehe [Team-Schlüssel verwalten](#team-schlüssel-verwalten)). Ein Benutzer mit **Jeden API-Schlüssel deaktivieren, aktivieren oder widerrufen** (`admin.developer.keys.edit`) kann die Service-Account-Schlüssel aller Teams verwalten und sieht alle Teams im Abschnitt **Team-Schlüssel**.
+
+## Einen Schlüssel erstellen
+
+<Steps>
+  <Step title="Die Schlüsselliste öffnen">
+    Gehen Sie zu **Entwickler → API-Schlüssel**.
+  </Step>
+  <Step title="Den Dialog starten">
+    Klicken Sie auf **Schlüssel erstellen**. Der Dialog trägt den Titel **API-Schlüssel erstellen**.
+  </Step>
+  <Step title="Die Felder ausfüllen">
+    Geben Sie einen **Name** ein (1 bis 100 Zeichen). Wählen Sie das **Team** und die **Scopes**. Optional können Sie **Ablaufdatum (optional)** und **Gleichzeitige Anfragen (optional)** festlegen. Lassen Sie die Felder leer, für einen Schlüssel, der nie abläuft und keine Obergrenze hat.
+  </Step>
+  <Step title="Den Schlüssel erstellen und kopieren">
+    Klicken Sie auf **Schlüssel erstellen**. Der Dialog **Kopiere deinen neuen API-Schlüssel** zeigt den vollständigen Schlüssel. Klicken Sie auf **Kopieren**, bewahren Sie den Schlüssel an einem sicheren Ort auf und bestätigen Sie mit **Ich habe diesen Schlüssel kopiert**.
+  </Step>
+</Steps>
+
+<Warning>
+Der vollständige Schlüssel wird nur einmal angezeigt, direkt nach dem Erstellen oder Rotieren. Die Liste zeigt danach nur das Schlüssel-Präfix und die letzten vier Zeichen. Wenn Sie einen Schlüssel verlieren, rotieren Sie ihn, um einen neuen zu erhalten.
+</Warning>
+
+### Scopes
+
+| Scope | Was er erlaubt |
+| --- | --- |
+| `inference:read` | Modelle auflisten und Gateway-Metadaten lesen |
+| `inference:write` | Chat-Completions und Responses ausführen |
+
+Ein Schlüssel braucht mindestens einen Scope. Unbekannte Scopes werden abgelehnt.
+
+## Die Schlüsselliste lesen
+
+Jeder Schlüssel zeigt seinen Namen, ein Statusabzeichen (**Aktiv**, **Deaktiviert**, **Abgelaufen** oder **Widerrufen**), den maskierten Schlüssel, das Team, seine Scopes, den Erstellzeitpunkt, den Zeitpunkt der letzten Nutzung (oder **Nie verwendet**), sein Ablaufdatum und seine Obergrenze für gleichzeitige Anfragen („Max. N gleichzeitige Anfragen“).
+
+Hinweise unter einem Schlüssel:
+
+- Ein abgelaufener Schlüssel zeigt: „Dieser Schlüssel ist abgelaufen. Rotieren Sie ihn, um einen neuen zu erhalten.“
+- Ein von einem Administrator deaktivierter Schlüssel zeigt: „Vom Administrator deaktiviert. Nur ein Administrator kann diesen Schlüssel wieder aktivieren.“
+- Ein widerrufener Schlüssel ist abgeblendet und zeigt: „Widerrufen … Dieser Schlüssel kann nicht mehr verwendet werden.“ Widerrufene Schlüssel haben keine Aktionen.
+
+Ihre Liste enthält nur Schlüssel, die Ihnen gehören. Die neuesten Schlüssel stehen oben.
+
+## Einen Schlüssel deaktivieren und aktivieren
+
+Verwenden Sie den Schalter **Aktiviert** am Schlüssel. Ein deaktivierter Schlüssel wird als **Deaktiviert** angezeigt. Hat ein Administrator den Schlüssel deaktiviert, ist der Schalter gesperrt und zeigt **Vom Administrator deaktiviert**. Nur ein Administrator kann ihn wieder aktivieren.
+
+## Einen Schlüssel umbenennen
+
+<Steps>
+  <Step title="Umbenennen öffnen">
+    Klicken Sie am Schlüssel auf **Umbenennen**.
+  </Step>
+  <Step title="Den neuen Namen speichern">
+    Geben Sie den **Name** ein (bis zu 100 Zeichen) und klicken Sie auf **Speichern**.
+  </Step>
+</Steps>
+
+## Einen Schlüssel rotieren
+
+Beim Rotieren wird ein Ersatzschlüssel ausgestellt. Der alte Schlüssel bleibt noch eine Zeit lang gültig, damit Ihre Anwendung umstellen kann.
+
+<Steps>
+  <Step title="Rotation öffnen">
+    Klicken Sie am Schlüssel auf **Rotieren**. Die Schaltfläche ist ausgeblendet, solange ein Administrator den Schlüssel deaktiviert hat.
+  </Step>
+  <Step title="Die Überschneidung wählen">
+    Wählen Sie unter **Alten Schlüssel weiter gültig halten für** den Wert **Gar nicht**, **1 Stunde**, **1 Tag** oder **7 Tage**.
+  </Step>
+  <Step title="Rotieren und kopieren">
+    Klicken Sie auf **Schlüssel rotieren**. Kopieren Sie den neuen Schlüssel aus **Kopiere deinen rotierten API-Schlüssel**. Der Dialog zeigt Ihnen an, wann der bisherige Schlüssel nicht mehr funktioniert.
+  </Step>
+</Steps>
+
+Der neue Schlüssel hat denselben Namen, dasselbe Team, dieselben Scopes, dasselbe Ablaufdatum, dieselbe Obergrenze für gleichzeitige Anfragen und dieselben Schlüssel-Limits wie der alte. Er teilt sich das Budget mit dem alten Schlüssel. Das Ablaufdatum des alten Schlüssels wird an das Ende der Überschneidung verschoben. Ist es schon früher abgelaufen, bleibt das frühere Datum erhalten.
+
+Über die API nimmt `POST /api/v1/developer/keys/{id}/rotate` ein optionales `overlap_seconds` entgegen. Standardmäßig beträgt es 1 Tag (86400) und muss zwischen 0 und 7 Tagen (604800) liegen. Die Antwort ist `201` mit `Cache-Control: no-store`.
+
+Die Rotation schlägt fehl, wenn der Schlüssel bereits abgelaufen ist, wenn ein Administrator ihn deaktiviert hat oder wenn der Besitzer des Schlüssels nicht mehr Mitglied des Teams ist.
+
+## Limits für einen Schlüssel festlegen
+
+<Steps>
+  <Step title="Limits öffnen">
+    Klicken Sie am Schlüssel auf **Limits**. Der Dialog heißt **Schlüssel-Limits**.
+  </Step>
+  <Step title="Regeln hinzufügen">
+    Klicken Sie auf **Regel hinzufügen**. Wählen Sie für jede Regel die Klasse **Endpunkte** (**Inferenz** oder **Hilfsfunktionen**), die **Metrik** (**Anfragen** oder **Tokens**), die **Kapazität** und die Auffüllzeit unter **Auffüllung (Sekunden)**.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**. Die App bestätigt mit „Limits gespeichert“.
+  </Step>
+</Steps>
+
+- Beim Speichern werden alle Regeln des Schlüssels ersetzt. Eine leere Liste entfernt alle Regeln.
+- Zwei Regeln mit derselben Endpunkt-Klasse, derselben Metrik und derselben Auffüllzeit sind nicht möglich.
+- Schlüssel-Limits gelten nur für diesen Schlüssel. Team- und Installations-Limits gelten zusätzlich.
+
+## Ein Budget für einen Schlüssel festlegen
+
+<Steps>
+  <Step title="Das Budget öffnen">
+    Klicken Sie am Schlüssel auf **Budget**. Der Dialog heißt **Schlüssel-Budget**.
+  </Step>
+  <Step title="Die Obergrenze festlegen">
+    Geben Sie den **Betrag (USD)** ein, wählen Sie den **Zeitraum** (**Täglich**, **Wöchentlich**, **Monatlich** oder **Gesamt (ohne Zurücksetzen)**) und wählen Sie unter **Bei Überschreitung**, was passiert: **Anfragen blockieren** oder **Nur warnen**.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**. Die App bestätigt mit „Budget gespeichert“.
+  </Step>
+</Steps>
+
+Der Dialog zeigt außerdem, was der Schlüssel im Zeitraum ausgegeben hat, wie viel noch übrig ist und wann das Budget zurückgesetzt wird („Wird nie zurückgesetzt“ bei **Gesamt (ohne Zurücksetzen)**). Zum Entfernen klicken Sie auf **Budget entfernen**.
+
+- Der Betrag muss größer als null und höchstens 99.999.999,9999 sein.
+- Ohne Schlüssel-Budget gelten weiterhin Team- und Benutzer-Budgets.
+- Ein rotierter Schlüssel teilt sich dieses Budget mit dem Schlüssel, den er ersetzt.
+- Ist Ihr eigenes Budget aufgebraucht, zeigt ein Banner auf der Seite „Ihr Budget ist aufgebraucht“. Gateway-Anfragen werden abgelehnt, bis das Budget zurückgesetzt oder von einem Administrator erhöht wird.
+
+## Einen Schlüssel widerrufen
+
+<Steps>
+  <Step title="Widerrufen öffnen">
+    Klicken Sie am Schlüssel auf **Widerrufen**.
+  </Step>
+  <Step title="Bestätigen">
+    Klicken Sie im Dialog **API-Schlüssel widerrufen** auf **Widerrufen**.
+  </Step>
+</Steps>
+
+<Warning>
+Das Widerrufen ist endgültig. Anwendungen, die den Schlüssel verwenden, funktionieren sofort nicht mehr.
+</Warning>
+
+## Einen Schlüssel im Playground testen
+
+Aktive Schlüssel mit dem Scope `inference:write` zeigen eine Schaltfläche **Testen**. Sie öffnet den Playground mit diesem Schlüssel als Auswahl.
+
+## Team-Schlüssel verwalten
+
+Als Team-Admin erscheint unter Ihren eigenen Schlüsseln ein Abschnitt **Team-Schlüssel**. Er listet alle Schlüssel auf, die den Teams zugeordnet sind, die Sie verwalten, auch die Schlüssel anderer Mitglieder, mit dem Team und dem Besitzer („Gehört dem Team“ oder „Gehört“ mit dem Namen des Benutzers). Service-Account-Schlüssel tragen das Abzeichen **Service-Account**.
+
+Service-Account-Schlüssel gehören dem Team und nicht einer Person. Sie funktionieren weiter, wenn Mitglieder das Team verlassen, und ihre Nutzung wird auf die Budgets des Teams angerechnet.
+
+<Steps>
+  <Step title="Den Dialog starten">
+    Klicken Sie im Abschnitt **Team-Schlüssel** auf **Service-Account-Schlüssel erstellen**.
+  </Step>
+  <Step title="Die Felder ausfüllen">
+    Füllen Sie den Dialog aus wie bei einem normalen Schlüssel und wählen Sie eines der Teams, die Sie verwalten.
+  </Step>
+  <Step title="Den Schlüssel kopieren">
+    Kopieren Sie den Schlüssel, der nur einmal angezeigt wird, wie bei einem persönlichen Schlüssel.
+  </Step>
+</Steps>
+
+Bei einem Service-Account-Schlüssel können Sie **Limits**, **Budget**, **Rotieren** und **Widerrufen** verwenden. Bei einem persönlichen Schlüssel eines Mitglieds können Sie nur **Widerrufen** verwenden. Nur Team-Admins (und Inhaber von `admin.developer.keys.edit`) können Service-Account-Schlüssel verwalten. Alle anderen erhalten die Meldung „Nur Team-Admins können Service-Account-Schlüssel dieses Teams verwalten“.
+
+## API
+
+Alle Endpunkte liegen unter `/api/v1/developer` und benötigen eine angemeldete Sitzung.
+
+| Methode und Pfad | Zweck |
+| --- | --- |
+| `GET /keys` | Ihre Schlüssel auflisten |
+| `POST /keys` | Einen Schlüssel erstellen. Body: `name`, `team_id`, `scopes`, optional `expires_at`, optional `max_concurrent_requests`, optional `service_account` |
+| `PATCH /keys/{id}` | `name`, `is_enabled`, `scopes`, `expires_at` oder `max_concurrent_requests` aktualisieren. `null` entfernt das Ablaufdatum oder die Obergrenze |
+| `POST /keys/{id}/revoke` | Einen Schlüssel widerrufen |
+| `POST /keys/{id}/rotate` | Einen Schlüssel rotieren |
+| `GET`, `PUT`, `DELETE /keys/{id}/limits` | Die Rate-Regeln lesen, ersetzen oder löschen. Eine Regel hat `route_class`, `metric`, `capacity` und `refill_period_seconds` |
+| `GET`, `PUT`, `DELETE /keys/{id}/budget` | Das Budget lesen, ersetzen oder löschen. `PUT` nimmt `amount`, `interval` (`daily`, `weekly`, `monthly`, `total`) und `on_exceed` (`block`, `warn`) entgegen |
+| `GET /team-keys` | Die Teams, die Sie verwalten, und deren Schlüssel auflisten |
+| `GET /teams` | Ihre Teams und die Modelle, die jedes freigibt, auflisten |
+
+Erstellen und Rotieren geben den Schlüssel mit einem einmalig gültigen `token` zurück, mit `Cache-Control: no-store`. Schlüssel-Objekte enthalten nie das Geheimnis.
+
+## Gut zu wissen
+
+- Namen werden getrimmt und müssen 1 bis 100 Zeichen lang sein.
+- Ein Ablaufdatum muss in der Zukunft liegen. Eine Obergrenze für gleichzeitige Anfragen muss größer als null sein.
+- Ein widerrufener Schlüssel kann in keiner Weise mehr geändert werden.
+- Das Erstellen eines persönlichen Schlüssels setzt die Mitgliedschaft im gewählten Team voraus.
+- Jede Änderung beim Erstellen, Aktualisieren, Rotieren, Widerrufen, bei Limits und Budgets wird im Audit-Log festgehalten.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Gateway-Überblick" href="/oxidechat/de/gateway/overview" />
+  <Card title="Eigene Tools verbinden" href="/oxidechat/de/gateway/connect-clients" />
+  <Card title="Playground, Modelle und Logs" href="/oxidechat/de/gateway/playground-and-logs" />
+  <Card title="Budgets" href="/oxidechat/de/admin/budgets" />
+</CardGroup>
+
+{/* OPEN: How a client sends the key (header name) is not shown in these sources; confirm whether to document it here or on connect-clients only. */}

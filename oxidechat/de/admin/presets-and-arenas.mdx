@@ -1,0 +1,124 @@
+---
+title: "Presets und Arenen verwalten"
+description: "Benennen Sie jedes Preset in der Installation um oder deaktivieren Sie es, legen Sie Arenen für Blindtests an und lesen Sie Arena-Ergebnisse."
+---
+
+Ein Preset ist ein Modell mit eigenen Anweisungen und Einstellungen. Eine Arena ist ein Blindtest: Jede Nachricht geht an 2 bis 5 Modelle, Nutzer wählen die bessere Antwort, und der Chat geht mit ihr weiter. Als Administrator sehen Sie jedes Preset in der Installation, können jedes davon umbenennen oder deaktivieren und Arenen einrichten.
+
+## Wer kann das nutzen
+
+- **Alle Presets der Installation ansehen** (`admin.presets.view`) zeigt den Tab **Alle Presets** auf der Einstellungsseite **Presets**.
+- **Installations-Presets verwalten und jedes Preset umbenennen oder deaktivieren** (`admin.presets.edit`) fügt in jeder Zeile den Schalter und das Aktionsmenü hinzu.
+- Arenen haben eine eigene Seite, **Einstellungen → Arenen**. Die Schaltfläche **Arena erstellen** erscheint, wenn Sie Presets für die Organisation oder für mindestens ein Team besitzen können.
+
+## Preset deaktivieren oder aktivieren
+
+<Steps>
+  <Step title="Liste öffnen">
+    Gehen Sie zu **Einstellungen → Presets** und öffnen Sie den Tab **Alle Presets**.
+  </Step>
+  <Step title="Preset finden">
+    Geben Sie in **Nach Name oder ID suchen** einen Suchbegriff ein. Sie können auch nach Bereich filtern (**Alle Bereiche**, **Persönlich**, **Team**, **Organisation**) und, wenn Presets zu Teams gehören, nach Team (**Alle Teams**).
+  </Step>
+  <Step title="Schalter umlegen">
+    Nutzen Sie den Schalter **Aktiviert** in der Zeile. Ein Hinweis bestätigt **Preset aktualisiert**.
+  </Step>
+</Steps>
+
+## ID eines Presets ändern
+
+<Steps>
+  <Step title="Aktionsmenü öffnen">
+    Öffnen Sie in der Zeile des Presets das Menü **Aktionen** (die drei Punkte).
+  </Step>
+  <Step title="ID ändern wählen">
+    Klicken Sie auf **ID ändern**.
+  </Step>
+  <Step title="Neue ID eingeben">
+    Geben Sie die neue ID nach dem festen Präfix ein. Verwenden Sie Kleinbuchstaben, Ziffern und Bindestriche, Teile trennen Sie mit Schrägstrichen. Jeder Teil beginnt und endet mit einem Buchstaben oder einer Ziffer. Das Feld nimmt bis zu 64 Zeichen auf.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**. Die Schaltfläche bleibt deaktiviert, solange die ID ungültig oder unverändert ist.
+  </Step>
+</Steps>
+
+Wenn Sie eine ID ändern, wird die alte ID für ein anderes Preset frei. Apps, die das Preset über die alte ID aufrufen, funktionieren danach nicht mehr.
+
+Das Menü **Aktionen** enthält für Team- und Organisations-Presets außerdem **Bearbeiten**. Es öffnet den Editor des Presets. Persönliche Presets haben keinen Eintrag **Bearbeiten**; Sie können sie nur deaktivieren oder ihre ID ändern.
+
+## Arena anlegen
+
+<Steps>
+  <Step title="Arenen öffnen">
+    Gehen Sie zu **Einstellungen → Arenen** und klicken Sie auf **Arena erstellen**.
+  </Step>
+  <Step title="Allgemeine Informationen ausfüllen">
+    Geben Sie in **Allgemeine Informationen** einen Namen ein. Öffnen Sie dann den Tab **Freigabe** und wählen Sie den Besitzer: ein Team oder die Organisation. Den Besitzer können Sie später nicht mehr ändern. Arenen können nicht persönlich sein.
+  </Step>
+  <Step title="Modelle hinzufügen">
+    Wählen Sie im Tab **Modelle** mit **Modell hinzufügen** zwischen 2 und 5 verschiedene Modelle. Mit **Modell entfernen** entfernen Sie eines. Jedes Modell antwortet auf jede Nachricht, in zufälliger Reihenfolge.
+  </Step>
+  <Step title="Optionen festlegen">
+    Legen Sie im Tab **Optionen** **Antworten streamen** und **Reasoning anzeigen** fest (siehe unten).
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**. Ein Hinweis bestätigt **Preset gespeichert**.
+  </Step>
+</Steps>
+
+Sind die Modelle ungültig, zeigt das Speichern **Wähle 2 bis 5 Modelle.** oder **Jedes Modell kann nur einmal in der Arena sein.** an. Ist kein Besitzer gewählt, erscheint **Wähle ein Team oder die Organisation als Besitzer.**
+
+Der Editor hat außerdem die Tabs **Freigabe**, **Anweisungen** und **Parameter**, wie ein Preset. Eine Arena hat kein Basismodell, keine Stufen, Tools, kein Wissen und keine Startvorschläge.
+
+### Arena-Optionen
+
+| Option | Wirkung |
+| --- | --- |
+| **Antworten streamen** | Standardmäßig an. Antworten erscheinen, während sie geschrieben werden. Ist die Option aus, erscheinen alle Antworten gemeinsam, sobald jedes Modell fertig ist, sodass die Geschwindigkeit nichts verrät. |
+| **Reasoning anzeigen** | Standardmäßig aus. Zeigt die Reasoning-Ausgaben der Modelle vor der Auswahl. Reasoning-Stile können ein Modell verraten. |
+
+## Arenenliste verwalten
+
+**Einstellungen → Arenen** listet jede Arena auf, die Sie sehen können, mit ihrem Besitzer (**Organisation** oder einem Teamnamen) und **Blindtest · N Modelle**. Klicken Sie auf eine Zeile, um sie zu bearbeiten.
+
+- Der Schalter **Aktiviert** schaltet eine Arena ein oder aus. Er erscheint nur bei Arenen, die Sie bearbeiten können.
+- Ein rotes Abzeichen zeigt an, wenn eine Arena nicht genutzt werden kann: **Deaktiviert** (die Arena ist ausgeschaltet), **Basismodell nicht verfügbar** oder **Kein Zugriff auf das Basismodell**.
+- Hat ein Administrator eine Arena ausgeschaltet, kann sie nur wieder einschalten, wer Presets für die gesamte Organisation besitzen darf. Für alle anderen ist der Schalter gesperrt.
+- Arenen erscheinen nicht im Tab **Alle Presets**. Sie sind nur auf der Seite **Arenen** zu finden.
+
+## Arena-Ergebnisse lesen
+
+<Steps>
+  <Step title="Arena öffnen">
+    Gehen Sie zu **Einstellungen → Arenen** und klicken Sie auf die Arena.
+  </Step>
+  <Step title="Ergebnisse öffnen">
+    Öffnen Sie den Tab **Ergebnisse**. Er wird beim Anlegen einer neuen Arena nicht angezeigt.
+  </Step>
+</Steps>
+
+Die Tabelle zählt, wie oft Nutzer jedes Modell in entschiedenen Runden gewählt haben. Sie hat die Spalten **Modell**, **Runden**, **Siege** und **Siegquote** (als ganzzahliger Prozentwert). Solange noch keine Runde entschieden wurde, zeigt sie **Noch keine entschiedenen Runden.** an.
+
+## Gut zu wissen
+
+- Nutzer finden Arenen im Modellauswahl-Menü unter **Arenen**. Nutzer sehen nicht, welches Modell welche Antwort geschrieben hat, bevor sie eine Antwort wählen.
+- Wählt ein Nutzer eine Antwort, geht der Chat mit diesem Modell weiter.
+- Ist **Antworten streamen** aus, kann ein Nutzer erst wählen, wenn alle Modelle fertig sind.
+- Ein Preset, das ein Administrator deaktiviert hat, bleibt gespeichert, kann aber nicht ausgewählt werden.
+- Lassen sich die Ergebnisse nicht laden, zeigt der Tab **Die Ergebnisse konnten nicht geladen werden.**
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Presets" href="/oxidechat/de/workspace/presets">
+    Wie Nutzer Presets anlegen und teilen.
+  </Card>
+  <Card title="Arenen im Chat" href="/oxidechat/de/chat/arenas">
+    Wie Nutzer einen Blindtest durchführen.
+  </Card>
+  <Card title="Rollen" href="/oxidechat/de/admin/roles">
+    Vergeben Sie die Berechtigungen für Presets.
+  </Card>
+</CardGroup>
+
+{/* OPEN: Who can edit an arena that belongs to a team? The code allows team managers and users it is shared with as editors; no permission name is shown for this. Should the page name them? */}

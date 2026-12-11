@@ -1,0 +1,153 @@
+---
+title: "Playground, models and logs"
+description: "Try models through the gateway, browse what your API keys can call, and review every request you made."
+---
+
+The **Developer** area has four pages for working with the gateway: **Playground** to test a model and copy the request into your code, **Models** to see what your keys can call, **Request Logs** to review past requests, and **Usage** for token and spend trends.
+
+## Who can use it
+
+Everyone who can open the **Developer** area. The **Playground** needs an active API key with the write scope (`inference:write`). Create keys on [API keys](/oxidechat/en/gateway/api-keys).
+
+## Send a request in the Playground
+
+<Steps>
+  <Step title="Open the Playground">
+    Go to **Developer → Playground**. If you have no active key with the write scope, the page tells you so and offers **Create key**.
+  </Step>
+  <Step title="Select a key">
+    Pick a key under **API key**. The page shows a masked version of it.
+  </Step>
+  <Step title="Paste the key secret">
+    Paste the full key into **Key secret**. Full keys are only shown at creation. The secret stays on this page and is never stored. Once it is accepted, the page shows **Secret available until you reload this page**. Click **Forget** to remove it.
+  </Step>
+  <Step title="Select a model">
+    Pick a model under **Model**. The list holds the chat models that the key's team grants.
+  </Step>
+  <Step title="Adjust the settings (optional)">
+    Set a **System prompt**, **Temperature** (0 to 2), **Max tokens**, and turn **Stream response** on or off. Empty number fields show **Default**.
+  </Step>
+  <Step title="Write and send">
+    Type in **Message** and click **Send**, or press Ctrl+Enter (Cmd+Enter on Mac). While a response runs, **Send** becomes **Stop**.
+  </Step>
+</Steps>
+
+Under each answer you see the timing and usage: **First token**, **Total**, the tokens in and out, and the finish reason. A short request ID is shown too. Click it to copy the full ID. Use **Regenerate** to run the last message again, or **Retry** after an error. **Clear** empties the conversation.
+
+If the model returns reasoning, it appears in a block above the answer.
+
+### Copy the request into your code
+
+Open the **Code** tab and choose curl, Python or JavaScript. The snippet follows the current settings and conversation, including your draft message. Replace `YOUR_API_KEY` with your key.
+
+### Inspect a request
+
+The **Request details** tab shows the JSON of the last request and the **Response headers**. It stays empty until you send a request.
+
+### Open a model from other pages
+
+The link **Open in playground** on the **Models** page opens the Playground with that model already selected. The page picks a key whose team grants the model.
+
+## Browse models
+
+Go to **Developer → Models**. The page lists every model your API keys can call. Gateway models are marked with a **Gateway** badge. For those, the model name cell lists their aliases instead of the model ID.
+
+<Steps>
+  <Step title="Search">
+    Type in **Search models...**. The search matches the name, the model ID and gateway aliases.
+  </Step>
+  <Step title="Filter">
+    Narrow the list with the drop-downs and the feature buttons (see below).
+  </Step>
+  <Step title="Sort">
+    Click a column heading (**Model**, **Type**, **Provider**, **Context**, **Input**, **Output**) to sort. Click it again to reverse the order.
+  </Step>
+</Steps>
+
+| Filter | Shown when | What it does |
+| --- | --- | --- |
+| **Type** | More than one model type exists | Chat, Decisions, Embeddings, Images, Document reading, Rerank, Text to speech, System One, Speech to text. |
+| **Native endpoint** | At least one model lists endpoints | Keeps models the gateway passes through 1:1 on the chosen endpoint. |
+| **Provider** | More than one provider exists | Keeps models served by that provider. |
+| **Team** | You are in more than one team | Keeps models that team grants. |
+| **Gateway models**, **Tools**, **Reasoning**, **Vision**, **Image output** | Always | Toggle buttons. With several on, a model must match all of them. |
+
+The counter at the right shows how many models match. The list loads further rows as you scroll.
+
+### Columns
+
+- **Context** shows the context length, for example `128k` or `1M`.
+- **Input** and **Output** show the price per million tokens. A range means the price depends on prompt length, service tier or time of day. A dash means the value is not known. Special rates show a marker next to the output price.
+- **Endpoints** shows which gateway endpoints accept the model. An arrow icon means **Passed through 1:1**. A shuffle icon means **Converted**: the gateway translates the request into the provider's own format. Hover an icon to see the list. This column appears only when at least one model has endpoints.
+- **Features** shows icons for the filters above that the model matches.
+- A chat model that can output images also shows an image icon next to its type.
+
+Use **Copy model ID** at the end of a row to copy the ID, or **Open in playground** (chat models only).
+
+### See what is behind a gateway model
+
+Click the arrow next to a gateway model's name. The row expands and lists the models behind it in fallback order. Each entry shows name, ID and provider. A gateway model counts as served by the providers of its targets. See [Gateway models](/oxidechat/en/gateway/gateway-models).
+
+## Review request logs
+
+Go to **Developer → Request Logs**. The page lists every request made through the gateway. Prompts and responses are never stored.
+
+Each row shows:
+
+| Column | Content |
+| --- | --- |
+| **Time** | When the request arrived. |
+| **Request ID** | First 8 characters. Click to copy the full ID. |
+| **Model** | The model you asked for, with the **Gateway** badge for gateway models. Below it: the request type (for example Chat completions or Embeddings) and **Streaming** if used. **Rerouted by a guardrail** appears when a guardrail sent the request to another model. |
+| **Served by** | The model that actually answered and its provider. For a gateway model this can differ from **Model**, for example when a fallback took over. |
+| **API key** | Name of the key used. |
+| **Status** | The HTTP status code, or **Success** / **Failed**. Below it: the error type for failures, or the finish reason (**Stop**, **Length limit**, **Tool calls**, **Content filter**). |
+| **Latency** | Total time. |
+| **First token** | Time to the first token. |
+| **Tokens** | Input / output tokens. |
+| **Cost** | Cost of the request. |
+
+### Filter the logs
+
+Use **API key**, **Status** (**Success** or **Failed**), **Error type**, **Model**, **Provider**, **From** and **To**. **Team** is also available. The text fields filter when you leave them. Click **Refresh** to reload. The table has **Previous** and **Next** buttons.
+
+Error types: **Authentication**, **Budget exceeded**, **Blocked by a guardrail**, **Internal error**, **Interrupted**, **Model access**, **Rate limited**, **Provider error**.
+
+### Show service keys
+
+If you manage a team, **Show** offers **My requests** and **Service keys of {team}** for each such team. The service-key view lists requests made with the team's service keys. The **Team** filter is hidden there, and the key filter lists only that team's service keys.
+
+### Export
+
+Click **Export CSV** or **Export JSON** to download the logs that match the current filters. The file is named `request-logs-<date>`.
+
+### Set the retention
+
+Choose **Retention**: 7, 14, 30, 90 or 365 days. Logs older than this are deleted automatically. The page shows **Retention saved** when it worked.
+
+<Warning>
+  Log entries older than the retention period are deleted automatically and cannot be recovered. Export them first if you need them.
+</Warning>
+
+## Check your usage
+
+Go to **Developer → Usage**. The page is titled **My Usage** and shows token and spend trends for your own requests. Pick a date range at the top. Three tabs organise the data: **Overview**, **Trends** and **Explore**.
+
+## Good to know
+
+- The Playground sends requests through the real gateway.
+- If your teams grant no models, the **Models** page shows **This team grants no models**. If you are in no team, it says **You are not a member of any team.**
+- If the page fails to load, an error with **Refresh** appears.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="API keys" href="/oxidechat/en/gateway/api-keys">Create and manage the keys the Playground uses.</Card>
+  <Card title="Gateway models" href="/oxidechat/en/gateway/gateway-models">How gateway models and fallbacks work.</Card>
+  <Card title="Gateway overview" href="/oxidechat/en/gateway/overview">What the gateway offers.</Card>
+  <Card title="Usage" href="/oxidechat/en/account/usage">Your usage in the account area.</Card>
+</CardGroup>
+
+{/* OPEN: Which Developer menu entries are visible to which roles or permissions? The page sources show no permission checks. */}
+{/* OPEN: What do the Overview, Trends and Explore tabs on the Usage page show in detail? Only their names are visible from these sources. */}
+{/* OPEN: Do Playground requests count against budgets and rate limits, and do they appear in the request logs? The sources do not say. */}

@@ -1,0 +1,131 @@
+---
+title: "Werkzeuge"
+description: "Eingebaute Tools und HTTP-Tools hinzufügen, testen und für Ihre Instanz ein- oder ausschalten."
+---
+
+Tools sind Funktionen, die Chat-Modelle während einer Unterhaltung aufrufen können: Im Web suchen, Bilder erzeugen, Wissensdatenbanken durchsuchen, Subagents starten oder Ihren eigenen HTTP-Endpunkt aufrufen. **Einstellungen → Tools** listet die eingebauten Tools, HTTP-Tools und die Tools der MCP-Server auf, die Chats aufrufen können.
+
+## Wer darf es nutzen
+
+- **Werkzeuge und MCP-Server ansehen** (`admin.tools.view`): die Liste sehen.
+- **Werkzeuge und MCP-Server verwalten** (`admin.tools.edit`): Tools hinzufügen, ändern, löschen, konfigurieren, testen und ein- oder ausschalten.
+
+Wenn Sie Tools nicht ansehen können, aber Zugriff auf **Wissen einrichten** haben, führt Sie **Einstellungen → Tools** zur Seite Wissen einrichten. Haben Sie keines von beidem, führt Sie **Einstellungen → Tools** zu **Einstellungen**.
+
+## Ein eingebautes Tool hinzufügen
+
+Eingebaute Tools erscheinen in der Liste als gestrichelte Karten mit dem Badge **Vorlage**, bis Sie sie hinzufügen. Die Vorlagen sind:
+
+| Tool | Was es tut |
+| --- | --- |
+| Web Search | Durchsucht das Web mit Exa oder Tavily und kann eine einzelne Seite crawlen. |
+| Bildgenerierung | Erzeugt und bearbeitet Bilder mit einem Bildmodell Ihrer Wahl. |
+| Subagents | Lässt das Chat-Modell Aufgaben an Subagents übergeben, die parallel arbeiten, jeweils in einem eigenen Chat. |
+| Wissenssuche | Durchsucht die Wissensdatenbanken des Chats und zitiert deren Auszüge. |
+
+<Steps>
+  <Step title="Die Tool-Liste öffnen">
+    Gehen Sie zu **Einstellungen → Tools**.
+  </Step>
+  <Step title="Die Vorlage hinzufügen">
+    Klicken Sie auf der Vorlagenkarte auf **Konfigurieren**. Das Tool wird erstellt und eingeschaltet.
+  </Step>
+  <Step title="Die Einstellungen ausfüllen">
+    Wenn das Tool Einstellungen braucht, öffnet sich ein Dialog: **Tool-Einstellungen** oder bei Bildgenerierung **Bildmodell**. Lesen Sie unten weiter und klicken Sie dann auf **Speichern**.
+  </Step>
+</Steps>
+
+<Note>
+Wenn Sie **Wissenssuche** hinzufügen, wird die Wissenssuche auch für Chats eingeschaltet. Richten Sie Verbindungen und Wissensdatenbanken unter **Wissen einrichten** ein.
+</Note>
+
+### Einstellungen pro eingebautem Tool
+
+- **Web Search**: ein API-Schlüssel (beim Tippen verborgen), ein Anbieter (`exa` oder `tavily`) und eine Region. Die Region gilt nur für Exa: `eu` nutzt den EU-Endpunkt und braucht den Schlüssel eines EU-Teams, `global` nutzt den globalen Endpunkt.
+- **Bildgenerierung**: ein **Bildmodell**, gewählt aus den aktivierten Bildmodellen.
+- **Subagents** und **Wissenssuche**: keine Einstellungen.
+
+Um die Einstellungen später zu ändern, klicken Sie auf das Schlüssel-Symbol auf der Karte des Tools. Es erscheint nur bei Tools mit Einstellungen.
+
+## Ein HTTP-Tool erstellen
+
+Verwenden Sie ein HTTP-Tool, damit Modelle Ihren eigenen Endpunkt aufrufen können.
+
+<Steps>
+  <Step title="Ein neues Tool beginnen">
+    Klicken Sie unter **Einstellungen → Tools** auf **Tool hinzufügen**.
+  </Step>
+  <Step title="Allgemein ausfüllen">
+    Geben Sie einen **Bezeichner**, einen **Anzeigenamen** und eine **Beschreibung** ein. Die Beschreibung hilft dem Modell zu entscheiden, wann es das Tool verwendet.
+  </Step>
+  <Step title="Die Quelle wählen">
+    Behalten Sie auf dem Tab **Quelle** die Option **HTTP**. Wählen Sie eine Methode (GET, POST oder PUT) und geben Sie die URL ein. Verwenden Sie `{{input.name}}`, um einen Wert einzufügen, den das Modell übergibt. Fügen Sie **Header (JSON)** hinzu, wenn der Endpunkt sie braucht, zum Beispiel `{"Authorization": "Bearer {{settings.api_key}}"}`.
+  </Step>
+  <Step title="Anweisungen hinzufügen (optional)">
+    **System-Prompt-Einschub** wird vorne in den System-Prompt eingefügt, sobald dieses Tool für eine Anfrage aktiviert ist. Verwenden Sie ihn, um zu steuern, wie das Modell das Tool nutzt.
+  </Step>
+  <Step title="Einstellungen definieren (optional)">
+    **Einstellungsschema (optional)** beschreibt Werte, die Sie einmal ausfüllen, etwa einen API-Schlüssel, und die die URL und die Header verwenden können.
+  </Step>
+  <Step title="Die Funktionen definieren">
+    Geben Sie auf dem Tab **Funktionen** jeder Funktion einen **Namen**, optional einen **Einstiegspunkt**, eine **Beschreibung** und ein **Eingabeschema** an. Verwenden Sie die Plus-Schaltfläche, um weitere Funktionen hinzuzufügen, und **Entfernen**, um eine zu löschen. Ein Tool behält immer mindestens eine Funktion.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**.
+  </Step>
+</Steps>
+
+<Info>
+Die Quelle **WASM** wird angezeigt, lässt sich aber nicht auswählen. Wenn Sie hier **MCP** wählen, entsteht ein einzelnes Tool, das auf ein Tool an einer SSE-URL zeigt. Um einen ganzen MCP-Server anzubinden, verwenden Sie **MCP-Server verwalten**.
+</Info>
+
+## Ein Tool bearbeiten oder löschen
+
+Klicken Sie auf das Zahnrad-Symbol auf der Karte eines Tools, um **Tool bearbeiten** zu öffnen.
+
+- HTTP-Tools haben die Tabs **Allgemein**, **Quelle** und **Funktionen**. Klicken Sie auf **Löschen**, um das Tool zu entfernen.
+- Eingebaute Tools haben nur **Allgemein** und **Quelle**. Sie können Namen, Beschreibungen und den System-Prompt-Einschub ändern, aber nicht die Quelle oder die Funktionen, und Sie können sie nicht löschen. Um ein eingebautes Tool nicht mehr zu verwenden, schalten Sie es aus.
+
+## Ein Tool ein- oder ausschalten
+
+Verwenden Sie den Schalter auf der Karte des Tools. Ein ausgeschaltetes Tool wird Chats nicht angeboten. Tools von MCP-Servern erscheinen gruppiert pro Server, jeweils mit eigenem Schalter. Klicken Sie auf **MCP-Server verwalten**, um Server hinzuzufügen oder zu ändern.
+
+## Ein Tool testen
+
+Klicken Sie auf das Play-Symbol auf der Karte eines Tools. Das Symbol erscheint bei Tools, die sich testen lassen. Subagents und Wissenssuche lassen sich nicht testen; bei Wissenssuche zeigt das Symbol stattdessen eine Verknüpfung zur Wissenseinrichtung.
+
+<Steps>
+  <Step title="Eine Funktion wählen">
+    Hat das Tool mehrere Funktionen, wählen Sie eine unter **Funktion auswählen**.
+  </Step>
+  <Step title="Die Eingabe eingeben">
+    Füllen Sie auf dem Tab **Formular** die Felder aus (`*` markiert Pflichtfelder). Felder für Arrays nehmen durch Kommas getrennte Werte an. Auf dem Tab **JSON** können Sie die Eingabe direkt eintippen.
+  </Step>
+  <Step title="Den Test ausführen">
+    Klicken Sie auf **Test ausführen**. Das Ergebnis zeigt **Erfolgreich** oder **Fehlgeschlagen**, die Laufzeit in Millisekunden und einen eventuellen Fehler. Klicken Sie auf **Ausgabe anzeigen**, um die zurückgegebenen Daten zu sehen.
+  </Step>
+</Steps>
+
+Der Test führt das Tool einmal mit den Einstellungen aus, die Sie dafür gespeichert haben. Ungültiges JSON auf dem Tab **JSON** lässt den Test fehlschlagen, ohne dass etwas gesendet wird.
+
+## Gut zu wissen
+
+- Ein ausgeschaltetes Tool bleibt mit seinen Einstellungen in der Liste. Ein eingebautes Tool, das Sie nie hinzugefügt haben, erscheint als Vorlage.
+- Fehlermeldungen bei Anfragen lassen die URL weg.
+- Antworten von HTTP- und MCP-Tools werden bis zu 4 MiB gelesen.
+- Werte, die das Modell in eine URL einsetzt, werden kodiert. Eine Anfrage kann den konfigurierten Host nicht verlassen oder eine andere Pfadtiefe erreichen, und ein absoluter Einstiegspunkt einer Funktion muss auf demselben Host liegen wie die URL des Tools.
+- Wenn Sie die URL eines HTTP-Tools auf einen neuen Host ändern, müssen Sie die Geheimnisse für diesen Host erneut eingeben. Andernfalls wird das Speichern abgelehnt.
+- Wenn ein Schalter fehlschlägt, ändert er sich nicht und es erscheint eine Fehlermeldung.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="MCP-Server" href="/oxidechat/de/admin/mcp-servers" />
+  <Card title="Wissen einrichten" href="/oxidechat/de/admin/knowledge-setup" />
+  <Card title="Modelle" href="/oxidechat/de/admin/models" />
+  <Card title="Tools im Chat verwenden" href="/oxidechat/de/chat/tools" />
+</CardGroup>
+
+{/* OPEN: Where in the admin UI can an admin enable tools per model (the model config's enabled_tools)? No Settings → Models source shows such a control, so this page does not describe it. */}
+{/* OPEN: Are secret values in tool settings (for example an API key) kept out of chat error messages? The sources show that request errors leave out the URL, but not that settings secrets are masked, so the page does not claim it. */}
+{/* OPEN: Does a secret-bearing HTTP tool really lose its secrets when the URL host changes, and what does the user see? The API refuses with "secret required for new host"; the edit dialog shows only a generic "Failed to save tool". */}

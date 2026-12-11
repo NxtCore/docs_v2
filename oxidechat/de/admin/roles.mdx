@@ -1,0 +1,109 @@
+---
+title: "Rollen und Berechtigungen"
+description: "Benutzerdefinierte Rollen anlegen, festlegen, was jede Rolle darf, und sie bearbeiten oder löschen."
+---
+
+Eine Rolle ist eine benannte Menge von Berechtigungen. Sie weisen Benutzern Rollen zu, und ein Benutzer darf alles, was die Berechtigungen seiner Rollen erlauben. Verwenden Sie benutzerdefinierte Rollen, wenn die integrierten Rollen für eine Gruppe von Personen zu weit oder zu eng gefasst sind, zum Beispiel für einen Support-Desk, der Benutzer nur ansehen darf.
+
+## Wer kann es nutzen
+
+- **Rollen und ihre Berechtigungen ansehen** (`admin.roles.view`) zeigt den Tab **Rollen** in den Einstellungen und lässt Sie Rollen schreibgeschützt öffnen.
+- **Rollen anlegen, ändern und löschen** (`admin.roles.edit`) lässt Sie Rollen anlegen, bearbeiten und löschen.
+
+Ohne `admin.roles.edit` sind die Schaltfläche **Rolle anlegen** und die Löschen-Schaltflächen ausgeblendet. Jede Rolle öffnet sich schreibgeschützt.
+
+## Integrierte Rollen
+
+OxideChat enthält die integrierten Rollen `admin` und `user`. Sie zeigen ein Schloss-Symbol und das Abzeichen **Integriert**.
+
+- Sie können eine integrierte Rolle weder umbenennen noch löschen.
+- Sie können die Berechtigungen einer integrierten Rolle ändern, innerhalb der unten genannten Regeln.
+
+## Eine Rolle anlegen
+
+<Steps>
+  <Step title="Die Seite Rollen öffnen">
+    Gehen Sie zu **Einstellungen → Rollen**.
+  </Step>
+  <Step title="Eine neue Rolle starten">
+    Klicken Sie auf **Rolle anlegen**.
+  </Step>
+  <Step title="Die Rolle benennen">
+    Geben Sie einen **Name** mit bis zu 50 Zeichen ein. Der Name muss eindeutig sein.
+  </Step>
+  <Step title="Berechtigungen auswählen">
+    Setzen Sie die Häkchen unter **Berechtigungen**. Sie sind nach Bereichen gruppiert, etwa **Benutzer**, **Guardrails** oder **Eigene Einstellungen**. Jeder Eintrag zeigt eine Beschreibung und den Namen der Berechtigung.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**. Die Rolle erscheint in der Liste mit ihrer Anzahl an Berechtigungen und **Benutzer: 0**.
+  </Step>
+</Steps>
+
+Die Schaltfläche **Speichern** bleibt deaktiviert, bis der Name ausgefüllt ist.
+
+## Eine Rolle bearbeiten
+
+<Steps>
+  <Step title="Die Rolle öffnen">
+    Klicken Sie in der Liste auf das Stift-Symbol der Rolle. Können Sie die Rolle nur ansehen, ist das Symbol ein Auge.
+  </Step>
+  <Step title="Name oder Berechtigungen ändern">
+    Benennen Sie die Rolle um (bei integrierten Rollen nicht möglich) und setzen oder entfernen Sie Berechtigungen.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**. Die Änderung gilt für alle, die die Rolle haben. Deren Berechtigungen werden aktualisiert.
+  </Step>
+</Steps>
+
+## Eine Rolle löschen
+
+<Steps>
+  <Step title="Auf das Papierkorb-Symbol klicken">
+    Klicken Sie auf das Papierkorb-Symbol einer benutzerdefinierten Rolle.
+  </Step>
+  <Step title="Bestätigen">
+    Der Dialog nennt die Rolle und die Anzahl der Benutzer, die sie verlieren. Klicken Sie auf **Löschen**.
+  </Step>
+</Steps>
+
+<Warning>
+Das Löschen kann nicht rückgängig gemacht werden. Alle, die die Rolle hatten, verlieren deren Berechtigungen sofort.
+</Warning>
+
+## Wildcard-Berechtigungen
+
+Einige Berechtigungen enden auf `.*`. Sie umfassen jede Berechtigung darunter, auch solche, die später hinzukommen:
+
+- `admin.*` ist jede Admin-Berechtigung. Sie steht unter **Vollzugriff**.
+- `settings.*` ist jede Berechtigung für eigene Einstellungen.
+- `admin.developer.*` ist jede Admin-Berechtigung für das Entwickler-Gateway.
+
+Wenn Sie eine Wildcard-Berechtigung aktivieren, erscheinen die darunter liegenden Berechtigungen als aktiviert und können nicht einzeln geändert werden. Berechtigungen außerhalb der Wildcard bleiben bearbeitbar.
+
+Die vollständige Liste der Berechtigungen finden Sie unter [Berechtigungen](/oxidechat/de/reference/permissions).
+
+## Gut zu wissen
+
+- **Sie können nur vergeben, was Sie selbst besitzen.** Sie können nur Berechtigungen hinzufügen oder entfernen, die Sie selbst haben. Berechtigungen, die Sie nicht besitzen, sind im Editor deaktiviert. Enthält eine Rolle eine Berechtigung, die Sie nicht besitzen, können Sie die Rolle nur ansehen, nicht bearbeiten oder löschen. Der Editor zeigt dann: "Du kannst nur Berechtigungen vergeben oder entziehen, die du selbst hast."
+- **Schutz vor Aussperrung.** Mindestens eine Rolle muss die Berechtigung behalten, Rollen zu verwalten. Würde eine Änderung dazu führen, dass niemand mehr Rollen verwalten kann, lehnt OxideChat sie ab und zeigt: "Mindestens eine Rolle muss die Berechtigung behalten, Rollen zu verwalten." Das gilt für Speichern und Löschen. Eine Wildcard wie `admin.*` zählt mit.
+- Jede Rolle in der Liste zeigt ihre Anzahl an Berechtigungen und wie viele Benutzer sie haben. Integrierte Rollen stehen zuerst.
+- Rollennamen müssen eindeutig sein. Ein Duplikat zeigt: "Eine Rolle mit diesem Namen gibt es bereits."
+- Änderungen an Rollen werden im Prüfprotokoll festgehalten.
+- Die Rollen eines Benutzers vergeben Sie auf der Benutzerseite. Siehe [Benutzer](/oxidechat/de/admin/users).
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Berechtigungen" href="/oxidechat/de/reference/permissions">
+    Jede Berechtigung und was sie erlaubt.
+  </Card>
+  <Card title="Benutzer" href="/oxidechat/de/admin/users">
+    Rollen an Benutzer vergeben.
+  </Card>
+  <Card title="Teams" href="/oxidechat/de/admin/teams">
+    Benutzer in Teams organisieren.
+  </Card>
+</CardGroup>
+
+{/* OPEN: Is the audit log viewable by admins in the UI, and where? */}
+{/* OPEN: The app's quoted messages in this section use "du", but this page uses "Sie". Confirm whether the quoted messages should stay as shown in the app. */}

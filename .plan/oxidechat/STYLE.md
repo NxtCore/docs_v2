@@ -54,6 +54,11 @@ Skip sections that would be empty. Reference pages (API, env vars) use tables or
 
 Use only: `Steps/Step`, `Note`, `Tip`, `Warning`, `Info`, `Card/CardGroup`, `Tabs/Tab`, `CodeGroup`, `Accordion/AccordionGroup`, `ParamField`, `ResponseField`, tables. `Warning` only for data loss, security or cost. No images (screenshots come later).
 
+## MDX pitfalls
+
+- Never write `<word>` placeholders in prose: MDX reads them as tags and the build fails. Use *italic* words in prose and `<word>` only inside code.
+- Literal `{` and `}` in prose also break MDX; put them in backticks.
+
 ## Links
 
 - Other OxideChat pages: `/oxidechat/<lang>/<slug>` (e.g. `/oxidechat/en/admin/budgets`). Only link slugs that exist in inventory.json.

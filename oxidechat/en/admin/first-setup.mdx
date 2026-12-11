@@ -1,0 +1,65 @@
+---
+title: "First setup"
+description: "Create the first administrator account on a new OxideChat instance and work through the setup checklist."
+---
+
+On a new instance no users exist yet. OxideChat then shows a one-time setup page where you create the first account. That account gets administrator privileges. After that, you connect AI providers and prepare the instance for your users.
+
+## Create the admin account
+
+<Steps>
+  <Step title="Open OxideChat">
+    On an instance without users, the page **Welcome to OxideChat** appears. It says: "No users exist yet. Create your admin account to get started."
+  </Step>
+  <Step title="Enter your details">
+    Fill in **Email**, **Username**, **Password** and **Confirm Password**. The password field shows the hint "At least 8 characters" and a strength indicator while you type.
+  </Step>
+  <Step title="Create the account">
+    Click **Create Admin Account**. The button shows "Creating account..." while OxideChat works.
+  </Step>
+  <Step title="Continue in the app">
+    When the account is created, OxideChat opens the start page.
+  </Step>
+</Steps>
+
+<Note>
+This is a one-time setup. The first account has administrator privileges.
+</Note>
+
+## Fix errors
+
+- **Passwords do not match**: the two password fields differ. Enter the same password in both.
+- **Please ensure your password meets all requirements**: the strength indicator does not accept the password yet. Choose a stronger one.
+- If the server rejects the request, OxideChat shows the server's message as an error toast.
+
+## Setup checklist
+
+Work through these steps:
+
+<Steps>
+  <Step title="Add a provider">
+    Connect at least one LLM provider with its API key. See [Providers](/oxidechat/en/admin/providers).
+  </Step>
+  <Step title="Enable models">
+    Choose which of the provider's models people can use. See [Models](/oxidechat/en/admin/models).
+  </Step>
+  <Step title="Create teams">
+    Group your users into teams. See [Teams](/oxidechat/en/admin/teams).
+  </Step>
+  <Step title="Review the configuration">
+    Check the instance-wide settings. See [Configuration](/oxidechat/en/admin/configuration).
+  </Step>
+</Steps>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Providers" href="/oxidechat/en/admin/providers">Connect an LLM provider.</Card>
+  <Card title="Models" href="/oxidechat/en/admin/models">Enable models for chat.</Card>
+  <Card title="Teams" href="/oxidechat/en/admin/teams">Organise users into teams.</Card>
+  <Card title="Configuration" href="/oxidechat/en/admin/configuration">Instance-wide settings.</Card>
+</CardGroup>
+
+{/* OPEN: What are the exact password strength rules shown by the strength indicator (beyond "At least 8 characters")? */}
+{/* OPEN: Is the setup page reachable once any user exists, and what is its URL? The source only shows the text "No users exist yet". */}
+{/* OPEN: Does a new instance really have no models enabled until an admin adds a provider and enables models? The checklist itself and its order come from the page notes, not from frontend/pages/auth/setup.vue. */}

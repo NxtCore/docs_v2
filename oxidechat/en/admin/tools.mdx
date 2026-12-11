@@ -1,0 +1,131 @@
+---
+title: "Tools"
+description: "Add built-in tools and HTTP tools, test them, and switch them on or off for your instance."
+---
+
+Tools are what chat models can call during a conversation: search the web, generate images, search knowledge bases, start subagents, or call your own HTTP endpoint. **Settings → Tools** lists built-in tools, HTTP tools and the tools of MCP servers that chats can call.
+
+## Who can use it
+
+- **View tools and MCP servers** (`admin.tools.view`): see the list.
+- **Manage tools and MCP servers** (`admin.tools.edit`): add, change, delete, configure, test and switch tools.
+
+If you can't view tools but have access to knowledge setup, **Settings → Tools** takes you to the knowledge setup page. If you have neither, it takes you to **Settings**.
+
+## Add a built-in tool
+
+Built-in tools show up in the list as dashed cards with a **Template** badge until you add them. The templates are:
+
+| Tool | What it does |
+| --- | --- |
+| Web Search | Searches the web with Exa or Tavily and can crawl a single page. |
+| Image Generation | Generates and edits images with an image model you choose. |
+| Subagents | Lets the chat model hand tasks to subagents that work in parallel, each in its own chat. |
+| Knowledge Search | Searches the knowledge bases attached to the chat and cites their excerpts. |
+
+<Steps>
+  <Step title="Open the tools list">
+    Go to **Settings → Tools**.
+  </Step>
+  <Step title="Add the template">
+    Click **Configure** on the template card. The tool is created and switched on.
+  </Step>
+  <Step title="Fill in its settings">
+    If the tool needs settings, a settings dialog opens: **Tool Settings**, or **Image model** for Image Generation. See below, then click **Save**.
+  </Step>
+</Steps>
+
+<Note>
+Adding **Knowledge Search** also turns knowledge search on for chats. Set up connections and knowledge bases under **Knowledge setup**.
+</Note>
+
+### Settings per built-in tool
+
+- **Web Search**: an API key (hidden as you type), a provider (`exa` or `tavily`) and a region. The region only applies to Exa: `eu` uses the EU endpoint and needs the key of an EU team, `global` uses the global endpoint.
+- **Image Generation**: an **Image model**, chosen from the enabled image models.
+- **Subagents** and **Knowledge Search**: no settings.
+
+To change the settings later, click the key icon on the tool's card. It only appears for tools that have settings.
+
+## Create an HTTP tool
+
+Use an HTTP tool to let models call your own endpoint.
+
+<Steps>
+  <Step title="Start a new tool">
+    On **Settings → Tools**, click **Add Tool**.
+  </Step>
+  <Step title="Fill in General">
+    Enter an **Identifier**, a **Display Name** and a **Description**. The description helps the model decide when to use the tool.
+  </Step>
+  <Step title="Choose the source">
+    On the **Source** tab, keep **HTTP**. Pick a method (GET, POST or PUT) and enter the URL. Use `{{input.name}}` to insert a value the model passes in. Add **Headers (JSON)** if the endpoint needs them, for example `{"Authorization": "Bearer {{settings.api_key}}"}`.
+  </Step>
+  <Step title="Add instructions (optional)">
+    **System prompt injection** is added to the front of the system prompt whenever this tool is enabled for a request. Use it to guide how the model uses the tool.
+  </Step>
+  <Step title="Define settings (optional)">
+    **Settings Schema (optional)** describes values you fill in once, such as an API key, that the URL and headers can use.
+  </Step>
+  <Step title="Define the functions">
+    On the **Functions** tab, give each function a **Name**, an optional **Entrypoint**, a **Description** and an **Input Schema**. Use the plus button to add more functions and **Remove** to delete one. A tool always keeps at least one function.
+  </Step>
+  <Step title="Save">
+    Click **Save**.
+  </Step>
+</Steps>
+
+<Info>
+The **WASM** source is shown but can't be selected. Choosing **MCP** here creates a single tool that points at one tool on an SSE URL. To connect a whole MCP server, use **Manage MCP servers**.
+</Info>
+
+## Edit or delete a tool
+
+Click the gear icon on a tool's card to open **Edit Tool**.
+
+- HTTP tools have **General**, **Source** and **Functions** tabs. Click **Delete** to remove the tool.
+- Built-in tools have only **General** and **Source**. You can change names, descriptions and the system prompt injection, but not the source or functions, and you can't delete them. To remove a built-in tool from use, switch it off.
+
+## Switch a tool on or off
+
+Use the switch on the tool's card. A tool that is off is not offered to chats. Tools of MCP servers appear in groups per server, each with its own switch. Click **Manage MCP servers** to add or change servers.
+
+## Test a tool
+
+Click the play icon on a tool's card. The icon appears for tools that can be tested. Subagents and Knowledge Search can't be tested; Knowledge Search shows a shortcut to knowledge setup instead.
+
+<Steps>
+  <Step title="Choose a function">
+    If the tool has several functions, pick one under **Select Function**.
+  </Step>
+  <Step title="Enter the input">
+    On the **Form** tab, fill in the fields (`*` marks required ones). Array fields take comma-separated values. On the **JSON** tab you can type the input directly.
+  </Step>
+  <Step title="Run it">
+    Click **Run Test**. The result shows **Success** or **Failed**, the run time in milliseconds and any error. Click **View output** to see the returned data.
+  </Step>
+</Steps>
+
+The test runs the tool once with the settings you saved for it. Invalid JSON on the **JSON** tab fails the test without sending anything.
+
+## Good to know
+
+- A tool you switch off stays in the list with its settings. A built-in tool that you never added shows as a template.
+- Request errors leave out the URL.
+- HTTP and MCP tool responses are read up to 4 MiB.
+- Values the model passes into a URL are encoded. A request can't leave the configured host or go to a different path depth, and a function's absolute entrypoint must be on the same host as the tool URL.
+- If you change an HTTP tool's URL to a new host, you must enter the secrets for that host again. Otherwise the save is refused.
+- If a toggle fails, the switch doesn't change and an error toast appears.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="MCP servers" href="/oxidechat/en/admin/mcp-servers" />
+  <Card title="Knowledge setup" href="/oxidechat/en/admin/knowledge-setup" />
+  <Card title="Models" href="/oxidechat/en/admin/models" />
+  <Card title="Using tools in chat" href="/oxidechat/en/chat/tools" />
+</CardGroup>
+
+{/* OPEN: Where in the admin UI can an admin enable tools per model (the model config's enabled_tools)? No Settings → Models source shows such a control, so this page does not describe it. */}
+{/* OPEN: Are secret values in tool settings (for example an API key) kept out of chat error messages? The sources show that request errors leave out the URL, but not that settings secrets are masked, so the page does not claim it. */}
+{/* OPEN: Does a secret-bearing HTTP tool really lose its secrets when the URL host changes, and what does the user see? The API refuses with "secret required for new host"; the edit dialog shows only a generic "Failed to save tool". */}

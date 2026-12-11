@@ -1,0 +1,62 @@
+---
+title: "Übersetzungen"
+description: "Ändern Sie die Texte, die OxideChat für alle Benutzer auf Englisch oder Deutsch anzeigt."
+---
+
+OxideChat enthält die Oberflächentexte auf Englisch und Deutsch. Auf dieser Seite können Sie jeden dieser Texte bearbeiten. Nutzen Sie das, um die Formulierungen an die Sprache Ihrer Organisation anzupassen oder eine Formulierung zu korrigieren. Änderungen gelten für alle Benutzer.
+
+## Wer kann es nutzen
+
+- **Übersetzungen ansehen** (`admin.i18n.view`) erlaubt Ihnen, die Liste und den API-Aufruf zum Auflisten der Übersetzungen zu öffnen.
+- **Übersetzungen bearbeiten** (`admin.i18n.edit`) erlaubt Ihnen, Texte zu ändern. Ohne diese Berechtigung werden die Zeilen angezeigt, Sie können sie aber nicht anklicken, um sie zu bearbeiten.
+
+## Einen Text finden
+
+<Steps>
+  <Step title="Öffnen Sie Einstellungen → Übersetzungen">
+    Die Seite listet jeden Text mit seinem Schlüssel und seinem aktuellen Wert auf.
+  </Step>
+  <Step title="Wählen Sie die Sprache">
+    Nutzen Sie den Sprachauswähler (**Englisch** oder **Deutsch**). Die Liste zeigt nur Texte dieser Sprache. Sie beginnt mit Ihrer aktuellen Oberflächensprache.
+  </Step>
+  <Step title="Suchen">
+    Geben Sie in **Schlüssel und Texte suchen...** ein. Die Suche berücksichtigt sowohl den Schlüssel als auch den Text und ignoriert Groß- und Kleinschreibung.
+  </Step>
+  <Step title="Nur Ihre Änderungen anzeigen">
+    Aktivieren Sie **Nur bearbeitete**, um nur die Texte aufzulisten, die Sie geändert haben. Geänderte Texte tragen das Badge **Bearbeitet**.
+  </Step>
+</Steps>
+
+Passt nichts, zeigt die Seite **Keine Übersetzungen gefunden** an.
+
+## Einen Text bearbeiten
+
+<Steps>
+  <Step title="Klicken Sie auf eine Zeile">
+    Der Dialog **Übersetzung bearbeiten** öffnet sich. Er zeigt den Schlüssel des Textes.
+  </Step>
+  <Step title="Ändern Sie den Text">
+    Geben Sie den neuen Text ein. Platzhalter in geschweiften Klammern, etwa `{name}`, lassen Sie unverändert.
+  </Step>
+  <Step title="Auf Speichern klicken">
+    **Speichern** bleibt deaktiviert, solange der Text leer ist. Nach dem Speichern sehen Sie **Übersetzung gespeichert**. Der neue Text gilt für alle Benutzer.
+  </Step>
+</Steps>
+
+## Standardsprache und Benutzersprache
+
+OxideChat zeigt jeder Person die Oberfläche in ihrer eigenen Sprache. Hat ein Benutzer keine Sprache gewählt, verwendet OxideChat den Installationsstandard (in der Spracheinstellung als **Installationsstandard** angezeigt). Bearbeiten Sie sowohl die englischen als auch die deutschen Texte, wenn Ihre Benutzer in beiden Sprachen arbeiten.
+
+Als Admin legen Sie den Installationsstandard unter **Konfiguration** → **Allgemein** im Feld **Sprache** fest. Benutzer wählen ihre eigene Sprache unter **Erscheinungsbild** (siehe [Profil, Sitzungen und Darstellung](/oxidechat/de/account/profile)).
+
+## Gut zu wissen
+
+- Die Liste zeigt jeweils 100 Zeilen. Klicken Sie auf **Mehr anzeigen**, um weitere Zeilen zu sehen.
+- Ändern Sie die Suche, die Sprache oder **Nur bearbeitete**, springt die Liste zurück auf die ersten 100 Zeilen.
+- Sie können keinen leeren Text speichern.
+- Wenn das Laden oder Speichern fehlschlägt, sehen Sie **Übersetzungen konnten nicht geladen werden** bzw. **Die Übersetzung konnte nicht gespeichert werden**, dazu den Grund, falls der Server einen liefert.
+- Ein Text, der nicht gefunden wird, zeigt stattdessen seinen Schlüssel an.
+- Jede Änderung und Löschung wird im Audit-Protokoll festgehalten.
+- Es gibt nur Englisch und Deutsch.
+
+{/* OPEN: The UI has no delete or reset button, but the API has a delete endpoint (DELETE /api/v1/admin/i18n/translations/:id). Should the page document how to reset an edited text? */}

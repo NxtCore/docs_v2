@@ -1,0 +1,141 @@
+---
+title: "Chat API (OpenAI-compatible)"
+description: "Call chat models, list available models and read rate-limit and routing headers through the OpenAI-compatible Gateway endpoints."
+---
+
+The Gateway exposes OpenAI-compatible endpoints under `/openai/v1`. Any OpenAI client or SDK works if you point its base URL at `https://<your-oxidechat-host>/openai/v1` and use a Gateway API key as the key. Use these endpoints to run chat completions, use the Responses API and discover which models your key can call.
+
+## Authentication
+
+Send your API key as a bearer token:
+
+```bash
+curl https://<your-oxidechat-host>/openai/v1/models \
+  -H "Authorization: Bearer $OXIDECHAT_API_KEY"
+```
+
+A missing, malformed, unknown or revoked key returns `401` with error code `invalid_api_key`. A key that lacks the scope a route needs returns `403` with `insufficient_scope`. `GET /models` needs the `inference:read` scope. Chat completions, Responses and the other `POST` routes need `inference:write`.
+
+## Endpoints
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `POST` | `/openai/v1/chat/completions` | Chat completions, streaming or not |
+| `POST` | `/openai/v1/responses` | Responses API |
+| `GET` | `/openai/v1/models` | List the models your key can use |
+
+Other routes under the same prefix (embeddings, images, audio and so on) are described in [Media and other APIs](/oxidechat/en/gateway/media-api). Unknown paths and wrong methods return an OpenAI-style `404` or `405` error.
+
+### Chat completions
+
+```bash
+curl https://<your-oxidechat-host>/openai/v1/chat/completions \
+  -H "Authorization: Bearer $OXIDECHAT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "<model id from /models>",
+    "messages": [{"role": "user", "content": "Reply with the single word: pong"}],
+    "max_tokens": 20
+  }'
+```
+
+- Set `"stream": true` for server-sent events. Add `"stream_options": {"include_usage": true}` to receive a final chunk with token usage. The stream ends with `data: [DONE]`.
+- `prompt_cache_key` is accepted. Requests that share a key are kept together, so a Gateway model with several targets keeps sending them to the same target.
+- The `usage` object in the response holds the provider-reported `prompt_tokens` and `completion_tokens`. The request log records the same numbers.
+
+### Responses
+
+`POST /openai/v1/responses` works like chat completions with the OpenAI Responses request shape. `model` is required; without it you get `400` with code `missing_required_parameter`. `stream` and `prompt_cache_key` behave as above.
+
+### List models
+
+`GET /openai/v1/models` returns the enabled models your key may use, as an OpenAI list object (`object: "list"`, `data: [...]`).
+
+<ParamField query="type" type="string">
+  Return only models of one type. Allowed values: `chat`, `embedding`, `reranking`, `transcription`, `speech`, `image`, `decision`, `systemone`, `ocr`. Any other value returns `400` with code `invalid_type`.
+</ParamField>
+
+```bash
+curl "https://<your-oxidechat-host>/openai/v1/models?type=embedding" \
+  -H "Authorization: Bearer $OXIDECHAT_API_KEY"
+```
+
+Model IDs have the form `<provider>/<model>`. The provider name is added only when the upstream model ID does not already start with it. The list also includes [Gateway models](/oxidechat/en/gateway/gateway-models) and presets (see below). A model listing is not written to the request log.
+
+## Use a preset as a model
+
+Presets are available as chat models. Pass either of these as `model`:
+
+- `presets/<slug>` for the preset's default model.
+- `presets/<slug>:<level>` for one of its levels.
+
+`GET /models` lists every preset (and level) you can use, with type `chat`. A preset appears only while your key may use the model behind it; a preset never grants model access by itself.
+
+Presets work on `/chat/completions` and `/responses` only. On every other route a preset ID returns the same error as an unknown model.
+
+## Response headers
+
+| Header | Meaning |
+| --- | --- |
+| `x-request-id` | ID of the request. It matches the row in **Request logs** under **Developer**. Send it when you ask an administrator about a request. |
+| `x-oxide-model` | The provider model that actually answered. For a Gateway model with several targets this can differ from the `model` you sent. |
+| `x-oxide-guard` | Set by Guardrails: `blocked` on a `403` the rules refused, `rerouted` on a successful response a rule sent to another model. Absent when no rule acted. |
+| `x-oxide-budget-warning` | `exceeded` when a budget that covers the request is used up and set to warn instead of block. |
+| `x-ratelimit-limit-requests`, `x-ratelimit-remaining-requests`, `x-ratelimit-reset-requests` | Request limit, requests left and time until it resets. |
+| `x-ratelimit-limit-tokens`, `x-ratelimit-remaining-tokens`, `x-ratelimit-reset-tokens` | Token limit, tokens left and time until it resets. |
+| `x-oxide-concurrent-limit`, `x-oxide-concurrent-remaining` | Allowed and remaining simultaneous requests. |
+| `retry-after` | Seconds to wait. Sent with `429` limit responses. |
+
+The rate-limit and concurrency headers appear only for limits that apply to your key. They are sent on successful responses and on `429` limit errors. Browser clients on the allowed origin can read them.
+
+## Errors
+
+Errors use the OpenAI shape: `{"error": {"message", "type", "code"}}`.
+
+| Status | `code` | When |
+| --- | --- | --- |
+| `400` | `missing_required_parameter` | `/responses` without `model`. |
+| `400` | `invalid_type` | Unknown `?type=` value on `/models`. |
+| `400` and other | from the provider | The provider rejected the request, for example `temperature: 99`. It is logged as an upstream error without cost. |
+| `401` | `invalid_api_key` | No, malformed, wrong or revoked key. |
+| `403` | `insufficient_scope` | The key lacks the scope for this route. |
+| `403` | — | A Guardrails rule blocked the request. The response carries `x-oxide-guard: blocked`. |
+| `404` | `model_not_found` | Unknown model, a model your key may not use, or a preset on a route that does not accept presets. |
+| `429` | `budget_exceeded` (type `insufficient_quota`) | The key's budget is used up and set to block. |
+| `429` | `requests_limit_exceeded`, `tokens_limit_exceeded`, `concurrency_limit_exceeded` | A key limit was reached. Wait for `retry-after`. |
+| `429` | `rate_limit_exceeded` | Too many requests from your IP, or too many failed authentications for that key (see below). |
+| `500` | `gateway_auth_unavailable`, `gateway_limiter_misconfigured`, `internal_error` | Server-side failure. |
+| `503` | `gateway_budget_unavailable`, `gateway_limiter_unavailable`, `gateway_limiter_overloaded` | Budget or rate limiter cannot answer, or its queue is full. Retry later. |
+
+A response that is not a success returns its reserved tokens to the key's token limit.
+
+## Good to know
+
+- A model with several targets moves to the next target when the first cannot be resolved or its budget refuses. The `x-oxide-model` header names the one that served the request.
+- Streams cut off before the end are logged as interrupted.
+- Disabling or deleting a provider in the admin settings, or changing its API key, takes effect on the next request (changes made directly in the database wait for the cache, see below).
+- Every rejection that reaches the key's owner, including auth, budget, limit and guard refusals, appears in the request log with an error category.
+
+## Operators: pre-auth limits and cache
+
+These are server settings for [self-hosters](/oxidechat/en/gateway/admin-controls) and run before the API key is verified.
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `GATEWAY_PRE_AUTH_IP_LIMIT_PER_MINUTE` | `120` | Requests per minute per client IP on every Gateway route. `0` disables the limit. |
+| `GATEWAY_PRE_AUTH_KEY_LIMIT_PER_MINUTE` | `60` | Failed authentications per minute per key ID. Once reached, requests naming that key are refused until the minute ends. Requests with the right secret do not count. `0` disables the limit. |
+| `GATEWAY_CACHE_TTL_MS` | `5000` | How long the Gateway caches keys, models and settings. `0` turns the cache off. Changes made in OxideChat apply at once; changes made directly in the database apply after this time. |
+
+When a pre-auth limit hits, the response is `429` with `rate_limit_exceeded` and a `retry-after` header. The limit window is one minute, so `retry-after` is `60`.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Gateway overview" href="/oxidechat/en/gateway/overview" />
+  <Card title="API keys" href="/oxidechat/en/gateway/api-keys" />
+  <Card title="Gateway models" href="/oxidechat/en/gateway/gateway-models" />
+  <Card title="Playground and logs" href="/oxidechat/en/gateway/playground-and-logs" />
+</CardGroup>
+
+{/* OPEN: What error type and code does a Guardrails block (403, `x-oxide-guard: blocked`) return in the body? The source sets only the header. */}
+{/* OPEN: What error type does the 404 `model_not_found` response carry? The source uses the Omniference default. */}

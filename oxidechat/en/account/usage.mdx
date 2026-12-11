@@ -1,0 +1,70 @@
+---
+title: "Your usage and budget"
+description: "See how much you have used, and how much of your budget is left."
+---
+
+OxideChat shows your own usage on the **My Usage** page and your remaining budget in the sidebar. Use them to see where your spend goes and to avoid running out mid-conversation.
+
+## See your budget in the sidebar
+
+If a budget applies to you, your remaining amount shows in the menu that opens when you click your name at the bottom of the sidebar. It appears as **Budgets** with the text "{amount} left" (for example, "$12.50 left") and a bar under it.
+
+- If several budgets apply to you, the amount shown is the smallest one left. The bar shows the budget you have used the most.
+- When you have used 90% or more of a budget, the bar and the amount turn red.
+- If no budget applies to you, nothing is shown.
+
+## Keep the budget visible in the sidebar
+
+<Steps>
+  <Step title="Open your menu">
+    Click your name at the bottom of the sidebar.
+  </Step>
+  <Step title="Pin the budget">
+    Click the pin button next to the remaining amount (**Pin to sidebar**). The budget moves out of the menu and stays above your name.
+  </Step>
+  <Step title="Unpin it again">
+    Click the pin button on the pinned budget (**Unpin from sidebar**). It goes back into the menu.
+  </Step>
+</Steps>
+
+Your choice is remembered in this browser and stays after you reload the page. The pinned budget is hidden while the sidebar is collapsed to icons.
+
+## Review your usage
+
+<Steps>
+  <Step title="Open Settings">
+    Click your name at the bottom of the sidebar, then click **Settings**.
+  </Step>
+  <Step title="Open your usage page">
+    Click **My Usage**. The page is titled **My Usage**, with the description "Review token and spend trends".
+  </Step>
+  <Step title="Choose a period">
+    Use the date filter to pick the time range you want to look at.
+  </Step>
+  <Step title="Switch views">
+    Use the tabs **Overview**, **Trends** and **Explore** to look at your usage in different ways, such as your total cost, usage by model and spend over time.
+  </Step>
+</Steps>
+
+The page shows only your own usage.
+
+## Good to know
+
+- Your remaining budget updates after each reply you receive in a chat.
+- If loading the usage data fails, an error message appears.
+- When a budget that blocks models is used up, those models are marked **Budget reached** in the model picker.
+- Administrators set budgets. See [Budgets](/oxidechat/en/admin/budgets).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Your profile" href="/oxidechat/en/account/profile">
+    Manage your account details.
+  </Card>
+  <Card title="Budgets" href="/oxidechat/en/admin/budgets">
+    How administrators set spending limits.
+  </Card>
+</CardGroup>
+
+{/* OPEN: What exactly happens when a budget is used up and set to block: are chat requests rejected, and until when (reset or admin change)? The frontend only shows a "Budget reached" marker in the model picker. Server behaviour is not in the sources. */}
+{/* OPEN: What happens when a budget is set to warn? The sources show the option but not its effect. */}

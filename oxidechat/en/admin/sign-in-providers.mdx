@@ -1,0 +1,131 @@
+---
+title: "Sign-in providers (OAuth/OIDC)"
+description: "Let people sign in with Google, Discord or any OpenID Connect provider."
+---
+
+Sign-in providers let people sign in with an external account instead of a password. Each enabled provider adds a button to the login page. You can start from a Google or Discord preset, or connect any provider that supports OpenID Connect (OIDC).
+
+## Who can use it
+
+- **View installation settings** (`admin.config.view`) lets you see the providers and the presets.
+- **Change installation settings and sign-in providers** (`admin.config.edit`) lets you add, change and remove providers.
+
+## Add a provider
+
+<Steps>
+  <Step title="Open the Sign-in tab">
+    Go to the installation settings and open the **Sign-in** tab. The **Sign-in providers** card lists your providers. It shows **No sign-in providers yet.** when there are none.
+  </Step>
+  <Step title="Start a new provider">
+    Click **Add provider**. Under **Start from**, pick **Google**, **Discord** or **Custom (OpenID Connect)**. A preset fills in the name, endpoints, scopes and claim mapping. You can change all of them.
+  </Step>
+  <Step title="Name it">
+    Enter a **Name**. People see it on the login button. Enter an **Identifier**: lowercase letters, numbers and dashes, up to 50 characters, starting with a letter or number. You cannot change it later.
+  </Step>
+  <Step title="Enter the endpoints">
+    For a custom provider, enter the **Issuer URL**. OxideChat finds the **Authorization URL**, **Token URL** and **User info URL** through OpenID Connect discovery. Open **Advanced** and fill in those URLs only to override what discovery finds.
+  </Step>
+  <Step title="Register the redirect URL">
+    The form shows **Redirect URL to register with the provider:**. Register this address in the provider's developer console. It looks like `https://chat.example.com/api/v1/auth/oauth/<identifier>/callback`.
+  </Step>
+  <Step title="Enter the client credentials">
+    Enter the **Client ID** and the **Client secret** from the provider. The secret is stored encrypted and never shown again. **Save** stays disabled until the required fields are filled in.
+  </Step>
+  <Step title="Check scopes and claims">
+    Enter the **Scopes**, separated by spaces. Open **Advanced** to adjust the claim mapping (see below).
+  </Step>
+  <Step title="Save">
+    Click **Save**. The provider is **Enabled** by default and its button appears on the login page.
+  </Step>
+</Steps>
+
+## Presets
+
+| Preset | Scopes | Claim mapping |
+| --- | --- | --- |
+| **Google** | `openid`, `email`, `profile` | Defaults |
+| **Discord** | `identify`, `email` | Subject `id`, email verified `verified`, name `username`, avatar `avatar` |
+
+The Google preset uses `https://accounts.google.com` as issuer. The Discord preset has no issuer and sets the three endpoints directly.
+
+## Map claims
+
+The claim mapping tells OxideChat which fields of the provider's user profile hold which value. A dot reaches into a nested object, for example `address.email`.
+
+| Field | Default |
+| --- | --- |
+| **Subject (unique ID)** | `sub` |
+| **Email** | `email` |
+| **Email verified** | `email_verified` |
+| **Name** | `name` |
+
+The mapping also holds an avatar field (default `picture`) and a groups field (default `groups`). The form does not show them. Presets can set them, and the API accepts them.
+
+Numbers in the subject and name fields are read as text. The email only counts if it is a valid address.
+
+## Edit or remove a provider
+
+<Steps>
+  <Step title="Open the provider">
+    On the **Sign-in** tab, click **Configure** next to the provider.
+  </Step>
+  <Step title="Change it or remove it">
+    Change the fields and click **Save**, or click **Remove**. Leave **Client secret** empty to keep the current one. Set the provider to **Disabled** to hide the button without deleting the provider. Set it to **Enabled** to show the button again.
+  </Step>
+</Steps>
+
+Removing a provider removes its button. People who signed in with it keep their accounts.
+
+## How people sign in
+
+OxideChat uses the authorization code flow with PKCE. When someone returns from the provider:
+
+1. If they have signed in with this provider before, they get their account.
+2. Otherwise OxideChat needs an email address from the provider, and the provider must confirm it, unless **Trust email addresses** is on. If an account with that email exists (case does not matter), the provider is linked to that account.
+3. If no account exists and **Allow sign-up** is on, a new account is created. Its username comes from the name field, with characters other than letters, numbers, `_` and `-` removed. If that is too short, the username is `user_` plus part of the provider's ID. A suffix makes it unique.
+4. If **Allow sign-up** is off, the sign-in is refused. People with an account can still sign in.
+
+| Setting | What it does |
+| --- | --- |
+| **Trust email addresses** | Treats the provider's email as verified when the provider does not say either way. If the provider says the email is not verified, the sign-in is refused anyway. |
+| **Allow sign-up** | People without an account can create one by signing in with this provider. On by default. |
+
+People see an error page in these cases:
+
+- **Email Not Verified**: the provider did not confirm the email.
+- **Sign-up Not Allowed**: no account exists and sign-up is off.
+
+<Warning>
+  Only turn on **Trust email addresses** for providers you control. Accounts are linked by email, so a provider that lets anyone claim any address could give someone access to an existing account.
+</Warning>
+
+## Private hosts
+
+OxideChat checks every address you enter before it calls it. It never follows redirects and always refuses link-local and cloud metadata addresses such as `169.254.169.254`. It also refuses private addresses and plain `http` by default.
+
+To use a provider on your own network or without HTTPS, set `OIDC_ALLOW_PRIVATE_HOSTS=true` on the server.
+
+## Good to know
+
+- The redirect URL shows only when `BASE_URL` is set on the server.
+- The client secret is never returned, not even to admins.
+- If you change the token endpoint to another host, you must enter the client secret again. Otherwise the save fails. This stops a stored secret from being sent to a new host.
+- If discovery fails or an address is refused, the save fails with a bad request error.
+- A name has 1 to 100 characters, and an icon name up to 50.
+- A duplicate identifier is refused.
+- Creating, changing and removing a provider is written to the audit log.
+- Sign-up with email and password is controlled by the **Allow registration** setting in the installation settings. Each provider has its own **Allow sign-up** setting.
+- Enabled providers are listed as `{slug, name, icon}` in `GET /api/v1/base`.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Sign in" href="/oxidechat/en/getting-started/sign-in" />
+  <Card title="First setup" href="/oxidechat/en/admin/first-setup" />
+  <Card title="Permissions" href="/oxidechat/en/reference/permissions" />
+</CardGroup>
+
+{/* OPEN: What is the exact name of the installation settings page (route /settings/admin-config) in the sidebar? The glossary only has the tab names. */}
+{/* OPEN: Does the form let admins set an icon, and where does the icon of a provider button come from for custom providers? */}
+{/* OPEN: Is the Enabled/Disabled control a switch or a select? */}
+{/* OPEN: What does a person see when the provider sends no email address? The sources refuse the sign-in but do not name an error for it. */}

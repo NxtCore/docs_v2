@@ -1,0 +1,171 @@
+---
+title: "Modelle"
+description: "Modelle aktivieren, Beschreibung, Icon, System-Prompt und Standardparameter festlegen und auswählen, welche Teams sie nutzen dürfen."
+---
+
+Modelle sind die KI-Modelle, die Ihre Benutzer im Chat auswählen. Jedes Modell stammt von einem Anbieter, den Sie verbunden haben. Auf dieser Seite schalten Sie ein Modell ein oder aus, beschreiben es für Ihre Benutzer, legen einen Standard-System-Prompt und Sampling-Parameter fest und steuern, welche Teams es nutzen dürfen.
+
+## Wer darf es verwenden
+
+- **KI-Anbieter und Modelle ansehen** (`admin.providers.view`) öffnet die Modellliste und die Einstellungen jedes Modells.
+- **KI-Anbieter und Modelle konfigurieren** (`admin.providers.edit`) lässt Sie Änderungen speichern, Anbieteroptionen aktualisieren und eine Preisüberschreibung entfernen.
+- Der Tab **Zugriff** benötigt **Teams ansehen** (`admin.teams.view`). Ohne diese Berechtigung ist der Tab ausgeblendet. Zum Ändern des Zugriffs benötigen Sie **Teams, ihre Mitglieder und Modellzugriff verwalten** (`admin.teams.edit`). Mit nur Leseberechtigung ist der Tab schreibgeschützt.
+
+## Ein Modell finden
+
+<Steps>
+  <Step title="Liste öffnen">
+    Gehen Sie zu **Einstellungen → Modelle**.
+  </Step>
+  <Step title="Suchen oder filtern">
+    Geben Sie in **Modelle suchen...** ein. Die Liste aktualisiert sich kurz, nachdem Sie mit der Eingabe aufgehört haben. Verwenden Sie den Filter **Typ**, um nur eine Art von Modell anzuzeigen: **Chat**, **Entscheidungen**, **Embeddings**, **Bilder**, **Dokumente lesen**, **Reranking**, **Text zu Sprache**, **System One** oder **Sprache zu Text**. **Alle Typen** zeigt alles.
+  </Step>
+  <Step title="Ein Modell öffnen">
+    Klicken Sie auf eine Zeile. Jede Zeile zeigt das Icon, den Namen, den Typ, den Anbieter und die Modell-ID sowie ein Badge: **Aktiviert** oder **Deaktiviert**.
+  </Step>
+</Steps>
+
+Die Liste zeigt 20 Modelle pro Seite. Passt nichts, zeigt sie **Keine Modelle gefunden.**
+
+## Ein Modell aktivieren oder deaktivieren
+
+<Steps>
+  <Step title="Modell öffnen">
+    Klicken Sie in **Einstellungen → Modelle** auf das Modell.
+  </Step>
+  <Step title="Allgemeine Informationen öffnen">
+    Bleiben Sie auf dem Tab **Allgemeine Informationen**.
+  </Step>
+  <Step title="Umschalten">
+    Schalten Sie **Modell aktivieren** ein oder aus. So ist das Modell für Benutzer verfügbar oder nicht.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern** in der Leiste, die unten erscheint.
+  </Step>
+</Steps>
+
+## Beschreibung schreiben sowie Namen und Icon festlegen
+
+<Steps>
+  <Step title="Namen festlegen">
+    Ändern Sie auf **Allgemeine Informationen** den Wert von **Anzeigename**. Das Feld **Modell-ID** zeigt Anbieter und Modell-ID. Sie können es nicht bearbeiten. Die Schaltfläche daneben kopiert die Modell-ID.
+  </Step>
+  <Step title="Beschreibung schreiben">
+    Verwenden Sie in **Beschreibung** den Tab **Schreiben**, um Markdown einzugeben. Wechseln Sie zu **Vorschau**, um die Darstellung zu prüfen. Eine leere Beschreibung zeigt **Nichts zum Anzeigen**.
+  </Step>
+  <Step title="Icon auswählen">
+    Wählen Sie unter **Modell-Icon** ein Bild aus. Ohne Bild zeigt die App das Icon des Anbieters oder ein allgemeines Modell-Icon.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**.
+  </Step>
+</Steps>
+
+Auf der Seite für neue Chats sieht ein Benutzer, der dieses Modell auswählt, dessen Icon und Namen sowie Ihre Beschreibung darunter. Die Beschreibung wird als formatiertes Markdown angezeigt.
+
+## System-Prompt festlegen
+
+<Steps>
+  <Step title="Reiter für den System-Prompt öffnen">
+    Klicken Sie auf den Tab **System-Prompt**.
+  </Step>
+  <Step title="Prompt schreiben">
+    Geben Sie den Text in **System-Prompt** ein. Er gilt für jede Unterhaltung mit diesem Modell. Ein Zähler zeigt die Länge in Zeichen.
+  </Step>
+  <Step title="Variablen einfügen">
+    Klicken Sie unter **Verfügbare Variablen** auf einen Platzhalter, um ihn an der Cursorposition einzufügen. Beim Senden des Prompts an das Modell werden sie ersetzt.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**.
+  </Step>
+</Steps>
+
+| Variable | Ersetzt durch |
+| --- | --- |
+| `{{user_name}}` | Benutzername des angemeldeten Benutzers |
+| `{{user_email}}` | E-Mail-Adresse des angemeldeten Benutzers |
+| `{{date}}` | Aktuelles UTC-Datum (JJJJ-MM-TT) |
+| `{{time}}` | Aktuelle UTC-Uhrzeit (HH:MM) |
+| `{{datetime}}` | Aktuelles UTC-Datum und Uhrzeit (JJJJ-MM-TT HH:MM) |
+| `{{model_name}}` | Anzeigename des Modells |
+| `{{model_id}}` | Kennung des Modells |
+
+## Standardparameter festlegen
+
+Auf dem Tab **Parameter** ist jeder Parameter eine Karte mit einem Schalter. Nur aktivierte Parameter werden an das Modell gesendet. Deaktivierte Parameter verwenden die Standardwerte des Anbieters.
+
+<Steps>
+  <Step title="Tab Parameter öffnen">
+    Klicken Sie auf **Parameter**.
+  </Step>
+  <Step title="Parameter aktivieren">
+    Schalten Sie die Karte des Parameters ein und legen Sie dann den Wert mit dem Schieberegler, dem Feld oder dem Schalter fest.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**.
+  </Step>
+</Steps>
+
+| Gruppe | Parameter | Wert beim Aktivieren |
+| --- | --- | --- |
+| **Kern** | **Temperatur** (0–2) | 0,7 |
+| | **Max. Tokens** (256–128 000) | 4.096 |
+| **Token-Sampling** | **Top P** (0–1) | 1 |
+| | **Top K** (1–500) | 40 |
+| **Strafen** | **Häufigkeitsstrafe** (−2 bis +2) | 0 |
+| | **Präsenzstrafe** (−2 bis +2) | 0 |
+| **Erweitert** | **Seed** | 42 |
+| | **Stop-Sequenzen**: Text eingeben und Enter drücken | keine |
+| | **Parallele Tool-Aufrufe** | an |
+| | **Log-Wahrscheinlichkeiten** | aus |
+| | **Top Log-Wahrscheinlichkeiten** (0–20), nur angezeigt, solange **Log-Wahrscheinlichkeiten** aktiv ist | 5 |
+
+Die Gruppe **Reasoning** erscheint nur, wenn das Modell sie unterstützt:
+
+- **Reasoning-Aufwand** ist eine Liste der Stufen, die das Modell anbietet. Sie beginnt bei der zweiten Stufe der Liste, oder bei der ersten, wenn es nur eine gibt.
+- **Reasoning-Token-Budget** ist ein Schieberegler in Schritten von 1K Tokens. Der Bereich kommt vom Modell. Gibt das Modell keinen Bereich an, reicht er von 1K bis 32K.
+
+## Festlegen, welche Teams ein Modell nutzen dürfen
+
+<Steps>
+  <Step title="Tab Zugriff öffnen">
+    Klicken Sie auf **Zugriff**.
+  </Step>
+  <Step title="Teams zuweisen">
+    Fügen Sie die Teams hinzu, deren Mitglieder dieses Modell nutzen dürfen, im Chat und über die API-Schlüssel des Teams.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**.
+  </Step>
+</Steps>
+
+Teams, die alle Modelle oder den gesamten Anbieter des Modells haben, erscheinen automatisch. Ändern Sie das am Team. Hat noch kein Team das Modell, zeigt der Tab **Noch kein Team hat dieses Modell**.
+
+## Anbieteroptionen und Preise prüfen
+
+Der Tab **Anbieter** listet die Anbieter-Endpunkte auf, die das Modell bereitstellen können. Für jeden zeigt er den Status (**Verfügbar**, **Nicht verfügbar** oder **Unbekannt**), Quantisierung, Kontext, Preis (Eingabe/Ausgabe pro 1M Tokens), Latenz, Durchsatz und Verfügbarkeit.
+
+- Die Liste lädt beim ersten Öffnen des Tabs. Klicken Sie auf **Aktualisieren**, um sie erneut zu laden.
+- Ist das Modell für den konfigurierten API-Schlüssel deaktiviert, zeigt der Tab: **Dieses Modell ist für den konfigurierten API-Schlüssel deaktiviert.**
+- Der Tab enthält außerdem die Preisüberschreibung für das Modell. Siehe [Modellpreise](/oxidechat/de/admin/model-pricing).
+
+## Gut zu wissen
+
+- Änderungen gelten erst, nachdem Sie auf **Speichern** geklickt haben. Verlassen Sie die Seite mit ungespeicherten Änderungen, fragt die App zuerst unter **Nicht gespeicherte Änderungen** nach (**Änderungen verwerfen** oder **Weiter bearbeiten**).
+- Beim Speichern werden nur die geänderten Felder gesendet.
+- Wenn Sie ein Textfeld wie die Beschreibung oder den System-Prompt leeren, wird der Wert entfernt.
+- Kann das Modell nicht geladen werden, zeigt die Seite **Modell nicht gefunden.**
+- Der Tab **Zugriff** lädt außerdem die Teams Ihrer Organisation. Schlägt das fehl, sehen Sie eine Fehlermeldung und keine Teams zur Auswahl.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Anbieter" href="/oxidechat/de/admin/providers">Anbieter verbinden und deren Modellkatalog durchsuchen.</Card>
+  <Card title="Modellpreise" href="/oxidechat/de/admin/model-pricing">Den Abrechnungspreis eines Modells überschreiben.</Card>
+  <Card title="Teams" href="/oxidechat/de/admin/teams">Teammitglieder und Modellzugriff verwalten.</Card>
+  <Card title="Presets und Arenen" href="/oxidechat/de/admin/presets-and-arenas">Fertige Modellkonfigurationen anbieten.</Card>
+</CardGroup>
+
+{/* OPEN: The notes mention enabled tools and modalities per model, but the model settings sources show no such fields. Are they edited elsewhere (for example on the Presets page)? */}
+{/* OPEN: The Catalog tab (**Catalog**, search, "Disabled for this key") is on the provider page, not the model page. Should it be documented on admin/providers instead of here? */}
+{/* OPEN: How does a user add or remove teams in the Access picker (the control and its labels are not documented in the sources checked)? */}

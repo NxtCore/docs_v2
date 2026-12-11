@@ -1,0 +1,138 @@
+---
+title: "Teams"
+description: "Group users into teams and control which models, upstream providers and chat provider selector each team gets."
+---
+
+A team is a group of users. Use teams to give people access to models, to set a default model for a group, and to limit which upstream providers their requests can reach. Other settings, such as budgets and shared presets, can also be assigned to a team.
+
+## Who can use it
+
+- **View teams** (`admin.teams.view`) lets you open **Settings → Teams** and read teams.
+- **Manage teams, their members and model access** (`admin.teams.edit`) lets you create, change and delete teams. Without it, all fields are read-only and the **Create Team** button is hidden.
+
+## Create a team
+
+<Steps>
+  <Step title="Open Teams">
+    Go to **Settings → Teams** and click **Create Team**.
+  </Step>
+  <Step title="Fill in the form">
+    Enter a **Name** (required) and optionally a **Description**. Turn on **Allow all models** if members may use every enabled model. Leave it off to pick models yourself later.
+  </Step>
+  <Step title="Create">
+    Click **Create**. **Create** stays disabled until the name is not empty. The new team opens on the right, and you see the message **Team created**.
+  </Step>
+</Steps>
+
+## Add members and set their role
+
+<Steps>
+  <Step title="Select the team">
+    Pick a team in the list on the left. Use **Search teams...** to filter the list. Each entry shows its member count and, when it is on, **Allow all models**.
+  </Step>
+  <Step title="Open the Members tab">
+    In the **Members** tab, tick the users who belong to the team. Use **Search members...** to filter by user name or email. The counter above the list shows how many are selected.
+  </Step>
+  <Step title="Choose a role">
+    Each selected user gets a role list. Choose **Member** or **Team admin**.
+  </Step>
+  <Step title="Save">
+    Save with the save bar that appears. You see **Team saved**.
+  </Step>
+</Steps>
+
+## Control model access
+
+<Steps>
+  <Step title="Open the Models tab">
+    Select a team and open the **Models** tab.
+  </Step>
+  <Step title="Set a default model (optional)">
+    Under **Default model**, pick a model that is pre-selected for team members. It overrides the global default. Leave **Use global default** to keep the global one.
+  </Step>
+  <Step title="Choose how access works">
+    - **Allow all models** on: members can use every enabled model.
+    - **Allow all models** off: members can use only the models you grant. Continue with the next step.
+  </Step>
+  <Step title="Grant providers or single models">
+    In the **Providers** column, tick a provider to grant all of its models. Models of a ticked provider show as checked and greyed out. Tick single models in the list to the right. Use **Search models...** to find a model. The list loads more models as you scroll.
+  </Step>
+  <Step title="Save">
+    Save with the save bar.
+  </Step>
+</Steps>
+
+Only enabled providers appear in the **Providers** column, sorted by name.
+
+## Set provider routing for a team
+
+Open the **Provider routing** tab to restrict what the team's requests can reach.
+
+<Steps>
+  <Step title="Chat provider selector">
+    Under **Chat provider selector**, choose **Installation setting**, **On** or **Off**. This overrides the installation setting for the team's members. If a member's teams disagree, **Off** wins.
+  </Step>
+  <Step title="Upstream providers">
+    Use the **Upstream providers** editor to list which upstream providers the team's requests may reach. The list can only narrow the installation's list. A person in several teams only gets the providers that all of their teams allow.
+  </Step>
+  <Step title="Save">
+    Save with the save bar. If a provider in the list has no upstream providers selected, the save is rejected.
+  </Step>
+</Steps>
+
+See [Provider routing](/oxidechat/en/admin/provider-routing) for the installation-wide list.
+
+## Assign something to a team from another page
+
+Budgets, model access and preset sharing are not edited on the team page. You assign them from the other item's page, with the same picker everywhere:
+
+<Steps>
+  <Step title="Open the item">
+    For example a budget, the **Access** tab of a model, or the **Sharing** tab of a preset.
+  </Step>
+  <Step title="Add a team or user">
+    Click **Assign**, search, and pick a team or a user. The new row says what the assignment does.
+  </Step>
+  <Step title="Set a role (if offered)">
+    Some items, such as presets, offer a role per row. Choose it in the row.
+  </Step>
+  <Step title="Save">
+    Nothing is saved when you pick. The assignment is written when you save the page. To remove an assignment, click **Remove** on its row and save again.
+  </Step>
+</Steps>
+
+Rows marked as inherited or as owner cannot be removed. A model you grant to a team this way shows up in the team's **Models** tab.
+
+## Delete a team
+
+<Steps>
+  <Step title="Select the team">
+    Pick the team in the list.
+  </Step>
+  <Step title="Delete">
+    Click the trash button at the top right, then **Delete** in the dialog. The dialog says members keep access through their other teams.
+  </Step>
+</Steps>
+
+## Good to know
+
+- The team marked **Default** cannot be renamed, deleted or have its members changed.
+- Unsaved changes: switching to another team or clicking **Create Team** asks you first before discarding them.
+- A team opened with a link that has a `team` query value in the address selects that team. Otherwise the first team is selected.
+- The team list shows up to 100 teams. The member picker lists up to 100 users.
+- Changing your own team membership or the chat provider selector for a team you belong to refreshes your chat provider selector right away.
+- Gateway access is not set on this page. Turn it on or off for a team on the [Gateway controls](/oxidechat/en/gateway/admin-controls) page.
+- Errors show as **Failed to load teams**, **Failed to create team**, **Failed to save team** or **Failed to delete team**.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Users" href="/oxidechat/en/admin/users" />
+  <Card title="Models" href="/oxidechat/en/admin/models" />
+  <Card title="Budgets" href="/oxidechat/en/admin/budgets" />
+  <Card title="Provider routing" href="/oxidechat/en/admin/provider-routing" />
+</CardGroup>
+
+{/* OPEN: What can a Team admin do that a Member cannot? The Teams page only shows the role dropdown. The preset sharing text says team admins can edit shared presets; is that the only difference? */}
+{/* OPEN: Does a team with no upstream providers listed for a provider restrict that provider? The backend skips such teams, so the sentence "only gets the providers that all of their teams allow" may be read too strictly. Confirm the wording. */}
+{/* OPEN: Does a team's Default model apply when a person is in several teams? */}

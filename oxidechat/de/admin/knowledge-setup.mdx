@@ -1,0 +1,186 @@
+---
+title: "Wissen einrichten"
+description: "Vektorspeicher verbinden, Embedding-, Reranker- und Dokumentlese-Modell auswählen und die Aufteilung von Dokumenten anpassen."
+---
+
+Die Wissenseinrichtung legt fest, wo Wissen gespeichert wird und welche Modelle es indexieren und sortieren. Sie verwenden sie, bevor jemand eine Wissensdatenbank mit hochgeladenen Dokumenten anlegen oder eine bestehende Sammlung anbinden kann, die eine andere Pipeline befüllt.
+
+<Warning>
+Der Inhalt von Dokumenten wird an die Anbieter für Embedding, Reranking und Dokumentlesen gesendet, die Sie hier auswählen. Wählen Sie Anbieter, denen Sie Ihre Dokumente anvertrauen.
+</Warning>
+
+## Wer kann es verwenden
+
+- **Wissensverbindungen und Einrichtung ansehen** (`admin.rag.view`): Sie sehen die Seite und können Verbindungen testen. Die Seite ist schreibgeschützt.
+- **Wissensverbindungen, Embedding- und Rerank-Modelle verwalten** (`admin.rag.edit`): Sie können alles auf der Seite ändern. Diese Berechtigung enthält das Ansehen.
+
+Die Seite finden Sie unter **Einstellungen → Tools → Wissen einrichten**. Die alte Adresse `/settings/knowledge-setup` führt ebenfalls dorthin. Der Pfeil oben führt zurück zu **Tools**.
+
+## Wissen einschalten
+
+Die Zeile **Wissen** oben auf der Seite zeigt den Status. Sie zeigt **An**, solange die **Wissenssuche** unter **Tools** aktiviert ist. Ist das Tool nicht aktiviert, steht dort **Aus: Wissenssuche aktivieren**. Klicken Sie auf den Status, um zu **Tools** zu gelangen.
+
+Wissen lässt sich auf dieser Seite nicht ein- oder ausschalten. Wie Sie das Tool aktivieren, lesen Sie unter [Tools](/oxidechat/de/admin/tools).
+
+## Eine Verbindung hinzufügen
+
+Eine Verbindung ist ein Speicherort für Wissen. Solange Sie keine angelegt haben, zeigt die Seite **Erste Schritte** mit drei Schritten: Speicher anlegen, testen und danach unter **Wissen** eine Wissensdatenbank erstellen und teilen.
+
+<Steps>
+  <Step title="Dialog öffnen">
+    Klicken Sie in der Karte **Verbindungen** auf **Speicher hinzufügen**.
+  </Step>
+  <Step title="Namen vergeben">
+    Geben Sie einen **Name** ein. Der Standard ist **OxideChat-Datenbank**. **Speichern** bleibt deaktiviert, bis der Name ausgefüllt ist.
+  </Step>
+  <Step title="Auswählen, was verbunden wird">
+    Wählen Sie eine Option unter **Was verbunden wird**:
+
+    - **Die eigene OxideChat-Datenbank, für hochgeladene Dokumente**: Dokumente werden in der Datenbank indexiert, die OxideChat bereits verwendet. Sie müssen nichts weiter eingeben. Die Datenbank benötigt die pgvector-Erweiterung in Version 0.8 oder neuer.
+    - **Anderer PostgreSQL-Server, für hochgeladene Dokumente**: Geben Sie die **Adresse** als `postgres://user@host:5432/database` ein, ohne Passwort, und das **Passwort** separat.
+    - **Eine bestehende Sammlung, nur Suche**: Verbinden Sie eine Sammlung, die eine andere Pipeline befüllt. Wählen Sie den **Typ**, **pgvector** oder **Qdrant**, und geben Sie dann die **Adresse** (bei Qdrant zum Beispiel `https://qdrant.example.com:6333`) sowie das **Passwort** oder den **API-Schlüssel** ein.
+  </Step>
+  <Step title="Ein Embedding-Modell auswählen">
+    Bei den beiden Optionen, die hochgeladene Dokumente speichern, wählen Sie ein **Embedding-Modell**. Jede Wissensdatenbank in dieser Verbindung wird damit indexiert. Optional können Sie **Dimensionen** (1 bis 4000) für Modelle setzen, deren Vektoren sich verkürzen lassen. Ist das Feld leer, wird der Standardwert des Modells verwendet.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**. Wenn Sie ein Embedding-Modell gewählt haben, sendet OxideChat eine Test-Einbettung. Sie wird Ihnen berechnet.
+  </Step>
+</Steps>
+
+Die drei Optionen erzeugen zwei Arten von Verbindungen:
+
+| Modus | Erstellt durch | Was er bewirkt |
+| --- | --- | --- |
+| **Verwaltet** | OxideChat-Datenbank oder anderer PostgreSQL-Server | OxideChat befüllt sie mit hochgeladenen Dokumenten. |
+| **Schreibgeschützt** | Eine bestehende Sammlung, nur Suche | OxideChat durchsucht sie nur. |
+
+**Typ** und **Modus** lassen sich nach dem Anlegen der Verbindung nicht mehr ändern. Verwaltete Verbindungen verwenden pgvector. Qdrant kann nur schreibgeschützt verbunden werden.
+
+Eine verwaltete Verbindung ohne Embedding-Modell zeigt **Noch kein Embedding-Modell: Uploads sind aus**.
+
+## Eine Verbindung testen
+
+Klicken Sie neben einer Verbindung auf **Testen**. Eine funktionierende Verbindung zeigt **Verbunden** mit der Serverversion. Eine schreibgeschützte Verbindung listet außerdem ihre Sammlungen auf oder zeigt **Keine Sammlungen gefunden**. Ein fehlgeschlagener Test zeigt **Verbindung fehlgeschlagen** mit einem Grund, zum Beispiel dass der Server nicht erreicht werden konnte, die Zugangsdaten abgelehnt wurden oder die pgvector-Erweiterung fehlt oder älter als 0.8 ist.
+
+Was in einer schreibgeschützten Sammlung enthalten ist, sehen Sie unter [Externes Wissen](/oxidechat/de/admin/external-knowledge).
+
+## Eine Verbindung bearbeiten oder löschen
+
+<Steps>
+  <Step title="Öffnen">
+    Klicken Sie neben der Verbindung auf **Bearbeiten**.
+  </Step>
+  <Step title="Ändern">
+    Ändern Sie die Felder, die Sie brauchen.
+  </Step>
+  <Step title="Speichern oder löschen">
+    Klicken Sie auf **Speichern**. Zum Löschen der Verbindung klicken Sie auf **Löschen** und dann erneut auf **Zum Löschen erneut klicken**.
+  </Step>
+</Steps>
+
+- Lassen Sie das Passwort oder den API-Schlüssel leer, um das gespeicherte Geheimnis beizubehalten. Die App zeigt es nie wieder an. Setzen Sie einen Haken bei **Gespeichertes Geheimnis entfernen**, um es zu löschen.
+- Wenn Sie die Adresse auf einen anderen Host ändern, müssen Sie den Schlüssel oder das Passwort erneut eingeben. So wird es nicht unbemerkt an den neuen Host gesendet.
+- API-Schlüssel für Qdrant werden nur über `https` gesendet. Eine `http`-Adresse mit Schlüssel wird abgelehnt.
+- Wenn noch Wissensdatenbanken eine Verbindung nutzen, lässt sie sich nicht löschen. Löschen Sie diese Datenbanken zuerst.
+- Wenn Dokumente auf einer Verbindung gespeichert sind, lässt sich deren Adresse nicht ändern. Löschen Sie zuerst die Dokumente oder legen Sie eine neue Verbindung an.
+
+### Die Adresse mit einer Umgebungsvariable setzen
+
+Wenn der Self-Hoster `RAG_PGVECTOR_URL` setzt, ersetzt sie Adresse und Passwort der Standard-Verbindung für verwaltete Speicher. Die Verbindung zeigt dann **Durch RAG_PGVECTOR_URL gesetzt; die Adresse hier wird ignoriert.**
+
+## Den Standardspeicher wählen
+
+Unter **Standardspeicher** wählen Sie eine verwaltete Verbindung. Neue Wissensdatenbanken mit Uploads werden dort gespeichert. **Keine** hebt die Auswahl auf. Schreibgeschützte Verbindungen werden nicht aufgeführt. Klicken Sie auf die Speicherleiste, um die Änderung zu übernehmen.
+
+## Das Embedding-Modell wählen und neu indexieren
+
+Ändern Sie das **Embedding-Modell** oder die **Dimensionen** einer verwalteten Verbindung, indem Sie sie mit **Bearbeiten** öffnen.
+
+Sind bereits Dokumente gespeichert, zeigt OxideChat zuerst **Gespeichertes Wissen neu indexieren?** mit der Anzahl der Chunks und Dokumente sowie einer geschätzten Summe. Klicken Sie auf **Speichern und neu indexieren**, um zu bestätigen.
+
+- Die Suche auf dieser Verbindung ist erst wieder verfügbar, wenn die Neuindexierung abgeschlossen ist.
+- Die Verbindung zeigt **Wird neu indexiert** mit dem Fortschritt. Die Seite aktualisiert sich während des Vorgangs automatisch.
+- Wenn die Modell-Einschränkungen einer Wissensdatenbank das neue Modell nicht zulassen, wird das Speichern abgelehnt. Die Meldung nennt diese Wissensdatenbanken.
+
+## Einen Reranker festlegen
+
+Ein Reranker sortiert Suchtreffer nach Relevanz. Er ist optional und für externe Sammlungen dringend empfohlen.
+
+<Steps>
+  <Step title="Modell auswählen">
+    Wählen Sie unter **Reranker** ein Reranking-Modell. **Kein Reranker** schaltet ihn aus.
+  </Step>
+  <Step title="Anzahl der Ergebnisse festlegen">
+    **Treffer nach dem Reranking** erscheint, sobald ein Reranker gewählt ist. Geben Sie einen Wert von 1 bis 50 ein.
+  </Step>
+  <Step title="Mindestwert festlegen (optional)">
+    **Mindestrelevanz** verwirft Treffer, die der Reranker unter diesem Wert bewertet, auch wenn dadurch keine mehr übrig bleiben. Die Skala hängt vom Reranker-Modell ab. Die Testsuche einer Wissensdatenbank zeigt die Bewertungen. Lassen Sie das Feld leer, um alle Treffer zu behalten.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf die Speichern-Schaltfläche der Speicherleiste.
+  </Step>
+</Steps>
+
+## Chunking anpassen
+
+Unter **Chunking** werden Dokumente vor der Indexierung in Abschnitte aufgeteilt.
+
+- **Chunk-Größe (Tokens)**: Zielgröße jedes Abschnitts, 100 bis 2000.
+- **Chunk-Überlappung (%)**: Überlappung benachbarter Abschnitte, 0 bis 50.
+
+## Dokumentlesen (OCR) einrichten
+
+**Dokumente lesen (OCR)** liest gescannte PDF-Seiten und Bilder aus Wissens-Uploads mit einem Modell. Deren Inhalt wird an den Anbieter dieses Modells gesendet.
+
+<Steps>
+  <Step title="Auswählen, wann gelesen wird">
+    Wählen Sie unter **Wann Dokumente gelesen werden** eine Option:
+
+    - **Aus**: Nur der Text in der Datei selbst wird indexiert. Bild-Uploads werden abgelehnt.
+    - **Nur Seiten ohne Text**: PDF-Seiten mit fast keinem Text sowie Bilder werden vom Modell gelesen. Andere Seiten behalten ihren eigenen Text.
+    - **Jede PDF-Seite**: Jede PDF-Seite und jedes Bild wird vom Modell gelesen. Das ist besser für Tabellen und Layouts, aber jede Seite wird berechnet.
+  </Step>
+  <Step title="Lesemodell auswählen">
+    Wählen Sie ein **Lesemodell**: ein OCR-Modell wie Mistral OCR oder ein Chat-Modell, das Bilder verarbeitet. PDF-Seiten benötigen ein OCR-Modell oder ein Chat-Modell, das PDF-Dateien verarbeitet. Das Lesen wird der Person berechnet, die hochlädt.
+  </Step>
+  <Step title="Anweisungen anpassen (optional)">
+    **Anweisungen für Chat-Modelle** wird als Systemprompt gesendet, wenn ein Chat-Modell die Seiten liest. OCR-Modelle nehmen keine Anweisungen an. Klicken Sie auf **Auf Standard zurücksetzen**, um den Standardtext wiederherzustellen.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf die Speichern-Schaltfläche der Speicherleiste.
+  </Step>
+</Steps>
+
+Lesemodell und Anweisungen erscheinen nur, solange der Modus nicht **Aus** ist.
+
+## Änderungen speichern
+
+Die Einstellungen in den Karten oberhalb der Verbindungsliste (Standardspeicher, Reranker, Chunking, Dokumentlesen) werden zusammen über die Speicherleiste gespeichert. Ein Erfolg zeigt **Wissenseinrichtung gespeichert**. Verbindungen werden separat in ihrem Dialog gespeichert.
+
+Das Speichern wird mit einer Meldung abgelehnt, wenn:
+
+- **Treffer nach dem Reranking** nicht zwischen 1 und 50 liegt.
+- **Mindestrelevanz** keine Zahl ist.
+- **Chunk-Größe (Tokens)** nicht zwischen 100 und 2000 liegt oder **Chunk-Überlappung (%)** nicht zwischen 0 und 50.
+- Dokumentlesen aktiviert ist, aber kein Lesemodell gewählt wurde.
+
+## Gut zu wissen
+
+- Reranker- und Lesemodelle müssen den passenden Typ haben; die Auswahllisten zeigen nur solche Modelle.
+- Das Löschen einer Verbindung lässt sich nicht rückgängig machen. Wissensdatenbanken müssen zuerst gelöscht werden.
+- Mit nur der Berechtigung **Wissensverbindungen und Einrichtung ansehen** sind alle Felder deaktiviert und **Speicher hinzufügen** ist ausgeblendet. **Testen** funktioniert weiterhin.
+- Wenn während Ihrer Bearbeitung eine automatische Aktualisierung eintrifft, bleiben Ihre ungespeicherten Änderungen im Formular erhalten.
+- Die erste verwaltete Verbindung, die Sie anlegen, wird zum Standardspeicher.
+- Testfehler zeigen eine feste Meldung, nie den eigenen Fehlertext des Servers.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Tools" href="/oxidechat/de/admin/tools">Die Wissenssuche aktivieren.</Card>
+  <Card title="Wissensdatenbanken" href="/oxidechat/de/workspace/knowledge-bases">Wissensdatenbanken anlegen und teilen.</Card>
+  <Card title="Externes Wissen" href="/oxidechat/de/admin/external-knowledge">Eine Sammlung durchsuchen, die eine andere Pipeline befüllt.</Card>
+  <Card title="Modelle" href="/oxidechat/de/admin/models">Modelle als Embedding-, Reranking- oder Dokumentleser markieren.</Card>
+</CardGroup>
+
+{/* OPEN: How does an admin mark a model as a reranker or document reader (types "reranking" and "document_reader")? Is it modalities in Models? The Related card says "Mark models as embedding, reranking or document reader"; the sources do not confirm that wording. */}

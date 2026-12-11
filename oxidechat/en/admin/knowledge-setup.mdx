@@ -1,0 +1,186 @@
+---
+title: "Knowledge setup"
+description: "Connect vector storage, pick the embedding, reranker and document-reading models, and tune how documents are split."
+---
+
+Knowledge setup decides where knowledge lives and which models index and rank it. You use it before anyone can create a knowledge base with uploaded documents, or connect an existing collection that another pipeline fills.
+
+<Warning>
+Document content is sent to the embedding, reranker and document-reading providers you pick here. Choose providers you trust with your documents.
+</Warning>
+
+## Who can use it
+
+- **View knowledge connections and setup** (`admin.rag.view`): see the page and test connections. The page is read-only.
+- **Manage knowledge connections, embedding and rerank models** (`admin.rag.edit`): change everything on the page. This permission includes viewing.
+
+Find the page at **Settings → Tools → Knowledge setup**. The old address `/settings/knowledge-setup` leads there too. The arrow at the top returns to **Tools**.
+
+## Turn knowledge on
+
+The **Knowledge** row at the top of the page shows the status. It is **On** while the **Knowledge Search** tool is enabled under **Tools**. If the tool is not enabled, the row reads **Off: enable the Knowledge Search tool**. Click the status to go to **Tools**.
+
+You cannot switch knowledge on or off on this page. See [Tools](/oxidechat/en/admin/tools) for how to enable the tool.
+
+## Add a connection
+
+A connection is a storage place for knowledge. Until you add one, the page shows **Getting started** with three steps: add a storage, test it, then create a knowledge base under **Knowledge** and share it.
+
+<Steps>
+  <Step title="Open the dialog">
+    In the **Connections** card, click **Add storage**.
+  </Step>
+  <Step title="Name it">
+    Enter a **Name**. The default is **OxideChat database**. **Save** stays off until the name is filled in.
+  </Step>
+  <Step title="Choose what to connect">
+    Pick one option under **What to connect**:
+
+    - **OxideChat's own database, for uploaded documents**: documents are indexed in the database OxideChat already uses. There is nothing else to enter. The database needs the pgvector extension 0.8 or newer.
+    - **Another PostgreSQL server, for uploaded documents**: enter the **Address** as `postgres://user@host:5432/database`, without the password, and the **Password** separately.
+    - **An existing collection, search only**: connect a collection that another pipeline fills. Choose the **Type**, **pgvector** or **Qdrant**, then enter the **Address** (for Qdrant, for example `https://qdrant.example.com:6333`) and the **Password** or **API key**.
+  </Step>
+  <Step title="Pick an embedding model">
+    For the two options that store uploaded documents, choose an **Embedding model**. Every knowledge base in this connection is indexed with it. Optionally set **Dimensions** (1 to 4000) for models that can shorten their vectors. Empty uses the model default.
+  </Step>
+  <Step title="Save">
+    Click **Save**. If you chose an embedding model, OxideChat sends one test embedding. It is billed to you.
+  </Step>
+</Steps>
+
+The three options create two kinds of connection:
+
+| Mode | Created by | What it does |
+| --- | --- | --- |
+| **Managed** | OxideChat's own database, or another PostgreSQL server | OxideChat fills it with uploaded documents. |
+| **Read-only** | An existing collection, search only | OxideChat only searches it. |
+
+**Type** and **Mode** cannot change after the connection is created. Managed connections use pgvector. Qdrant can only be connected read-only.
+
+A managed connection without an embedding model shows **No embedding model yet: uploads are off**.
+
+## Test a connection
+
+Click **Test** next to a connection. A working connection shows **Connected** with the server version. A read-only connection also lists its collections, or **No collections found**. A failed test shows **Connection failed** with a reason, for example that the server could not be reached, the credentials were refused, or the pgvector extension is missing or older than 0.8.
+
+To see what is inside a read-only collection, see [External knowledge](/oxidechat/en/admin/external-knowledge).
+
+## Edit or delete a connection
+
+<Steps>
+  <Step title="Open it">
+    Click **Configure** next to the connection.
+  </Step>
+  <Step title="Change it">
+    Change the fields you need.
+  </Step>
+  <Step title="Save or delete">
+    Click **Save**. To delete the connection, click **Delete**, then click again on **Click again to delete**.
+  </Step>
+</Steps>
+
+- Leave the password or API key empty to keep the stored one. The app never shows it again. Tick **Remove stored secret** to delete it.
+- If you change the address to a different host, you must enter the key or password again, so it is not sent to the new host unnoticed.
+- API keys for Qdrant are only sent over `https`. An `http` address with a key is refused.
+- If knowledge bases still use a connection, it cannot be deleted. Delete them first.
+- If documents are stored on a connection, its address cannot change. Delete the documents first or add a new connection.
+
+### Set the address with an environment variable
+
+If the self-hoster sets `RAG_PGVECTOR_URL`, it replaces the address and password of the default managed connection. The connection then shows **Set by RAG_PGVECTOR_URL; the address here is ignored.**
+
+## Choose the default storage
+
+Under **Default storage**, pick a managed connection. New knowledge bases with uploads are stored there. **None** clears the choice. Read-only connections are not listed. Click the save bar to apply.
+
+## Choose the embedding model and re-index
+
+Change the **Embedding model** or **Dimensions** of a managed connection by opening it with **Configure**.
+
+If documents are already stored, OxideChat first shows **Re-index stored knowledge?** with the number of chunks and documents, and an estimated cost. Click **Save and re-index** to confirm.
+
+- Search on this connection is unavailable until re-indexing finishes.
+- The connection shows **Re-indexing** with the progress, and the page refreshes by itself while it runs.
+- If a knowledge base's model restrictions do not allow the new model, saving is refused and the message names those knowledge bases.
+
+## Set a reranker
+
+A reranker sorts search hits by relevance. It is optional and strongly recommended for external collections.
+
+<Steps>
+  <Step title="Pick the model">
+    Under **Reranker**, choose a reranking model. **No reranker** turns it off.
+  </Step>
+  <Step title="Set the number of results">
+    **Results after reranking** appears once a reranker is chosen. Enter 1 to 50.
+  </Step>
+  <Step title="Set a minimum score (optional)">
+    **Minimum relevance** drops hits the reranker scores below this value, even if none remain. The scale depends on the reranker model. The test search of a knowledge base shows the scores. Leave it empty to keep all hits.
+  </Step>
+  <Step title="Save">
+    Click the save bar's save button.
+  </Step>
+</Steps>
+
+## Tune chunking
+
+Under **Chunking**, documents are split into passages before indexing.
+
+- **Chunk size (tokens)**: target size of each passage, 100 to 2000.
+- **Chunk overlap (%)**: overlap between neighbouring passages, 0 to 50.
+
+## Set up document reading (OCR)
+
+**Document reading (OCR)** reads scanned PDF pages and images in knowledge uploads with a model. Their content is sent to that model's provider.
+
+<Steps>
+  <Step title="Choose when to read">
+    Under **When to read documents**, pick one:
+
+    - **Off**: only text in the file itself is indexed. Image uploads are refused.
+    - **Only pages without text**: PDF pages with almost no text, and images, are read by the model. Other pages keep their own text.
+    - **Every PDF page**: every PDF page and every image is read by the model. This is better for tables and layouts, but each page is billed.
+  </Step>
+  <Step title="Pick the reading model">
+    Choose a **Reading model**: an OCR model such as Mistral OCR, or a chat model that takes images. PDF pages need an OCR model or a chat model that takes PDF files. Reading is billed to the person who uploads.
+  </Step>
+  <Step title="Adjust the instructions (optional)">
+    **Instructions for chat models** is sent as the system prompt when a chat model reads pages. OCR models take no instructions. Click **Reset to default** to return to the default text.
+  </Step>
+  <Step title="Save">
+    Click the save bar's save button.
+  </Step>
+</Steps>
+
+The reading model and instructions only appear while the mode is not **Off**.
+
+## Save your changes
+
+The settings in the cards above the connection list (default storage, reranker, chunking, document reading) are saved together with the save bar. A success shows **Knowledge setup saved**. Connections are saved on their own in their dialog.
+
+The save is refused with a message when:
+
+- **Results after reranking** is not between 1 and 50.
+- **Minimum relevance** is not a number.
+- **Chunk size (tokens)** is not between 100 and 2000, or **Chunk overlap (%)** is not between 0 and 50.
+- Document reading is on but no reading model is chosen.
+
+## Good to know
+
+- Reranker and reading models must be of the matching type; the pickers list only those.
+- Deleting a connection is not undone. Knowledge bases must be deleted first.
+- With only **View knowledge connections and setup**, all fields are disabled and **Add storage** is hidden. **Test** still works.
+- If a polled refresh arrives while you are editing, your unsaved changes stay in the form.
+- The first managed connection you create becomes the default storage.
+- Test errors show a fixed message, never the server's own error text.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Tools" href="/oxidechat/en/admin/tools">Enable the Knowledge Search tool.</Card>
+  <Card title="Knowledge bases" href="/oxidechat/en/workspace/knowledge-bases">Create and share knowledge bases.</Card>
+  <Card title="External knowledge" href="/oxidechat/en/admin/external-knowledge">Search a collection another pipeline fills.</Card>
+  <Card title="Models" href="/oxidechat/en/admin/models">Mark models as embedding, reranking or document reader.</Card>
+</CardGroup>
+
+{/* OPEN: How does an admin mark a model as a reranker or document reader (types "reranking" and "document_reader")? Is it modalities in Models? The Related card says "Mark models as embedding, reranking or document reader"; the sources do not confirm that wording. */}

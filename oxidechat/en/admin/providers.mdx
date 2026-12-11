@@ -1,0 +1,202 @@
+---
+title: "Providers"
+description: "Connect AI providers with their API keys, test the connection, sync models and control how requests and costs are handled."
+---
+
+A provider is an AI service that OxideChat sends requests to, such as OpenRouter, OpenAI or your own OpenAI-compatible server. You add each provider once with its API key. OxideChat then loads the provider's models, and everyone on the instance can use them.
+
+The page is titled **BYOK AI Providers** and is available at `/settings/providers`.
+
+## Who can use it
+
+- **View AI providers and models** (`admin.providers.view`): see the list, open a provider, run **Test connection** on a saved provider and read exchange rates and billing overviews.
+- **Configure AI providers and models** (`admin.providers.edit`): add, change, delete, enable, disable and sync providers, and manage the billing connection. Testing a new, unsaved configuration also needs this permission.
+
+## Provider kinds
+
+The page lists these ready-made providers. Each has a fixed base URL, so you only enter the API key. Mistral also asks you for a region.
+
+| Provider | Notes |
+| --- | --- |
+| OpenRouter | Also has a **Billing** and a **Catalog** tab. |
+| Cortecs | Starts with reported cost set to euros. |
+| OpenAI | |
+| Anthropic | |
+| Google | |
+| Mistral | Choose a **Region**: **Global**, **EU** or **US**. |
+
+For any other service, click **Add Custom Provider**. A custom provider is an OpenAI-compatible server: you set its name and base URL yourself.
+
+A provider you have configured shows a **Configured** badge.
+
+## Add a provider
+
+<Steps>
+  <Step title="Open the dialog">
+    Click **Configure** on a ready-made provider, or **Add Custom Provider** at the top of the page.
+  </Step>
+  <Step title="Name it (custom only)">
+    Enter a **Display Name**. The name `presets` is reserved and is refused.
+  </Step>
+  <Step title="Enter the API key">
+    Paste the key into **API Key**. If encryption is configured on the server, the key is also encrypted at rest.
+  </Step>
+  <Step title="Set the address">
+    For a custom provider, enter the **Base URL**, for example `https://api.example.com`. A trailing `/` is removed when you save. For Mistral, pick a **Region** instead.
+  </Step>
+  <Step title="Test the connection">
+    Click **Test connection**. A success message shows how many models were found. Otherwise you see **Connection failed** with the reason. The button is available once you have entered an API key and an address.
+  </Step>
+  <Step title="Save">
+    Click **Save**. The provider is created and, when it is enabled, its models are loaded.
+  </Step>
+</Steps>
+
+## Turn a provider on or off
+
+Use the switch on the provider's card. It stays off until the provider is configured.
+
+## Sync models
+
+Click the refresh icon on a configured provider's card. OxideChat reloads that provider's model list. A toast reports **Models successfully synced** or **Could not sync models** with the reason. Saving a change to an enabled provider also syncs its models.
+
+Manage the models themselves on the [Models](/oxidechat/en/admin/models) page.
+
+## Test a saved provider
+
+Open the provider and click **Test connection**. If you leave **API Key** empty, the saved key is used. If you type a new key, the test runs with the values currently in the dialog, so you can check a change before you save it.
+
+## Change the key or address
+
+Leave **API Key** empty to keep the stored key. Enter a key only to replace it.
+
+<Warning>
+  If you change the **Base URL** to a different host, you must enter the API key again. This stops a stored key from being sent to another server without you noticing. Without a new key, the save is refused with: "The address points to a different host. Enter the key, secret or header values again so they are not sent there unnoticed." Changing only the path of the same host does not need the key again.
+</Warning>
+
+## Native endpoints
+
+Besides its normal chat API, a provider may offer other routes. The **Native endpoints** menu lists the routes OxideChat can pass to this provider unchanged. The menu appears for every provider.
+
+Routes are grouped as **Chat**, **Decisions** and **Other routes**. Chat includes Chat Completions, Responses and Anthropic Messages. Other routes include Embeddings, Rerank, Image generation, Image editing, Transcriptions, Translations, Text to speech and Document reading (OCR).
+
+<Steps>
+  <Step title="Open the menu">
+    In the provider dialog, open **Native endpoints**. Each route shows the address it will be sent to.
+  </Step>
+  <Step title="Tick the routes the provider serves">
+    Check each route the provider really offers. Only tick routes you know the provider supports.
+  </Step>
+  <Step title="Save">
+    Click **Save**.
+  </Step>
+</Steps>
+
+Good to know:
+
+- Routes marked **own protocol** are the provider's main chat API and are locked, except on a custom provider with another chat protocol ticked (see below).
+- Routes marked **own API** are served through a separate API of the provider and are locked.
+- With none ticked, the field reads **Only the provider's own API**.
+- Ready-made providers start with the extra routes their vendor offers. For example, OpenRouter and Cortecs start with Chat Completions and Anthropic Messages.
+- A request for a route the provider does not serve in any way is refused with a 400 error before anything is sent.
+- On the Developer models page, each model shows which routes are passed through unchanged and which are converted.
+
+### An OpenAI-compatible server with its own chat protocol
+
+A custom provider speaks Chat Completions by default. If your server uses Responses or Anthropic Messages instead, make that its own protocol:
+
+<Steps>
+  <Step title="Tick the protocol">
+    In **Native endpoints**, tick the chat protocol your server serves.
+  </Step>
+  <Step title="Make it the own protocol">
+    Click **Make own protocol** next to it. The earlier own protocol becomes an ordinary entry you can untick.
+  </Step>
+  <Step title="Save">
+    Click **Save**. Chat requests in other protocols are converted to the own one.
+  </Step>
+</Steps>
+
+An own protocol can't be unticked unless another chat protocol is ticked to take its place.
+
+### Custom paths
+
+If the provider serves a route at another path, click **Custom paths** in the dialog of a custom provider. It lists every route you ticked plus **Model list** (`/v1/models`), each with its usual path as the placeholder. Fill in a path only where the provider differs. Paths must be plain paths, not full URLs. The address shown in the **Native endpoints** menu updates to match.
+
+For example, a server that serves the model list at `/systemone/v1/models` gets that value in the **Model list** field.
+
+## Reported cost
+
+By default OxideChat calculates the cost of a request from token prices. Some providers put the cost they charged in their responses. Set **Reported cost** to use that figure instead.
+
+| Option | Meaning |
+| --- | --- |
+| **Off (use token prices)** | Default. The cost comes from token prices. |
+| **US dollars** | The provider reports dollars. |
+| **Another currency** | The provider reports another currency. Pick the **Currency**. |
+| **Credits** | The provider reports credits. Enter **US dollars per credit**. |
+
+When the unit is not off, two more fields appear:
+
+- **Cost field**: where the cost is in the response. Use a path such as `usage.cost`, or `header:name` to read a response header. Leave it empty to detect the common fields.
+- **Value scale**: a number the reported value is multiplied by. For example, a provider that reports millionths of a unit needs `0.000001`. Cortecs starts with the euro, `usage.cost` and a scale of `0.000001`.
+
+Good to know:
+
+- For another currency, the dialog shows the exchange rate it will use, from the ECB, with its date. If no rate has been fetched yet, it says so, and token prices are used until the daily rates arrive.
+- If the cost field isn't found in a response, token prices are used for that request.
+- **Credits** needs a value above zero. A scale, if given, must also be above zero. Otherwise saving fails with an error.
+
+## Billing tab (OpenRouter)
+
+Every saved provider has a **Billing** tab. For OpenRouter, it shows spend and credits from OpenRouter itself.
+
+<Steps>
+  <Step title="Open the tab">
+    Open the OpenRouter provider and go to **Billing**.
+  </Step>
+  <Step title="Add a management key (optional)">
+    Enter an **OpenRouter management key (optional)**. With one, you see account-wide credits and spend. Without one, you see usage of the inference key only.
+  </Step>
+  <Step title="Refresh">
+    Click **Refresh**. This saves the key and then fetches the figures.
+  </Step>
+</Steps>
+
+To disconnect, click **Remove billing connection**. Storing a billing key needs encryption to be configured on the server; otherwise it is refused.
+
+Other providers show: "OxideChat tracks local spend. This provider does not have a supported upstream billing integration."
+
+At the top of the page, a **Billing** section shows one card per provider with billing data. Each card shows the status, the figures from the provider, **Tracked by OxideChat** spend, when it was last updated, and a **Stale** badge if the last update is out of date. **Refresh** updates one card or all of them.
+
+## Catalog tab (OpenRouter)
+
+The **Catalog** tab lists the models in OpenRouter's catalog. Search by name or model ID. Models that your key can't run are marked **Disabled for this key**; the rest are marked **Available**.
+
+## Delete a provider
+
+On the **Settings** tab of a saved provider, click **Delete**.
+
+## Good to know
+
+- The **Base URL**, **Native endpoints** and **Custom paths** fields appear only where they apply. Ready-made providers have a fixed address.
+- Failed saves show **Failed to save provider configuration** with the reason.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Models" href="/oxidechat/en/admin/models">
+    Manage the models a provider supplies.
+  </Card>
+  <Card title="Model pricing" href="/oxidechat/en/admin/model-pricing">
+    Token prices used when no cost is reported.
+  </Card>
+  <Card title="Provider routing" href="/oxidechat/en/admin/provider-routing">
+    Control which upstream providers a router may use.
+  </Card>
+  <Card title="Budgets" href="/oxidechat/en/admin/budgets">
+    Limit spend per user or team.
+  </Card>
+</CardGroup>
+
+{/* OPEN: What is the sidebar label for this page under Settings (the page title is "BYOK AI Providers")? */}

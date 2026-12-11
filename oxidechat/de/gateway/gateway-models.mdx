@@ -1,0 +1,141 @@
+---
+title: "Gateway-Modelle und Fallback"
+description: "Geben Sie API-Clients einen festen Modellnamen, lassen Sie ihn von mehreren Provider-Modellen bedienen und steuern Sie, was passiert, wenn eines ausfällt."
+---
+
+Ein Gateway-Modell ist ein öffentlicher Modellname für API-Clients, etwa `anthropic/claude-sonnet-5`. Hinter ihm stehen mehrere Provider-Modelle. Anfragen gehen an das erste, das ein API-Schlüssel nutzen darf. Schlägt es fehl, wechselt OxideChat zum nächsten. So können Clients weiterarbeiten, während ein Provider Probleme hat.
+
+## Wer kann es nutzen
+
+- Alle, die **Entwickler → Gateway-Modelle** öffnen können, sehen die Liste und den Editor, können sie aber nur lesen.
+- **Gateway-Modelle und ihre Aliase anlegen, ändern und löschen** (`admin.developer.models.edit`) erlaubt, Gateway-Modelle und Aliase anzulegen, zu ändern, ein- und auszuschalten, zu duplizieren und zu löschen.
+
+## Gateway-Modell anlegen
+
+<Steps>
+  <Step title="Liste öffnen">
+    Gehen Sie zu **Entwickler → Gateway-Modelle** und klicken Sie auf **Neues Gateway-Modell**.
+  </Step>
+  <Step title="Namen eingeben">
+    Geben Sie den **Name** ein, den Clients als Modell senden. Er darf nicht leer sein, keine Leerzeichen enthalten und nicht mit `presets/` beginnen. Er darf bis zu 200 Zeichen lang sein.
+  </Step>
+  <Step title="Aliase hinzufügen (optional)">
+    Geben Sie unter **Aliase** einen weiteren Namen ein und drücken Sie Enter. Wiederholen Sie das für weitere Namen. Sie können bis zu 16 Aliase haben. Klicken Sie auf das X neben einem Alias, um ihn zu entfernen.
+  </Step>
+  <Step title="Modelle hinzufügen">
+    Wählen Sie unter **Modelle** mit **Modell hinzufügen** die Provider-Modelle aus, die diesen Namen bedienen. Sie brauchen mindestens 1 und höchstens 16 Modelle, und ein Modell darf nur einmal aufgeführt sein. Alle Modelle müssen vom selben Typ sein, etwa alle Chat- oder alle Embedding-Modelle.
+  </Step>
+  <Step title="Reihenfolge festlegen">
+    Ziehen Sie die Modelle oder nutzen Sie **Nach oben** und **Nach unten**, bis sie in der Reihenfolge stehen, in der Anfragen sie probieren sollen.
+  </Step>
+  <Step title="Wiederholungen und Timeout festlegen (optional)">
+    Setzen Sie unter **Wiederholungen und Timeout** die Felder **Wiederholungen** und **Zeit bis zum ersten Chunk (Sekunden)**. Siehe [Wiederholungen und Timeout](#wiederholungen-und-timeout).
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**. Das neue Gateway-Modell öffnet sich im Editor.
+  </Step>
+</Steps>
+
+Ist **Aktiv** eingeschaltet, können Clients den Namen sofort verwenden.
+
+## Reihenfolge und geteilte Last
+
+Die nummerierte Markierung an jedem Modell ist seine Stufe. Modelle in Stufe 1 werden zuerst probiert, dann Stufe 2 und so weiter.
+
+Zwischen zwei Modellen sehen Sie eine Schaltfläche. Sie wechselt zwischen zwei Modi:
+
+- **Fallback**: Das untere Modell wird nur probiert, wenn das darüber fehlschlägt.
+- **Teilt die Last**: Das Modell tritt der Stufe des Modells darüber bei. Modelle in derselben Stufe wechseln sich nach Gewicht ab.
+
+Hat eine Stufe mehr als ein Modell, zeigt jedes davon ein Feld **Gewicht**. Ein Gewicht ist eine ganze Zahl von 1 bis 1000. Ein Modell mit höherem Gewicht erhält einen größeren Anteil der Anfragen in seiner Stufe.
+
+Modelle, die gerade pausieren, zeigen **Pausiert** (siehe unten).
+
+## Wiederholungen und Timeout
+
+- **Wiederholungen** ist eine ganze Zahl von 0 bis 5. Bei 0 wird jedes Modell höchstens einmal probiert. Bei einem höheren Wert durchläuft OxideChat die ganze Modellliste erneut, einmal pro Wiederholung, bevor es aufgibt.
+- **Zeit bis zum ersten Chunk (Sekunden)** ist eine ganze Zahl von 1 bis 600. Sendet ein Modell innerhalb dieser Zeit keinen Inhalt, zählt OxideChat den Versuch als fehlgeschlagen und probiert das nächste Modell. Lassen Sie das Feld leer für **Kein Limit**. Der Timeout gilt nur für Streaming-Anfragen.
+
+## Was als Fehler zählt
+
+OxideChat entscheidet für jeden Versuch, was zu tun ist:
+
+| Situation | Was passiert |
+| --- | --- |
+| Verbindungsfehler, Timeout, Ratenlimit (429), Serverfehler (5xx) oder eine Antwort ohne Inhalt | Das Modell wird pausiert und das nächste Modell probiert. |
+| Der Provider lehnt den API-Schlüssel des Providers ab (401, 403) | Das Modell wird pausiert und für den Rest dieser Anfrage übersprungen. |
+| Das Modell kann diese Anfrage nicht annehmen, etwa weil eine Guardrail-Regel dieses Modells sie blockiert | Das nächste Modell wird probiert. Keine Pause. |
+| Die Anfrage selbst wird abgelehnt (400, 413, 422) | Die Anfrage wird mit diesem Fehler beantwortet. Andere Modelle werden nicht probiert. |
+
+Ein Modell gilt auch als fehlgeschlagen, wenn sein Stream einen Fehler sendet, bevor Inhalt kommt. Leere Startereignisse, etwa ein Chunk, der nur die Rolle nennt, zählen nicht als Inhalt.
+
+Wenn alle Modelle übersprungen werden oder fehlschlagen, erhält der Client den letzten Fehler. Kann gar kein Modell genutzt werden, erhält der Client einen 503-Fehler. Hat das Budget alle Modelle abgelehnt, erhält der Client einen `budget_exceeded`-Fehler.
+
+Das Budget wird für jeden Versuch reserviert. Nur der Versuch, der antwortet, wird abgerechnet.
+
+## Pause
+
+Ein Modell, das fehlgeschlagen ist, wird 30 Sekunden lang erst nach den anderen probiert. Solange das so ist, zeigt der Editor bei diesem Modell **Pausiert** an.
+
+- Die Pause gilt pro Gateway-Modell. Dasselbe Provider-Modell kann in einem Gateway-Modell pausiert sein und in einem anderen nicht.
+- Sie wird im Arbeitsspeicher jeder OxideChat-Instanz gehalten. Nach einem Neustart ist sie weg, und Instanzen teilen sie nicht.
+- Ein pausiertes Modell wird trotzdem probiert, wenn die anderen Modelle fehlgeschlagen sind.
+
+## Gesprächsbindung
+
+Ein Gespräch bleibt bei dem Modell, das es bedient hat. So wird der Prompt-Cache des Providers genutzt und nicht erneut bezahlt. Das gilt, wenn das Gateway-Modell mehr als ein Modell hat und die Anfrage einen API-Schlüssel verwendet.
+
+OxideChat erkennt ein Gespräch in dieser Reihenfolge an:
+
+1. Dem Prompt-Cache-Schlüssel des Clients.
+2. Einem Session-Header: `x-session-id`, `session_id` oder `x-claude-code-session-id`.
+3. Dem Anfang des Gesprächs bis zur ersten Nutzernachricht.
+
+Eine Bindung ist nur eine Präferenz. Das gebundene Modell wird zuerst probiert. Ein Modell, das fehlschlägt oder pausiert, wird jedoch übergangen. Danach wandert die Bindung zu dem Modell, das geantwortet hat. Eine Bindung, die eine Stunde lang nicht genutzt wird, verfällt.
+
+## Aliase
+
+Ein Alias ist ein weiterer Name für dasselbe Modell. Nutzung und Logs zeigen den Hauptnamen.
+
+Öffnen Sie den Tab **Aliase**, um alle Aliase an einer Stelle zu verwalten. Jeder Alias zeigt auf ein Gateway-Modell oder ein Provider-Modell. Wählen Sie ein anderes Modell, um einen Alias dorthin zu verschieben. Clients rufen weiter denselben Namen auf. Dort können Sie auch einen neuen Alias hinzufügen oder einen entfernen.
+
+Ein Name oder Alias kann nur zu einem Gateway-Modell gehören. Nutzt ihn bereits ein anderes Gateway-Modell, schlägt das Speichern mit der Meldung „Ein anderes Gateway-Modell nutzt diesen Namen oder Alias schon.“ fehl. Namen werden ohne Beachtung von Groß- und Kleinschreibung verglichen.
+
+## Gateway-Modell ein- und ausschalten
+
+Nutzen Sie den Schalter **Aktiv** in der Liste oder im Editor. Solange ein Gateway-Modell ausgeschaltet ist, werden sein Name und seine Aliase nicht gelistet. Sie führen dann wieder zu Provider-Modellen.
+
+## Gateway-Modell duplizieren
+
+Öffnen Sie das Menü in einer Zeile und klicken Sie auf **Duplizieren**. Die Kopie erhält den Namen mit angehängtem `-copy` (`-copy-2`, `-copy-3` und so weiter, falls der Name schon vergeben ist). Sie hat keine Aliase und ist ausgeschaltet. Die Kopie öffnet sich im Editor.
+
+## Gateway-Modell löschen
+
+<Steps>
+  <Step title="Menü öffnen">
+    Öffnen Sie das Menü in der Zeile oder nutzen Sie **Löschen** im Editor.
+  </Step>
+  <Step title="Bestätigen">
+    Klicken Sie auf **Löschen** und bestätigen Sie.
+  </Step>
+</Steps>
+
+Clients, die diesen Namen oder seine Aliase aufrufen, erhalten danach einen Fehler oder ein Provider-Modell mit derselben ID. Request-Logs bleiben erhalten. Name und Aliase sind danach wieder frei.
+
+## Gut zu wissen
+
+- Ist der Name eines Gateway-Modells oder einer seiner Aliase zugleich die ID eines Provider-Modells, zeigt der Editor einen Hinweis. Anfragen für diese ID gehen jetzt an das Gateway-Modell.
+- Jede Zeile in der Liste zeigt die Anzahl der Ziele und Provider, etwa **2 Ziele, 2 Provider**. Klicken Sie auf die Kopier-Schaltfläche einer Zeile, um ihren Namen zu kopieren.
+- Ein Gateway-Modell braucht einen Namen und mindestens ein Modell, bevor Sie es speichern können.
+- Request-Logs zeigen, welches Modell jede Anfrage bedient hat.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Gateway-Übersicht" href="/oxidechat/de/gateway/overview" />
+  <Card title="API-Schlüssel" href="/oxidechat/de/gateway/api-keys" />
+  <Card title="Playground, Modelle und Logs" href="/oxidechat/de/gateway/playground-and-logs" />
+  <Card title="Gateway-Steuerung" href="/oxidechat/de/gateway/admin-controls" />
+</CardGroup>
+
+{/* OPEN: Which role grants who can open Developer → Gateway models read-only (admin.developer.view is used by the API)? Confirm it should be named in "Who can use it". */}

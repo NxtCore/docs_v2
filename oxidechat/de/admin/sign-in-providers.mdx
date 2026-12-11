@@ -1,0 +1,131 @@
+---
+title: "Anmeldeanbieter (OAuth/OIDC)"
+description: "Ermöglichen Sie Personen die Anmeldung mit Google, Discord oder einem beliebigen OpenID-Connect-Anbieter."
+---
+
+Anmeldeanbieter ermöglichen Personen die Anmeldung mit einem externen Konto statt mit einem Passwort. Jeder aktivierte Anbieter fügt der Anmeldeseite eine Schaltfläche hinzu. Sie können mit einer Google- oder Discord-Vorlage beginnen oder einen beliebigen Anbieter anbinden, der OpenID Connect (OIDC) unterstützt.
+
+## Wer kann das verwenden
+
+- **Installationseinstellungen ansehen** (`admin.config.view`) ermöglicht Ihnen, die Anbieter und die Vorlagen einzusehen.
+- **Installationseinstellungen und Anmeldeanbieter ändern** (`admin.config.edit`) ermöglicht Ihnen, Anbieter hinzuzufügen, zu ändern und zu entfernen.
+
+## Einen Anbieter hinzufügen
+
+<Steps>
+  <Step title="Den Tab Anmeldung öffnen">
+    Öffnen Sie die Installationseinstellungen und wechseln Sie zum Tab **Anmeldung**. Die Karte **Anmeldeanbieter** listet Ihre Anbieter auf. Sie zeigt **Noch keine Anmeldeanbieter.** an, wenn es keine gibt.
+  </Step>
+  <Step title="Einen neuen Anbieter anlegen">
+    Klicken Sie auf **Anbieter hinzufügen**. Wählen Sie unter **Beginnen mit** **Google**, **Discord** oder **Eigener (OpenID Connect)**. Eine Vorlage füllt den Namen, die Endpunkte, die Scopes und die Zuordnung der Claims aus. Sie können all diese Werte ändern.
+  </Step>
+  <Step title="Den Anbieter benennen">
+    Geben Sie einen **Namen** ein. Personen sehen ihn auf der Anmeldeschaltfläche. Geben Sie eine **Kennung** ein: Kleinbuchstaben, Zahlen und Bindestriche, bis zu 50 Zeichen, beginnend mit einem Buchstaben oder einer Zahl. Sie kann später nicht geändert werden.
+  </Step>
+  <Step title="Die Endpunkte eingeben">
+    Geben Sie bei einem eigenen Anbieter die **Aussteller-URL** ein. OxideChat findet die **Autorisierungs-URL**, die **Token-URL** und die **Benutzerinfo-URL** über OpenID-Connect-Discovery. Öffnen Sie **Erweitert** und füllen Sie diese URLs nur aus, um die Werte aus der Discovery zu überschreiben.
+  </Step>
+  <Step title="Die Weiterleitungs-URL registrieren">
+    Das Formular zeigt **Beim Anbieter zu hinterlegende Weiterleitungs-URL:** an. Hinterlegen Sie diese Adresse in der Entwicklerkonsole des Anbieters. Sie sieht so aus: `https://chat.example.com/api/v1/auth/oauth/<identifier>/callback`.
+  </Step>
+  <Step title="Die Client-Zugangsdaten eingeben">
+    Geben Sie die **Client-ID** und das **Client-Secret** des Anbieters ein. Das Secret wird verschlüsselt gespeichert und nie wieder angezeigt. **Speichern** bleibt deaktiviert, bis die Pflichtfelder ausgefüllt sind.
+  </Step>
+  <Step title="Scopes und Claims prüfen">
+    Geben Sie die **Scopes** ein, durch Leerzeichen getrennt. Öffnen Sie **Erweitert**, um die Zuordnung der Claims anzupassen (siehe unten).
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**. Der Anbieter ist standardmäßig **Aktiviert** und seine Schaltfläche erscheint auf der Anmeldeseite.
+  </Step>
+</Steps>
+
+## Vorlagen
+
+| Vorlage | Scopes | Zuordnung der Claims |
+| --- | --- | --- |
+| **Google** | `openid`, `email`, `profile` | Standardwerte |
+| **Discord** | `identify`, `email` | Betreff `id`, E-Mail bestätigt `verified`, Name `username`, Avatar `avatar` |
+
+Die Google-Vorlage verwendet `https://accounts.google.com` als Aussteller. Die Discord-Vorlage hat keinen Aussteller und setzt die drei Endpunkte direkt.
+
+## Claims zuordnen
+
+Die Zuordnung der Claims legt fest, welche Felder des Benutzerprofils des Anbieters welchen Wert enthalten. Ein Punkt greift in ein verschachteltes Objekt, zum Beispiel `address.email`.
+
+| Feld | Standardwert |
+| --- | --- |
+| **Betreff (eindeutige ID)** | `sub` |
+| **E-Mail** | `email` |
+| **E-Mail bestätigt** | `email_verified` |
+| **Name** | `name` |
+
+Die Zuordnung enthält außerdem ein Avatar-Feld (Standardwert `picture`) und ein Gruppenfeld (Standardwert `groups`). Das Formular zeigt sie nicht an. Vorlagen können sie setzen, und die API nimmt sie entgegen.
+
+Zahlen in den Feldern für Betreff und Name werden als Text gelesen. Die E-Mail-Adresse zählt nur, wenn sie eine gültige Adresse ist.
+
+## Einen Anbieter bearbeiten oder entfernen
+
+<Steps>
+  <Step title="Den Anbieter öffnen">
+    Klicken Sie im Tab **Anmeldung** neben dem Anbieter auf **Einrichten**.
+  </Step>
+  <Step title="Ändern oder entfernen">
+    Ändern Sie die Felder und klicken Sie auf **Speichern**, oder klicken Sie auf **Entfernen**. Lassen Sie **Client-Secret** leer, um das aktuelle Secret zu behalten. Setzen Sie den Anbieter auf **Deaktiviert**, um die Schaltfläche auszublenden, ohne den Anbieter zu löschen. Setzen Sie ihn auf **Aktiviert**, um die Schaltfläche wieder anzuzeigen.
+  </Step>
+</Steps>
+
+Wenn Sie einen Anbieter entfernen, wird seine Schaltfläche entfernt. Personen, die sich damit angemeldet haben, behalten ihre Konten.
+
+## So melden sich Personen an
+
+OxideChat verwendet den Autorisierungscode-Flow mit PKCE. Wenn eine Person vom Anbieter zurückkehrt:
+
+1. Hat sie sich schon einmal mit diesem Anbieter angemeldet, erhält sie ihr Konto.
+2. Andernfalls benötigt OxideChat eine E-Mail-Adresse vom Anbieter, und der Anbieter muss sie bestätigen, es sei denn, **E-Mail-Adressen vertrauen** ist aktiviert. Existiert ein Konto mit dieser E-Mail-Adresse (Groß- und Kleinschreibung spielen keine Rolle), wird der Anbieter mit diesem Konto verknüpft.
+3. Existiert kein Konto und ist **Registrierung erlauben** aktiviert, wird ein neues Konto erstellt. Der Benutzername stammt aus dem Namensfeld; Zeichen außer Buchstaben, Zahlen, `_` und `-` werden entfernt. Ist das zu kurz, lautet der Benutzername `user_` plus einen Teil der ID des Anbieters. Ein Suffix sorgt dafür, dass er eindeutig ist.
+4. Ist **Registrierung erlauben** deaktiviert, wird die Anmeldung abgelehnt. Personen mit einem Konto können sich weiterhin anmelden.
+
+| Einstellung | Was sie bewirkt |
+| --- | --- |
+| **E-Mail-Adressen vertrauen** | Behandelt die E-Mail-Adresse des Anbieters als bestätigt, wenn der Anbieter nichts dazu angibt. Teilt der Anbieter mit, dass die E-Mail-Adresse nicht bestätigt ist, wird die Anmeldung trotzdem abgelehnt. |
+| **Registrierung erlauben** | Personen ohne Konto können über diesen Anbieter ein Konto erstellen. Standardmäßig aktiviert. |
+
+In diesen Fällen sehen Personen eine Fehlerseite:
+
+- **E-Mail nicht bestätigt**: Der Anbieter hat die E-Mail-Adresse nicht bestätigt.
+- **Registrierung nicht erlaubt**: Es existiert kein Konto und die Registrierung ist deaktiviert.
+
+<Warning>
+  Aktivieren Sie **E-Mail-Adressen vertrauen** nur bei Anbietern, die Sie kontrollieren. Konten werden über die E-Mail-Adresse verknüpft. Ein Anbieter, der es jedem erlaubt, beliebige Adressen zu beanspruchen, könnte jemandem Zugriff auf ein bestehendes Konto verschaffen.
+</Warning>
+
+## Private Hosts
+
+OxideChat prüft jede Adresse, die Sie eingeben, bevor es sie aufruft. Es folgt niemals Weiterleitungen und lehnt immer Link-Local- und Cloud-Metadaten-Adressen wie `169.254.169.254` ab. Standardmäßig lehnt es außerdem private Adressen und einfaches `http` ab.
+
+Um einen Anbieter in Ihrem eigenen Netzwerk oder ohne HTTPS zu verwenden, setzen Sie auf dem Server `OIDC_ALLOW_PRIVATE_HOSTS=true`.
+
+## Gut zu wissen
+
+- Die Weiterleitungs-URL wird nur angezeigt, wenn `BASE_URL` auf dem Server gesetzt ist.
+- Das Client-Secret wird nie zurückgegeben, auch nicht an Administratorinnen und Administratoren.
+- Wenn Sie den Token-Endpunkt auf einen anderen Host ändern, müssen Sie das Client-Secret erneut eingeben. Andernfalls schlägt das Speichern fehl. So wird ein gespeichertes Secret nicht an einen neuen Host gesendet.
+- Schlägt die Discovery fehl oder wird eine Adresse abgelehnt, schlägt das Speichern mit einem Fehler für ungültige Anfragen fehl.
+- Ein Name hat 1 bis 100 Zeichen, ein Symbolname bis zu 50.
+- Eine doppelte Kennung wird abgelehnt.
+- Das Anlegen, Ändern und Entfernen eines Anbieters wird im Audit-Log protokolliert.
+- Die Registrierung mit E-Mail-Adresse und Passwort wird über die Einstellung **Registrierung erlauben** in den Installationseinstellungen gesteuert. Jeder Anbieter hat eine eigene Einstellung **Registrierung erlauben**.
+- Aktivierte Anbieter werden in `GET /api/v1/base` als `{slug, name, icon}` aufgelistet.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Anmelden und registrieren" href="/oxidechat/de/getting-started/sign-in" />
+  <Card title="Ersteinrichtung" href="/oxidechat/de/admin/first-setup" />
+  <Card title="Berechtigungen" href="/oxidechat/de/reference/permissions" />
+</CardGroup>
+
+{/* OPEN: What is the exact name of the installation settings page (route /settings/admin-config) in the sidebar? The glossary only has the tab names. */}
+{/* OPEN: Does the form let admins set an icon, and where does the icon of a provider button come from for custom providers? */}
+{/* OPEN: Is the Enabled/Disabled control a switch or a select? */}
+{/* OPEN: What does a person see when the provider sends no email address? The sources refuse the sign-in but do not name an error for it. */}

@@ -1,0 +1,103 @@
+---
+title: "MCP servers"
+description: "Add installation-wide MCP servers, set up OAuth sign-in and check that they work."
+---
+
+An MCP server gives chats extra tools. A server you add as an admin is available to every user of the installation. OxideChat connects to servers over **Streamable HTTP** only.
+
+## Who can use it
+
+- **View tools and MCP servers** (`admin.tools.view`): see the list of servers and check a server's health.
+- **Manage tools and MCP servers** (`admin.tools.edit`): add, edit, delete and test servers.
+
+## Add a server
+
+<Steps>
+  <Step title="Open the tools settings">
+    Go to **Settings → Tools** and click **Manage MCP servers**.
+  </Step>
+  <Step title="Add the server">
+    Click **Add server**.
+  </Step>
+  <Step title="Fill in the details">
+    Enter a **Name** and the **Server URL**, for example `https://example.com/mcp`. **Transport** offers only **Streamable HTTP**.
+  </Step>
+  <Step title="Add headers (optional)">
+    Click **Add header** to send fixed headers with every request, such as an API key. Enter the **Header name** and **Header value**.
+  </Step>
+  <Step title="Save">
+    Click **Save**. **Save** stays disabled until both the name and the URL are filled in.
+  </Step>
+</Steps>
+
+## Edit or delete a server
+
+<Steps>
+  <Step title="Open the server">
+    In **Settings → Tools**, click the pencil icon next to the server. The **Edit** dialog opens.
+  </Step>
+  <Step title="Change the settings">
+    Change the name, URL, headers or OAuth settings.
+  </Step>
+  <Step title="Save or delete">
+    Click **Save**. To remove the server for all users, click **Delete**.
+  </Step>
+</Steps>
+
+If saving or deleting fails, OxideChat shows an error message (**Could not update the MCP server.** or **Could not delete the MCP server.**) unless the server gives its own reason.
+
+## Test a server and find its tools
+
+Click the **Test & discover tools** icon (the arrows icon) to connect to the server. The tools it finds appear under the server, and the count reads **Discovered tools**. If the connection fails, you see **Could not connect to the MCP server.**
+
+Click the **Check health** icon to test the connection. The status badge next to the server shows **Healthy** or **Unhealthy**. If no status is recorded yet, it shows **Unknown**. A health check also closes any open connection to the server, so the next request connects fresh.
+
+## Let users sign in with OAuth
+
+Some MCP servers need each person to sign in with their own account. Turn this on in the server's edit dialog.
+
+<Steps>
+  <Step title="Turn on OAuth">
+    Switch on **Users sign in with OAuth**. The hint explains that each user connects their own account.
+  </Step>
+  <Step title="Leave the client empty for automatic registration">
+    If you leave the client settings empty, OxideChat registers itself with the server automatically.
+  </Step>
+  <Step title="Enter client settings (optional)">
+    Open **Client settings** and fill in what the server needs:
+
+    - **Client ID (optional)**: the client ID you registered with the server.
+    - **Client secret (optional)**: appears only once you enter a client ID.
+    - **Scopes (optional, separated by spaces)**: the permissions to request.
+  </Step>
+  <Step title="Save">
+    Click **Save**.
+  </Step>
+</Steps>
+
+Once OAuth is on, users connect their own accounts and pick which accounts a chat may use. See [Your own MCP servers](/oxidechat/en/chat/mcp-servers).
+
+<Note>
+The **Client settings** section opens by itself when a client ID or scopes are already set.
+</Note>
+
+## Good to know
+
+- Servers you add here are available to all users. Users can also add their own servers.
+- Only Streamable HTTP is supported. Server-side `stdio` servers are not supported.
+- The OAuth section is hidden for local addresses (`localhost`, `127.0.0.1`, and hosts ending in `.localhost` or `.local`). Saving such a server drops any OAuth settings.
+- The client secret is saved only when a client ID is also set.
+- If **Headers** contain invalid JSON in the form, they are saved as empty.
+- Saving or deleting a server closes any open connection to it.
+- Sign-in problems users may see:
+  - **BASE_URL is not set on the server, so sign-ins cannot return here.** The server needs the `BASE_URL` setting.
+  - **The server does not let OxideChat register. Ask an administrator to enter a client ID.** Enter a client ID and secret under **Client settings**.
+  - **The server publishes no OAuth settings OxideChat can use.** The server is not set up for OAuth sign-in.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Your own MCP servers" href="/oxidechat/en/chat/mcp-servers">
+    How users add their own servers and connect accounts.
+  </Card>
+</CardGroup>

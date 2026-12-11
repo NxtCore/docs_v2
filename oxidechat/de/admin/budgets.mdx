@@ -1,0 +1,205 @@
+---
+title: "Budgets"
+description: "Legen Sie fest, wie viel Benutzer, Teams und API-Schlüssel ausgeben dürfen, und setzen Sie die Ausgaben bei Bedarf zurück."
+---
+
+Ein Budget ist eine Ausgabenobergrenze in USD. Sie legen es einmal an und weisen es dann Benutzern und Teams zu. OxideChat addiert die Kosten der Anfragen jeder Person und greift ein, sobald die Obergrenze erreicht ist. Sie können Anfragen blockieren, eine Warnung ausgeben oder sie durchlassen.
+
+## Wer es nutzen kann
+
+- **Budgets und Ausgaben ansehen** (`admin.budgets.view`): Sie sehen alle vier Tabs.
+- **Budgets und ihre Zuweisungen verwalten** (`admin.budgets.edit`): Sie legen Budgets an, ändern, löschen, weisen sie zu und setzen sie zurück.
+
+Ohne die Bearbeitungsberechtigung sind die Felder schreibgeschützt, und die Schaltflächen **Budget erstellen**, **Zurücksetzen** und die Löschschaltfläche sind ausgeblendet.
+
+Öffnen Sie **Einstellungen → Budgets**. Die vier Tabs heißen **Benutzer**, **Teams**, **Budgets** und **Historie**. **Aktualisieren** lädt die Zahlen neu.
+
+## Ein Budget erstellen
+
+<Steps>
+  <Step title="Dialog öffnen">
+    Klicken Sie auf **Budget erstellen**.
+  </Step>
+  <Step title="Grunddaten eingeben">
+    Füllen Sie **Name** und **Betrag** aus. Der Betrag muss größer als null sein. Die Standardwerte sind 10.0000, **Art** pooled und **Intervall** monatlich.
+  </Step>
+  <Step title="Art und Intervall wählen">
+    Wählen Sie eine **Art** (`pooled` oder `per_user`) und ein **Intervall** (`daily`, `weekly`, `monthly` oder `total`).
+  </Step>
+  <Step title="Budget anlegen">
+    Klicken Sie auf **Erstellen**. Das neue Budget öffnet sich auf dem Tab **Budgets**.
+  </Step>
+</Steps>
+
+Ein neues Budget verwendet den Reset `calendar`, die Aktion `block` und ist aktiviert. Es begrenzt niemanden, bis Sie es zuweisen.
+
+## Ein Budget bearbeiten
+
+<Steps>
+  <Step title="Budget auswählen">
+    Klicken Sie auf dem Tab **Budgets** auf ein Budget in der Liste. Jeder Eintrag zeigt seine Aktion, seinen Betrag, seine Art und sein Intervall.
+  </Step>
+  <Step title="Einstellungen ändern">
+    Ändern Sie unter **Einstellungen** eines der folgenden Felder:
+    - **Name**, **Betrag** und **Beschreibung**
+    - **Art**: `pooled` oder `per_user`
+    - **Intervall**: `daily`, `weekly`, `monthly` oder `total`
+    - **Zurücksetzen**: `calendar`, `rolling` oder `anchored`
+    - **Aktion**: `block`, `warn` oder `allow`
+    - **Aktiviert**: Ein deaktiviertes Budget wird überall ignoriert.
+  </Step>
+  <Step title="Speichern">
+    Speichern Sie die Seite. Die Meldung lautet **Budget gespeichert**.
+  </Step>
+</Steps>
+
+Zum Löschen eines Budgets klicken Sie neben **Einstellungen** auf die Papierkorb-Schaltfläche. Seine Zuweisungen werden mit gelöscht.
+
+### Art
+
+| Art | Wirkung bei einem Team | Wirkung bei einem Benutzer |
+| --- | --- | --- |
+| `pooled` | Alle Mitglieder greifen auf denselben Betrag zu. | Der Benutzer hat den Betrag allein. |
+| `per_user` | Jedes Mitglied erhält den vollen Betrag für sich. | Zählt nur die eigenen Ausgaben dieses Benutzers. |
+
+### Intervall und Zurücksetzen
+
+Das Intervall legt die Länge eines Budgetzeitraums fest. `total` endet nie.
+
+| Zurücksetzen | Verhalten |
+| --- | --- |
+| `calendar` | Der Zeitraum beginnt um Mitternacht UTC: heute bei `daily`, am Montag bei `weekly`, am 1. des Monats bei `monthly`. Die Ausgaben beginnen am nächsten Grenzwert wieder bei null. |
+| `rolling` | Zählt die Ausgaben der letzten 1, 7 oder 30 Tage (`daily`, `weekly`, `monthly`). Es gibt kein festes Rücksetzdatum; die Tabs zeigen **Rollierendes Fenster**. |
+| `anchored` | Zeiträume von 1, 7 oder 30 Tagen, gezählt ab dem Tag, an dem das Budget zugewiesen wurde. |
+
+Bei `total` werden die Ausgaben nie automatisch zurückgesetzt. Die Tabs zeigen dann **Kein Reset** oder, wenn das Zurücksetzen `rolling` ist, **Rollierendes Fenster**.
+
+### Aktion
+
+| Aktion | Wenn das Budget aufgebraucht ist |
+| --- | --- |
+| `block` | Anfragen, die Geld kosten, werden abgelehnt. |
+| `warn` | Anfragen gehen weiter, aber das Budget wird als überschritten markiert. |
+| `allow` | Nichts passiert. Das Budget erfasst nur die Ausgaben. |
+
+## Ein Budget zuweisen
+
+<Steps>
+  <Step title="Budget auswählen">
+    Klicken Sie auf dem Tab **Budgets** auf das Budget.
+  </Step>
+  <Step title="Benutzer und Teams hinzufügen">
+    Fügen Sie unter **Zuweisungen** die Benutzer und Teams hinzu, für die das Budget gilt. Die Liste zeigt, was jede Zuweisung bewirkt, zum Beispiel „Alle Mitglieder greifen auf denselben Betrag zu“.
+  </Step>
+  <Step title="Speichern">
+    Speichern Sie die Seite. Die Ausgaben zählen ab der nächsten Anfrage auf das Budget.
+  </Step>
+</Steps>
+
+<Note>
+Ein Benutzer oder Team hat höchstens ein `pooled`- und ein `per_user`-Budget. Eine Zuweisung ersetzt das aktuelle Budget derselben Art. Eine Person kann trotzdem gleichzeitig mehrere Budgets haben: ein eigenes, eines für jedes Team und je eines pro Art.
+</Note>
+
+Solange einem Budget keine Zuweisungen zugeordnet sind, zeigt die Seite **Dieses Budget begrenzt noch niemanden**.
+
+## Ausgaben beobachten
+
+<Tabs>
+  <Tab title="Benutzer">
+    Listet jeden Benutzer mit seinen Teams, **Wirksame Budgets**, **Verbraucht** und **Verbleibend**. Verwenden Sie **Benutzer suchen**, um nach Name oder Team zu filtern. Ein Benutzer ohne Budgets zeigt **Kein Limit**. Ein verbleibender Betrag von null wird rot angezeigt.
+
+    Klicken Sie in einer Zeile auf den Pfeil, um jedes Budget mit seiner Quelle zu sehen (**Benutzerbudget** oder **Teambudget**), dem Verbrauch, dem Betrag, dem Rest und dem nächsten Zurücksetzen.
+  </Tab>
+  <Tab title="Teams">
+    Listet jedes Team mit einem Budget auf, mit seinen Mitgliedern, den verbrauchten und verbleibenden Beträgen sowie jedes Budget mit der Anzahl der **betroffenen** Benutzer. Bei einem `per_user`-Budget ergibt sich der verbleibende Betrag aus dem Betrag mal der Anzahl der Mitglieder, abzüglich ihrer Ausgaben.
+  </Tab>
+  <Tab title="Historie">
+    Zeigt die letzten 100 Zurücksetzungen: **Reset um**, **Bereich**, **Budget**, **Grund**, **Art** und **Zurückgesetzt von**.
+  </Tab>
+</Tabs>
+
+Die Detailseite eines Benutzers zeigt ebenfalls seine Budgets und verlinkt mit **Budgets verwalten** auf diese Seite.
+
+## Ausgaben zurücksetzen
+
+Ein Zurücksetzen beginnt die Abrechnung ab jetzt neu. Die Nutzungshistorie bleibt erhalten.
+
+<Steps>
+  <Step title="Auswählen, was zurückgesetzt wird">
+    Klicken Sie in einer Benutzerzeile oder bei einem Team auf **Zurücksetzen** oder auf die kleine Zurücksetzen-Schaltfläche bei einem einzelnen Budget. Bei einem Benutzer mit mehreren Budgets setzt die Schaltfläche in der Zeile alle zurück. Bei genau einem Budget wird nur dieses zurückgesetzt.
+  </Step>
+  <Step title="Art wählen">
+    Wählen Sie unter **Art** die Option **Alle Arten**, `pooled` oder `per_user`.
+  </Step>
+  <Step title="Grund angeben">
+    Fügen Sie optional einen **Grund** hinzu. Er wird im Audit-Protokoll gespeichert.
+  </Step>
+  <Step title="Bestätigen">
+    Klicken Sie auf **Zurücksetzen**. Die Meldung lautet **Budget zurückgesetzt**, und das Zurücksetzen erscheint auf dem Tab **Historie**.
+  </Step>
+</Steps>
+
+Ein Zurücksetzen verschiebt den Beginn des Zeitraums nur nach vorn. Hat der reguläre Zeitraum später begonnen, gilt der Beginn des regulären Zeitraums.
+
+## Was auf ein Budget angerechnet wird
+
+Ein Budget zählt die Kosten von Anfragen mit einem kostenpflichtigen Modell:
+
+- Chat-Nachrichten, die der Benutzer sendet.
+- Die Erstellung von Chat-Titeln nach der ersten Antwort. Sie zählt für den Benutzer, der die Nachricht geschrieben hat.
+- Subagenten, die durch eine Nachricht gestartet werden, und deren Titel. Jeder zählt für den Benutzer, der die Nachricht geschrieben hat.
+- Wissensindizierung und -suche, einschließlich OCR. Ist das Budget aufgebraucht, stoppt die Indizierung.
+- Das Werkzeug zur Bilderzeugung.
+- Guardrail-Prüfungen und **Testen**-Anfragen auf der Guardrails-Seite. Es sind echte Modellanfragen, die der Person berechnet werden, die sie ausführt.
+- API-Anfragen über das Gateway.
+
+Modelle ohne Preis zählen nicht und werden nie blockiert.
+
+Bevor eine Anfrage läuft, reserviert OxideChat eine vorsichtige Schätzung ihrer Kosten. Bei `block` kann es daher bei vielen gleichzeitigen Anfragen zu einer Überschreitung der Obergrenze um etwa eine Anfrage kommen. Wenn die Anfrage endet, ersetzen die tatsächlichen Kosten die Schätzung.
+
+Hat eine Person mehrere Budgets, muss jedes von ihnen noch Spielraum haben. Ein aufgebrauchtes `block`-Budget lehnt die Anfrage ab.
+
+## Was Benutzer sehen, wenn ein Budget aufgebraucht ist
+
+- Bei `block` schlagen Gateway-Anfragen mit dem Fehler **Budget für dieses Modell überschritten** fehl. Im Chat schlägt eine Nachricht an ein kostenpflichtiges Modell mit demselben Text fehl. Kostenpflichtige Modelle bleiben nicht verfügbar, bis das Budget zurückgesetzt oder erhöht wird.
+- Bei `warn` laufen Anfragen weiter.
+- Solange das Budget eines Benutzers Anfragen blockiert, zeigt die Seite **API-Schlüssel** den Hinweis **Dein Budget ist aufgebraucht**. Anfragen werden abgelehnt, bis das Budget zurückgesetzt oder von einem Administrator erhöht wird.
+- Ist die Budgetprüfung nicht verfügbar, schlagen Anfragen mit **Die Budgetprüfung ist vorübergehend nicht verfügbar** fehl.
+- Das Seitenmenü zeigt eine Budgetanzeige mit dem verbleibenden Betrag, zum Beispiel „$4.20 left“. Benutzer können sie mit **In der Seitenleiste anheften** an der Seitenleiste festmachen.
+
+## Budgets für API-Schlüssel und Dienstkonten
+
+Budgets für einen einzelnen API-Schlüssel setzen Sie direkt am Schlüssel im Entwicklerbereich, nicht auf dieser Seite. Sie erscheinen nicht in der Liste auf dem Tab **Budgets**.
+
+- Der Schlüssel eines Benutzers wird auf die Budgets des Benutzers und auf das eigene Budget des Schlüssels angerechnet.
+- Ein Dienstkonto-Schlüssel hat keinen Benutzer. Er gehört zu einem Team. Es gelten nur die Budgets dieses Schlüssels und die `pooled`-Budgets des Teams. Die `per_user`-Budgets eines Teams gelten nicht für Dienstkonto-Schlüssel.
+- Die Ausgaben eines Schlüssels werden auf das `pooled`-Budget des Teams angerechnet.
+
+## Gut zu wissen
+
+- Änderungen an Budgets und Zuweisungen gelten ab der nächsten Anfrage und werden im Audit-Protokoll festgehalten.
+- Deaktivierte Budgets werden in den Tabs Benutzer und Teams nicht aufgelistet und nicht durchgesetzt.
+- Der Tab Benutzer listet jeden Benutzer, mit oder ohne Budget.
+- Verlassen Sie ein Budget mit ungespeicherten Änderungen, werden Sie gebeten, das Verwerfen zu bestätigen.
+- Beträge sind in USD mit bis zu vier Nachkommastellen.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Teams" href="/oxidechat/de/admin/teams">
+    Teammitglieder und ihren Zugriff verwalten.
+  </Card>
+  <Card title="Benutzer" href="/oxidechat/de/admin/users">
+    Die Budgets sehen, die für eine Person gelten.
+  </Card>
+  <Card title="Rollen" href="/oxidechat/de/admin/roles">
+    Die Budget-Berechtigungen vergeben.
+  </Card>
+  <Card title="Modellpreise" href="/oxidechat/de/admin/model-pricing">
+    Die Preise festlegen, die Budgets anrechnen.
+  </Card>
+</CardGroup>
+
+{/* OPEN: Is the amount in the create dialog limited to the "Amount (USD)" currency, or can the currency differ? The admin page labels it only "Amount". */}
+{/* OPEN: Which budget does the sidebar meter show when a user has several budgets? */}
+{/* OPEN: "Model pricing" has no entry in glossary.tsv; "Modellpreise" is a provisional German card title. */}

@@ -1,0 +1,130 @@
+---
+title: "Upstream provider routing"
+description: "Control which upstream providers OpenRouter and Cortecs requests may reach, and whether users get the provider selector."
+---
+
+OpenRouter and Cortecs send each request on to an upstream provider such as Azure or Together. You can limit which upstream providers are allowed, for the whole installation and per team. You can also decide whether users get a provider selector in chat to pick one themselves.
+
+These rules apply to every request through OpenRouter or Cortecs models, from web chat and from the Gateway. Other provider kinds are not affected.
+
+## Who can use it
+
+- **View installation settings** (`admin.config.view`) or **View teams** (`admin.teams.view`): see the provider lists.
+- **Change installation settings and sign-in providers** (`admin.config.edit`): change the installation setting and sync the lists.
+- **Manage teams, their members and model access** (`admin.teams.edit`): change a team's routing.
+
+## Turn the provider selector on or off
+
+<Steps>
+  <Step title="Open the installation settings">
+    Open the **Provider routing** tab on the installation settings page.
+  </Step>
+  <Step title="Switch the selector">
+    Use **Chat provider selector** to let users pick which upstream provider serves their requests.
+  </Step>
+  <Step title="Save">
+    Save the change in the save bar.
+  </Step>
+</Steps>
+
+To override this for one team, open the team, go to its **Provider routing** tab and set **Chat provider selector** to **On**, **Off** or **Installation setting**.
+
+Users see the selector on models of OpenRouter and Cortecs providers. It shows a **Provider** list with **Latency**, **Throughput**, **Uptime**, **Context** and price columns, and can choose a provider automatically with **Automatic**.
+
+## Sync the provider list
+
+The allowlist editor offers the upstream providers the routing provider reports. Sync the list before you pick from it.
+
+<Steps>
+  <Step title="Open the Provider routing tab">
+    The tab shows each routing provider (OpenRouter, Cortecs) with when it was **Last synced**, or **Not synced yet** if it never was.
+  </Step>
+  <Step title="Click Sync providers">
+    The list is fetched from the routing provider and replaces the previous one.
+  </Step>
+</Steps>
+
+What the sync reads:
+
+- **OpenRouter**: its provider list, with names, headquarters and datacenter countries.
+- **Cortecs**: the providers found across its models. Cortecs gives no names or locations, so only the slug is shown.
+
+If a routing provider can't be reached, you see **{gateway} could not be reached. The previous list is kept.** and the old list stays.
+
+## Restrict upstream providers for the installation
+
+<Steps>
+  <Step title="Open the routing provider">
+    On the **Provider routing** tab, open OpenRouter or Cortecs.
+  </Step>
+  <Step title="Turn on the restriction">
+    Click **Restrict upstream providers**.
+  </Step>
+  <Step title="Pick providers">
+    Tick providers in the list. Use the search field to find one, or type a slug such as `azure` and add it with **Add "{slug}"**. The header shows **{count} allowed**.
+  </Step>
+  <Step title="Save">
+    Save in the save bar. You can't save a restriction with no provider: **Add at least one provider, or turn the restriction off.**
+  </Step>
+</Steps>
+
+A routing provider without a restriction shows **All providers**, and every upstream provider is allowed.
+
+## Restrict upstream providers for a team
+
+<Steps>
+  <Step title="Open the team">
+    Open the team in the team settings and select its **Provider routing** tab.
+  </Step>
+  <Step title="Restrict a routing provider">
+    Open OpenRouter or Cortecs and click **Restrict upstream providers**.
+  </Step>
+  <Step title="Pick providers">
+    The list offers only providers the installation allows. Tick the ones the team may use.
+  </Step>
+  <Step title="Save">
+    Save in the save bar.
+  </Step>
+</Steps>
+
+## How the settings combine
+
+A user can belong to several teams. For each request OpenRouter or Cortecs receives:
+
+- **Allowlists**: the installation list and the lists of all the user's teams must all agree. Only providers on every list are allowed. A routing provider with no list anywhere is unrestricted.
+- **Selector**: if any of the user's teams sets it to **Off**, it is off. Otherwise it is on if the installation or any team turns it on.
+- **Gateway requests** use the team of the API key.
+- An allowed slug also allows its variants. Allowing `deepinfra` allows `deepinfra/fp8`.
+
+If a request names a provider that isn't allowed, or no provider is allowed, it is refused with HTTP 403 (error code `provider_not_allowed`). If a request names no providers of its own, it is limited to the allowed ones.
+
+## Good to know
+
+- Slugs are lowercased and duplicates are removed. A slug may use letters, digits and `-`, `_`, `.`, `/`, up to 64 characters. A list holds at most 200 providers.
+- The API refuses an empty list, a malformed slug, or a list for a provider kind other than OpenRouter or Cortecs (HTTP 400).
+- The editor also lists providers seen in the synced models of a provider, including variants such as `google-vertex/europe`. Before the first sync you see **Not synced yet. Showing providers from the synced models.**
+- If no providers are known, you see **No upstream providers synced yet. Type a slug to add one.**
+- A routing provider appears once an enabled provider of that kind exists, it was synced, or the installation has a list for it. Without any, you see **No routing provider such as OpenRouter is set up yet.**
+- Team changes apply to the next request.
+- Knowledge bases can restrict upstream providers for chats that use them. See [Knowledge setup](/oxidechat/en/admin/knowledge-setup).
+
+## For developers
+
+| Endpoint | Purpose | Needs |
+| --- | --- | --- |
+| `GET /api/v1/admin/upstream-providers` | Routing provider kinds with their upstream providers and `synced_at` | `admin.config.view` or `admin.teams.view` |
+| `POST /api/v1/admin/upstream-providers/sync` | Syncs all routing providers, returns the new lists and the kinds that `failed` | `admin.config.edit` |
+| `PATCH /api/v1/admin/config` | Saves `provider_routing` with `selector_enabled` and `allowed_providers` (for example `{"OPENROUTER": ["azure"]}`) | `admin.config.edit` |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Providers" href="/oxidechat/en/admin/providers">Add OpenRouter or Cortecs.</Card>
+  <Card title="Teams" href="/oxidechat/en/admin/teams">Team settings and members.</Card>
+  <Card title="Installation settings" href="/oxidechat/en/admin/configuration">Other installation-wide settings.</Card>
+  <Card title="Knowledge setup" href="/oxidechat/en/admin/knowledge-setup">Limit models and providers per knowledge base.</Card>
+</CardGroup>
+
+{/* OPEN: What is the exact name of the installation settings page/menu entry that holds the "Provider routing" tab (settings/admin-config)? */}
+{/* OPEN: Which permission is required to edit a team's routing (assumed admin.teams.edit)? */}
+{/* OPEN: Does the "Provider routing" tab sync button sync one routing provider or all? The API syncs all. */}

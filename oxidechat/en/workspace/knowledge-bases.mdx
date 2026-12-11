@@ -1,0 +1,180 @@
+---
+title: "Knowledge bases"
+description: "Upload documents into a knowledge base, share it, and test what a chat would find in it."
+---
+
+A knowledge base is a set of documents that chats can search and cite. You upload files, OxideChat indexes them in the background, and you attach the knowledge base to a chat to get answers based on your own material.
+
+Find them under **Settings → Knowledge**.
+
+## Who can use it
+
+Everyone sees the knowledge bases that are shared with them. To create your own, you need **Create and manage own knowledge bases** (`settings.knowledge.edit`). Team admins can also create knowledge bases for their team. Administrators with **Manage knowledge connections, embedding and rerank models** (`admin.rag.edit`) can create them for the whole installation.
+
+If you can't create anything, the **New knowledge base** button is missing. Knowledge bases that connect an existing collection are set up by administrators (see [External knowledge](/oxidechat/en/admin/external-knowledge)).
+
+## Find a knowledge base
+
+The list shows each knowledge base with its type (**Managed** for uploaded documents, **External** for a connected collection), its scope (for managed ones: **Personal**, **Team** or **Installation**, or the team name), and a short description or document count. Use the tabs to filter:
+
+| Tab | Shows |
+|---|---|
+| **Mine** | Knowledge bases you own. |
+| **Shared with me** | Knowledge bases others shared with you. |
+| **All** | Every knowledge base. Only users with **View knowledge connections and setup** (`admin.rag.view`) or **Manage knowledge connections, embedding and rerank models** (`admin.rag.edit`) see this tab, and it opens first for them. |
+
+Without the **All** tab, the list opens on **Mine**. If you own none but something is shared with you, it opens on **Shared with me**.
+
+## Create a knowledge base
+
+<Steps>
+  <Step title="Start">
+    Click **New knowledge base**.
+  </Step>
+  <Step title="Choose the type">
+    If you can also connect collections, pick **Upload documents** under **Type**. Otherwise this is the only choice.
+  </Step>
+  <Step title="Name it">
+    Enter a **Name** (up to 100 characters). Add a **Description** (up to 2000 characters) that tells people and the model what the knowledge base contains.
+  </Step>
+  <Step title="Pick the owner">
+    If you can create in more than one place, choose the **Owner**: **Personal**, **Team** or **Installation**. For **Team**, pick the **Team**.
+  </Step>
+  <Step title="Set the search language">
+    Choose the **Search language** that matches your documents, for example `english` or `german`. It is used for keyword matching alongside semantic search. The default is `simple`.
+  </Step>
+  <Step title="Save">
+    Click **Save**. The knowledge base opens on its **Documents** tab.
+  </Step>
+</Steps>
+
+<Note>
+Uploading documents needs a storage with an embedding model. If it isn't set up, a notice says so and you can't save. An administrator sets it up under [Knowledge setup](/oxidechat/en/admin/knowledge-setup).
+</Note>
+
+## Upload documents
+
+<Steps>
+  <Step title="Open the Documents tab">
+    Open the knowledge base and select **Documents**.
+  </Step>
+  <Step title="Add files">
+    Drop files on the upload area, or click it or **Choose files**. You can select several files at once.
+  </Step>
+  <Step title="Wait for indexing">
+    Each file appears in the list with a status. Files are split and embedded in the background, and the list refreshes by itself.
+  </Step>
+</Steps>
+
+Supported are text, Markdown, HTML, CSV, JSON, code and PDF files, up to 25 MB each. Images are accepted only when administrators have set up document reading and its model is allowed for this knowledge base. Empty files and other file types are refused with a message.
+
+The upload area is only shown if you can edit the knowledge base.
+
+### Document status
+
+| Status | Meaning |
+|---|---|
+| **Queued** | Waiting to be processed. |
+| **Indexing** | Being read, split and embedded. |
+| **Ready** | Searchable. |
+| **Failed** | Processing failed. The error is shown under the file name. |
+| **Deleting** | Being removed. |
+
+Next to the status, each document shows its size and, when known, its pages and chunks.
+
+### Retry a failed document
+
+Click **Retry** on a failed document. It is queued again. The button only appears while the original content is still stored. If it is gone, upload the file again.
+
+### Show the extracted text
+
+Click the eye button (**Show extracted text**) to see the text read from the file, as it is searched and given to chats. If the file hasn't been read yet, the dialog says no text has been extracted.
+
+### Delete a document
+
+Click the trash button on the document. It is queued for deletion and disappears once it has been removed.
+
+## Limit access to a document
+
+By default, everyone who can use the knowledge base sees every document. To restrict one:
+
+<Steps>
+  <Step title="Open the dialog">
+    Click **Limit access** on the document.
+  </Step>
+  <Step title="Pick who may find it">
+    Add teams, roles or users. Only they, and editors of the knowledge base, can then find or open the document.
+  </Step>
+  <Step title="Save">
+    Click **Save**. The document now shows **Restricted**.
+  </Step>
+</Steps>
+
+To lift the restriction, remove every entry and save. The document then follows the knowledge base's sharing again.
+
+## Share a knowledge base
+
+A new knowledge base is shared with nobody.
+
+<Steps>
+  <Step title="Open Sharing">
+    Open the knowledge base and select **Sharing**.
+  </Step>
+  <Step title="Add people">
+    Add teams, roles or users, or everyone. Viewers can search the knowledge base. Editors can also change its name and description, and manage its documents.
+  </Step>
+  <Step title="Save">
+    Save your changes.
+  </Step>
+</Steps>
+
+Sharing with everyone gives viewer access only. Shared knowledge bases show up for the people you added under **Shared with me**, and they can attach them to a chat (see [Knowledge in chats](/oxidechat/en/chat/knowledge)).
+
+The **Sharing** tab is visible to knowledge administrators and to the owner (or team admin) who manages the knowledge base.
+
+## Test the search
+
+The **Test search** tab shows the hits a chat would get for a question.
+
+<Steps>
+  <Step title="Open Test search">
+    Open the knowledge base and select **Test search**.
+  </Step>
+  <Step title="Ask a question">
+    Type something the documents should answer and click **Search**.
+  </Step>
+  <Step title="Read the hits">
+    Each hit shows the matching passage, and for documents the page. If nothing matches, you see **No hits.**
+  </Step>
+</Steps>
+
+The query embedding and reranking are billed to you. Administrators with **Manage knowledge connections, embedding and rerank models** (`admin.rag.edit`) can also search **as** another person to see exactly the hits that person would get, with an explanation. Every such search is recorded in the audit log.
+
+## Edit or delete a knowledge base
+
+Open it from the list. On **General** you can change the name, description and search language if you are allowed to edit it. The owner and team can't be changed afterwards. Without edit rights the fields are read-only.
+
+To delete it, click **Delete** and confirm **Delete this knowledge base?**. Only people who manage the knowledge base see the button. Its documents are queued for removal.
+
+## Good to know
+
+- You only see documents you are allowed to see. A document restricted to others is hidden from the list, the text view and the search.
+- The **Model access** tab, visible to editors and knowledge administrators, limits which models may see the knowledge. Only administrators with **Manage knowledge connections, embedding and rerank models** (`admin.rag.edit`) can change it.
+- Uploads count toward your file storage quota and the hourly upload limit. When either is reached, the upload fails with a message.
+- If the whole knowledge base can't be found or isn't shared with you, you see "This knowledge base does not exist or is not shared with you."
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Knowledge in chats" href="/oxidechat/en/chat/knowledge">
+    Attach a knowledge base to a chat.
+  </Card>
+  <Card title="Knowledge setup" href="/oxidechat/en/admin/knowledge-setup">
+    Storage, embedding model and document reading.
+  </Card>
+  <Card title="External knowledge" href="/oxidechat/en/admin/external-knowledge">
+    Search a collection another system fills.
+  </Card>
+</CardGroup>
+
+{/* OPEN: Files without readable text (for example a scanned PDF with no document reading set up): is the document shown as Failed, and with which message? The sources only show that the upload itself is refused for empty files and unsupported types. */}

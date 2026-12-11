@@ -1,0 +1,111 @@
+---
+title: "Konfiguration"
+description: "Legen Sie Name, Symbol, Sprache, Theme, Chat-Verhalten, Dateispeicher und Registrierungsregeln für Ihre gesamte OxideChat-Installation fest."
+---
+
+Die Seite **Konfiguration** enthält die installationsweiten Einstellungen. Die meisten Werte gelten für alle Personen. Personen können ihre eigene Sprache und ihr eigenes Theme wählen, und Personen oder Teams können ihr eigenes Standardmodell festlegen. Änderungen werden in einer Speicherleiste gesammelt und wirken erst, wenn Sie sie speichern.
+
+## Wer kann es verwenden
+
+- **Installationseinstellungen ansehen** (`admin.config.view`) öffnet die Seite.
+- **Installationseinstellungen und Anmeldeanbieter ändern** (`admin.config.edit`) erlaubt Ihnen, Werte zu ändern und zu speichern. Ohne diese Berechtigung sind die Felder nur lesbar.
+
+Öffnen Sie die Seite unter **Einstellungen → Konfiguration**. Sie hat vier Tabs: **Allgemein**, **Chat**, **Anbieter-Routing** und **Anmeldung**. Ein Link mit `?tab=` in der Adresse öffnet einen bestimmten Tab (`general`, `chat`, `providers`, `sign_in`).
+
+## Allgemeine Einstellungen ändern
+
+<Steps>
+  <Step title="Öffnen Sie den Tab Allgemein">
+    Gehen Sie zu **Einstellungen → Konfiguration → Allgemein**.
+  </Step>
+  <Step title="Legen Sie den Namen der Instanz fest">
+    Geben Sie einen Namen unter **Name der Instanz** ein (bis zu 64 Zeichen). Er erscheint oben links und im Browser-Tab. Lassen Sie das Feld leer, um OxideChat zu verwenden.
+  </Step>
+  <Step title="Legen Sie das Symbol der Instanz fest">
+    Wählen Sie ein Bild für **Symbol der Instanz**. Es wird als Favicon und oben links verwendet. Verwenden Sie PNG, JPEG, GIF oder WebP; quadratische Bilder funktionieren am besten. Links zu externen Bildern werden nicht akzeptiert, Sie wählen ein hochgeladenes Bild.
+  </Step>
+  <Step title="Wählen Sie die Sprache">
+    Wählen Sie **Englisch** oder **Deutsch** unter **Sprache**. Sie gilt für alle Personen, die keine eigene Sprache gewählt haben.
+  </Step>
+  <Step title="Wählen Sie das Standard-Theme">
+    Wählen Sie ein Theme unter **Standard-Theme**. Es gilt für alle Personen, die kein eigenes Theme gewählt haben. Wählen Sie **Kein Standard-Theme**, um es zu entfernen. Wenn das aktuelle Standard-Theme nicht zu den aufgelisteten Themes gehört, zeigt die Liste **Aktuelles benutzerdefiniertes Theme**.
+  </Step>
+  <Step title="Begrenzen Sie den Dateispeicher">
+    Geben Sie eine ganze Zahl von mindestens 1 unter **Dateispeicher pro Person (MB)** ein. Sie begrenzt den Platz, den die hochgeladenen Bilder und angehängten Dateien jeder Person belegen dürfen. Lassen Sie das Feld leer für **Kein Limit**.
+  </Step>
+  <Step title="Speichern Sie">
+    Klicken Sie in der Speicherleiste auf **Speichern**.
+  </Step>
+</Steps>
+
+Angehängte Dateien zählen mit ihrem extrahierten Text. Aufbewahrte Original-PDFs zählen zusätzlich mit ihrer Dateigröße.
+
+## Chat-Einstellungen ändern
+
+<Steps>
+  <Step title="Öffnen Sie den Tab Chat">
+    Gehen Sie zu **Einstellungen → Konfiguration → Chat**.
+  </Step>
+  <Step title="Wählen Sie das Standardmodell">
+    Wählen Sie ein Modell unter **Standardmodell**. Es ist für alle Personen vorausgewählt, wenn kein Team- oder persönlicher Standard gesetzt ist. Die leere Auswahl heißt **Globalen Standard verwenden**.
+  </Step>
+  <Step title="Entscheiden Sie über Original-PDFs">
+    Aktivieren Sie **Original-PDFs an Modelle senden**, um angehängte PDFs aufzubewahren und die gesamte Datei an Modelle zu senden, die PDFs lesen können. Diese sehen dann auch Bilder, Scans und Layout. Der Anbieter erhält alles in der Datei, einschließlich eingebetteter Bilder, versteckten Texts und Metadaten. Ist die Option aus, werden nur der extrahierte Text behalten und gesendet. Mit ausgeschalteter Option angehängte PDFs werden immer als Text gesendet.
+  </Step>
+  <Step title="Richten Sie Chat-Titel ein">
+    Aktivieren Sie **Chat-Titel erzeugen**, um jeden Chat nach der ersten Antwort mit einer kurzen Modellanfrage zu benennen. Wählen Sie dann ein **Titelmodell**. Ein kleines, günstiges Modell reicht aus. Lassen Sie es leer, wird das Modell des Chats verwendet.
+  </Step>
+  <Step title="Legen Sie die Subagent-Grenzen fest">
+    Unter **Subagent-Grenzen** geben Sie zwei Zahlen ein: **Gleichzeitig** (1–16) ist, wie viele Subagenten einer Antwort gleichzeitig laufen dürfen, und **Pro Antwort** (1–32) ist, wie viele eine Antwort starten darf.
+  </Step>
+  <Step title="Legen Sie das Subagent-Modell und die Titel fest">
+    Wählen Sie ein **Standard-Subagent-Modell**. Es führt Subagenten aus, wenn das Modell des Chats kein Modell wählt und für den Chat kein Modell festgelegt ist. Leer bedeutet **Das Modell des Chats**. Aktivieren Sie **Subagent-Titel erzeugen**, um Subagent-Chats mit einer kurzen Modellanfrage statt mit ihrer gekürzten Aufgabe zu benennen.
+  </Step>
+  <Step title="Speichern Sie">
+    Klicken Sie in der Speicherleiste auf **Speichern**.
+  </Step>
+</Steps>
+
+<Warning>
+Chat-Titel und Subagent-Titel kosten je eine Modellanfrage. Diese zählt auf das Budget der Person, die die Nachricht geschrieben hat. Jeder Subagent zählt ebenfalls auf das Budget dieser Person.
+</Warning>
+
+## Änderungen speichern oder verwerfen
+
+Wenn Sie einen Wert ändern, erscheint eine Leiste mit der Meldung, dass Sie ungespeicherte Änderungen haben.
+
+- Klicken Sie auf **Speichern**, um alle Änderungen aller Tabs auf einmal zu übernehmen. Bei Erfolg zeigt die Seite **Konfiguration gespeichert**.
+- Klicken Sie auf **Zurücksetzen**, um zu den zuletzt gespeicherten Werten zurückzukehren. Die Leiste verschwindet.
+- Wenn Sie die Seite mit ungespeicherten Änderungen verlassen, fragt ein Dialog zuerst nach. Wählen Sie **Weiter bearbeiten**, um zu bleiben, oder **Änderungen verwerfen**, um die Seite zu verlassen und die Änderungen zu verlieren.
+
+Wenn das Speichern fehlschlägt, zeigt die Seite **Die Konfiguration konnte nicht gespeichert werden**. Die Leiste bleibt offen, und Ihre Änderungen bleiben erhalten.
+
+## Weitere Tabs
+
+- **Anbieter-Routing** steuert den Anbieter-Auswahlbereich im Chat und welche vorgelagerten Anbieter Anfragen erreichen dürfen. Siehe [Anbieter-Routing](/oxidechat/de/admin/provider-routing).
+- **Anmeldung** enthält den Schalter **Registrierung erlauben** und die Liste der Anmeldeanbieter. Siehe [Anmeldeanbieter](/oxidechat/de/admin/sign-in-providers).
+
+## Gut zu wissen
+
+- Die Listen für Standardmodell, Titelmodell und Subagent-Modell zeigen die Modelle, die Sie unter [Modelle](/oxidechat/de/admin/models) verwalten.
+- Wenn Sie ein Reasoning-Modell als **Titelmodell** wählen, erscheint eine Warnung: Titel werden langsamer und kosten mehr, und sie können fehlen, wenn das Nachdenken die Antwort aufbraucht. Ein kleines Modell ohne Reasoning funktioniert am besten.
+- Das Speichern wird mit einem Fehler abgelehnt, wenn der Dateispeicher-Wert keine ganze Zahl von mindestens 1 ist oder wenn ein Subagent-Grenzwert keine ganze Zahl in seinem Bereich ist.
+- Standard-Theme, Sprache, Standardmodell und Anbieter-Routing sind für jede angemeldete Person lesbar. Änderungen an der Konfiguration werden im Audit-Log protokolliert.
+- Eine Änderung der Sprache oder des Themes wird nach dem Speichern sofort in Ihrer eigenen Sitzung angewendet.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Anbieter-Routing" href="/oxidechat/de/admin/provider-routing">
+    Wählen Sie, welche vorgelagerten Anbieter Anfragen erreichen dürfen.
+  </Card>
+  <Card title="Anmeldeanbieter" href="/oxidechat/de/admin/sign-in-providers">
+    Lassen Sie Personen sich mit einem externen Konto anmelden.
+  </Card>
+  <Card title="Modelle" href="/oxidechat/de/admin/models">
+    Verwalten Sie die Modelle, die Sie hier wählen können.
+  </Card>
+  <Card title="Budgets" href="/oxidechat/de/admin/budgets">
+    Begrenzen Sie, was Titel und Subagenten kosten dürfen.
+  </Card>
+</CardGroup>

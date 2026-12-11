@@ -1,0 +1,138 @@
+---
+title: "Teams"
+description: "Benutzer in Teams gruppieren und festlegen, welche Modelle, Upstream-Anbieter und Chat-Anbieterauswahl jedes Team erhält."
+---
+
+Ein Team ist eine Gruppe von Benutzern. Verwenden Sie Teams, um Personen Zugriff auf Modelle zu geben, für eine Gruppe ein Standardmodell festzulegen und einzuschränken, welche Upstream-Anbieter ihre Anfragen erreichen dürfen. Weitere Einstellungen, etwa Budgets und geteilte Presets, können ebenfalls einem Team zugewiesen werden.
+
+## Wer das verwenden kann
+
+- **Teams ansehen** (`admin.teams.view`) lässt Sie **Einstellungen → Teams** öffnen und Teams lesen.
+- **Teams, ihre Mitglieder und Modellzugriff verwalten** (`admin.teams.edit`) lässt Sie Teams erstellen, ändern und löschen. Ohne diese Berechtigung sind alle Felder schreibgeschützt, und die Schaltfläche **Team erstellen** ist ausgeblendet.
+
+## Ein Team erstellen
+
+<Steps>
+  <Step title="Teams öffnen">
+    Gehen Sie zu **Einstellungen → Teams** und klicken Sie auf **Team erstellen**.
+  </Step>
+  <Step title="Formular ausfüllen">
+    Geben Sie einen **Name** ein (Pflichtfeld) und optional eine **Beschreibung**. Aktivieren Sie **Alle Modelle erlauben**, wenn Mitglieder jedes aktivierte Modell nutzen dürfen. Lassen Sie es deaktiviert, wenn Sie die Modelle später selbst auswählen möchten.
+  </Step>
+  <Step title="Erstellen">
+    Klicken Sie auf **Erstellen**. **Erstellen** bleibt deaktiviert, solange der Name leer ist. Das neue Team öffnet sich rechts, und Sie sehen die Meldung **Team erstellt**.
+  </Step>
+</Steps>
+
+## Mitglieder hinzufügen und deren Rolle festlegen
+
+<Steps>
+  <Step title="Team auswählen">
+    Wählen Sie links in der Liste ein Team aus. Verwenden Sie **Teams suchen...**, um die Liste zu filtern. Jeder Eintrag zeigt seine Mitgliederzahl und, wenn aktiv, **Alle Modelle erlauben**.
+  </Step>
+  <Step title="Tab Mitglieder öffnen">
+    Aktivieren Sie im Tab **Mitglieder** die Benutzer, die zum Team gehören. Verwenden Sie **Mitglieder suchen...**, um nach Benutzername oder E-Mail-Adresse zu filtern. Der Zähler über der Liste zeigt, wie viele Benutzer ausgewählt sind.
+  </Step>
+  <Step title="Rolle auswählen">
+    Jeder ausgewählte Benutzer erhält eine Rollenliste. Wählen Sie **Mitglied** oder **Team-Admin**.
+  </Step>
+  <Step title="Speichern">
+    Speichern Sie mit der Speichern-Leiste, die erscheint. Sie sehen **Team gespeichert**.
+  </Step>
+</Steps>
+
+## Modellzugriff steuern
+
+<Steps>
+  <Step title="Tab Modelle öffnen">
+    Wählen Sie ein Team aus und öffnen Sie den Tab **Modelle**.
+  </Step>
+  <Step title="Standardmodell festlegen (optional)">
+    Wählen Sie unter **Standardmodell** ein Modell, das für Teammitglieder vorausgewählt ist. Es überschreibt den globalen Standard. Lassen Sie **Globalen Standard verwenden** aktiviert, um den globalen Standard beizubehalten.
+  </Step>
+  <Step title="Zugriffsart wählen">
+    - **Alle Modelle erlauben** an: Mitglieder können jedes aktivierte Modell nutzen.
+    - **Alle Modelle erlauben** aus: Mitglieder können nur die Modelle nutzen, die Sie freigeben. Fahren Sie mit dem nächsten Schritt fort.
+  </Step>
+  <Step title="Anbieter oder einzelne Modelle freigeben">
+    Aktivieren Sie in der Spalte **Anbieter** einen Anbieter, um alle seine Modelle freizugeben. Modelle eines aktivierten Anbieters werden als markiert und ausgegraut angezeigt. Aktivieren Sie einzelne Modelle in der Liste rechts. Verwenden Sie **Modelle suchen...**, um ein Modell zu finden. Die Liste lädt beim Scrollen weitere Modelle nach.
+  </Step>
+  <Step title="Speichern">
+    Speichern Sie mit der Speichern-Leiste.
+  </Step>
+</Steps>
+
+Nur aktivierte Anbieter erscheinen in der Spalte **Anbieter**, sortiert nach Name.
+
+## Anbieter-Routing für ein Team festlegen
+
+Öffnen Sie den Tab **Anbieter-Routing**, um einzuschränken, welche Ziele die Anfragen des Teams erreichen können.
+
+<Steps>
+  <Step title="Chat-Anbieterauswahl">
+    Wählen Sie unter **Chat-Anbieterauswahl** entweder **Einstellung der Installation**, **An** oder **Aus**. Das überschreibt die Einstellung der Installation für die Mitglieder des Teams. Wenn die Teams eines Mitglieds unterschiedliche Werte haben, gewinnt **Aus**.
+  </Step>
+  <Step title="Upstream-Anbieter">
+    Verwenden Sie den Editor **Upstream-Anbieter**, um festzulegen, welche Upstream-Anbieter die Anfragen des Teams erreichen dürfen. Die Liste kann die Liste der Installation nur einschränken. Eine Person in mehreren Teams erhält nur die Anbieter, die alle ihre Teams erlauben.
+  </Step>
+  <Step title="Speichern">
+    Speichern Sie mit der Speichern-Leiste. Wenn für einen Anbieter in der Liste kein Upstream-Anbieter ausgewählt ist, wird das Speichern abgelehnt.
+  </Step>
+</Steps>
+
+Die installationsweite Liste finden Sie unter [Anbieter-Routing](/oxidechat/de/admin/provider-routing).
+
+## Etwas von einer anderen Seite aus einem Team zuweisen
+
+Budgets, Modellzugriff und Preset-Freigaben werden nicht auf der Team-Seite bearbeitet. Sie weisen sie von der Seite des jeweiligen Elements aus zu, überall mit demselben Auswahldialog:
+
+<Steps>
+  <Step title="Element öffnen">
+    Zum Beispiel ein Budget, den Tab **Zugriff** eines Modells oder den Tab **Freigabe** eines Presets.
+  </Step>
+  <Step title="Team oder Benutzer hinzufügen">
+    Klicken Sie auf **Zuweisen**, suchen Sie und wählen Sie ein Team oder einen Benutzer. Die neue Zeile zeigt, was die Zuweisung bewirkt.
+  </Step>
+  <Step title="Rolle festlegen (falls angeboten)">
+    Manche Elemente, etwa Presets, bieten pro Zeile eine Rolle an. Wählen Sie sie in der Zeile aus.
+  </Step>
+  <Step title="Speichern">
+    Beim Auswählen wird noch nichts gespeichert. Die Zuweisung wird beim Speichern der Seite geschrieben. Um eine Zuweisung zu entfernen, klicken Sie in ihrer Zeile auf **Entfernen** und speichern Sie erneut.
+  </Step>
+</Steps>
+
+Zeilen, die als geerbt oder als Besitzer markiert sind, können nicht entfernt werden. Ein Modell, das Sie auf diese Weise einem Team freigeben, erscheint im Tab **Modelle** des Teams.
+
+## Ein Team löschen
+
+<Steps>
+  <Step title="Team auswählen">
+    Wählen Sie das Team in der Liste aus.
+  </Step>
+  <Step title="Löschen">
+    Klicken Sie oben rechts auf die Papierkorb-Schaltfläche und dann im Dialog auf **Löschen**. Der Dialog weist darauf hin, dass Mitglieder ihren Zugriff über ihre anderen Teams behalten.
+  </Step>
+</Steps>
+
+## Gut zu wissen
+
+- Das Team mit der Markierung **Standard** kann nicht umbenannt oder gelöscht werden, und seine Mitglieder können nicht geändert werden.
+- Nicht gespeicherte Änderungen: Wenn Sie zu einem anderen Team wechseln oder auf **Team erstellen** klicken, werden Sie vorher gefragt, bevor die Änderungen verworfen werden.
+- Ein Team, das über einen Link mit einem `team`-Abfragewert in der Adresse geöffnet wird, wird ausgewählt. Andernfalls ist das erste Team ausgewählt.
+- Die Teamliste zeigt bis zu 100 Teams an. Die Mitgliederauswahl zeigt bis zu 100 Benutzer.
+- Wenn Sie Ihre eigene Teamzugehörigkeit oder die Chat-Anbieterauswahl eines Teams ändern, dem Sie angehören, wird Ihre Chat-Anbieterauswahl sofort aktualisiert.
+- Der Gateway-Zugriff wird auf dieser Seite nicht festgelegt. Sie schalten ihn für ein Team auf der Seite [Gateway-Steuerung](/oxidechat/de/gateway/admin-controls) ein oder aus.
+- Fehler werden als **Teams konnten nicht geladen werden**, **Team konnte nicht erstellt werden**, **Team konnte nicht gespeichert werden** oder **Team konnte nicht gelöscht werden** angezeigt.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Benutzer" href="/oxidechat/de/admin/users" />
+  <Card title="Modelle" href="/oxidechat/de/admin/models" />
+  <Card title="Budgets" href="/oxidechat/de/admin/budgets" />
+  <Card title="Anbieter-Routing" href="/oxidechat/de/admin/provider-routing" />
+</CardGroup>
+
+{/* OPEN: What can a Team admin do that a Member cannot? The Teams page only shows the role dropdown. The preset sharing text says team admins can edit shared presets; is that the only difference? */}
+{/* OPEN: Does a team with no upstream providers listed for a provider restrict that provider? The backend skips such teams, so the sentence "only gets the providers that all of their teams allow" may be read too strictly. Confirm the wording. */}
+{/* OPEN: Does a team's Default model apply when a person is in several teams? */}

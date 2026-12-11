@@ -1,0 +1,112 @@
+---
+title: "Gateway overview"
+description: "Learn what the gateway is, which base URLs and endpoints it offers, and how it decides whether to accept a request."
+---
+
+The gateway lets your own applications call the models configured in OxideChat through an API. It speaks the OpenAI API and the Anthropic Messages API, so existing clients and SDKs work after you change the base URL and the API key. You manage keys and see the endpoints in the **Developer** area.
+
+## Base URLs
+
+Open **Developer → Endpoints** to see the base URLs for your installation. The page shows the line "Point your client at one of these base URLs." under its title.
+
+| Endpoint | Base URL | Use it for |
+| --- | --- | --- |
+| **OpenAI-compatible** | `/openai/v1` | OpenAI SDKs and any client that lets you set an OpenAI base URL |
+| **Anthropic Messages** | `/anthropic/v1` | Anthropic clients |
+
+Put your installation's address in front of the path, for example `https://your-host/openai/v1`.
+
+<Tip>
+For Claude Code, set `ANTHROPIC_BASE_URL` to the Anthropic URL **without** the trailing `/v1` (so `/anthropic`) and `ANTHROPIC_API_KEY` to your API key.
+</Tip>
+
+## Authenticate
+
+Every request needs an API key.
+
+- On `/openai/v1`, send it as a bearer token: `Authorization: Bearer YOUR_API_KEY`.
+- On `/anthropic/v1`, you can send it as `x-api-key` or as a bearer token. If you send both, the bearer token is used.
+
+```bash
+curl https://your-host/openai/v1/chat/completions \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "MODEL_ID", "messages": [{"role": "user", "content": "Hello"}]}'
+```
+
+## OpenAI-compatible endpoints
+
+Each endpoint serves one model type.
+
+| Route | Model type |
+| --- | --- |
+| `POST /openai/v1/chat/completions` | `chat` |
+| `POST /openai/v1/responses` | `chat` |
+| `POST /openai/v1/embeddings` | `embedding` |
+| `POST /openai/v1/rerank` | `reranking` |
+| `POST /openai/v1/decisions` | `decision` |
+| `POST /openai/v1/systemone` | `systemone` |
+| `POST /openai/v1/images/generations` | `image` |
+| `POST /openai/v1/images/edits` | `image` |
+| `POST /openai/v1/audio/transcriptions` | `transcription` |
+| `POST /openai/v1/audio/translations` | `transcription` |
+| `POST /openai/v1/audio/speech` | `speech` |
+| `GET /openai/v1/models` | Lists the models your key can call |
+
+Image edits, transcriptions and translations take multipart form data. The other `POST` routes take JSON.
+
+## Anthropic endpoints
+
+| Route | Model type |
+| --- | --- |
+| `POST /anthropic/v1/messages` | `chat` |
+| `GET /anthropic/v1/models` | Lists the models your key can call |
+
+The gateway forwards the `anthropic-version` and `anthropic-beta` headers. Errors on these routes come back in Anthropic's error format.
+
+## List the models you can call
+
+`GET /models` returns only the models your key may use. Add `?type=` to filter by model type. Valid types are `chat`, `embedding`, `reranking`, `transcription`, `speech`, `image`, `decision` and `systemone`. Any other value returns a `400` error.
+
+Model listings are not written to the request log.
+
+## How a request is admitted
+
+The gateway checks each request in this order and stops at the first refusal.
+
+<Steps>
+  <Step title="Authentication">
+    The gateway checks the API key. A missing or malformed key, or an incorrect one, returns `401`. A key that is not allowed to use the endpoint returns `403`.
+  </Step>
+  <Step title="Model access">
+    The gateway looks up the model you named. A model your key cannot use is reported as not found.
+  </Step>
+  <Step title="Budget">
+    The gateway reserves the estimated cost against the budgets that apply to your key. If a budget is used up, the request returns `429` with the code `budget_exceeded`. If budget checking is temporarily down, it returns `503`.
+  </Step>
+  <Step title="Limits">
+    The gateway applies the request, token and concurrency limits that apply to your key and its team. A request over a limit returns `429` with the code `requests_limit_exceeded`, `tokens_limit_exceeded` or `concurrency_limit_exceeded`. The message asks you to retry later, and for token limits to request fewer tokens. If the limiter is unavailable or its queue is full, the request returns `503`.
+  </Step>
+</Steps>
+
+After the request finishes, the reservation is replaced by the actual cost. Every response carries a request ID header, and each inference request appears in your request logs.
+
+## Good to know
+
+- Authentication attempts are rate limited by client IP before the key is checked. Repeated failed attempts with the same key prefix are refused with `429` and a `Retry-After` header.
+- Presets work only on `/chat/completions` and `/responses`. They are not available on the Anthropic endpoints.
+- `/rerank` accepts the Jina, Cohere v1 and vLLM request shape.
+- `/audio/speech` can stream when you set `stream_format` to `sse`. `/audio/transcriptions` and `/audio/translations` stream when you set `stream` to `true`.
+- A request without a `model` on `/responses` returns `400` with "Missing required parameter: 'model'."
+- Users with the permission **View all API keys, team gateway settings, request metadata and gateway events** (`admin.developer.view`) see two more tabs in the **Developer** area: **Gateway models** and **Gateway controls**.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="API keys" href="/oxidechat/en/gateway/api-keys" />
+  <Card title="Chat API" href="/oxidechat/en/gateway/chat-api" />
+  <Card title="Anthropic API" href="/oxidechat/en/gateway/anthropic-api" />
+  <Card title="Playground and logs" href="/oxidechat/en/gateway/playground-and-logs" />
+</CardGroup>
+
+{/* OPEN: Does the gateway reject a model whose type does not match the endpoint, and with which error? The sources list the type per route but not the refusal. */}

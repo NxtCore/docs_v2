@@ -1,0 +1,159 @@
+---
+title: "Users"
+description: "Find users, create accounts, and manage one person's profile, roles, teams and sessions."
+---
+
+The users page lists every account on your OxideChat instance. Open a user to see everything that applies to them in one place: their profile, sessions, roles, effective permissions, teams, and what they can use through those teams.
+
+## Who can use it
+
+- **View all users** (`admin.users.view`): see the list and each user's page.
+- **Create, edit and delete users and set their roles and teams** (`admin.users.edit`): create and delete users, change email and username, reset passwords, change roles and teams, and sign a user out of a session.
+
+You can only change accounts whose permissions you hold yourself. Otherwise the page is read-only and shows a note saying so.
+
+## Find a user
+
+<Steps>
+  <Step title="Open the list">
+    Go to **Settings → Users**.
+  </Step>
+  <Step title="Search or filter">
+    Type in **Search users...** to search. Use **Filter role** and **Filter team** to narrow the list. Each filter can be cleared.
+  </Step>
+  <Step title="Open a user">
+    Click a row. Each row shows the username, roles, teams, email, sign-in method and creation date.
+  </Step>
+</Steps>
+
+The list is paged. Searching starts a moment after you stop typing.
+
+## Create a user
+
+<Steps>
+  <Step title="Open the dialog">
+    Click **Create User**. The button only shows if you hold `admin.users.edit`.
+  </Step>
+  <Step title="Fill in the account">
+    Enter **Email**, **Username** and **Password**.
+  </Step>
+  <Step title="Pick roles and teams">
+    Choose **Roles** and **Teams**. The role **user** is preselected. Default teams are preselected and cannot be removed.
+  </Step>
+  <Step title="Create">
+    Click **Create**. The list reloads and shows **User created**.
+  </Step>
+</Steps>
+
+The email and username must be valid and not used by another account. The role you assign must be one you are allowed to hand out.
+
+## Edit a profile
+
+<Steps>
+  <Step title="Open the user">
+    Click a row in the list.
+  </Step>
+  <Step title="Change the account">
+    On the **Profile** tab, edit **Email** or **Username**.
+  </Step>
+  <Step title="Save">
+    Use the save bar. You see **User updated**.
+  </Step>
+</Steps>
+
+The **Profile** tab also shows the **Sign-in method**, when the account was created, and the **User ID** with a button to copy it.
+
+## Reset a password
+
+<Steps>
+  <Step title="Open the Profile tab">
+    Find the **Password** block.
+  </Step>
+  <Step title="Reset">
+    Click **Reset Password**, enter the **New password**, and click **Save**.
+  </Step>
+</Steps>
+
+Sessions that are already signed in stay active. The button only shows for accounts that sign in with email and password, and only if you can edit the account. For accounts that sign in through another provider, the page tells you the account has no password here.
+
+## Sign a user out of a session
+
+The **Sessions** block on the **Profile** tab lists where the account is signed in, with when each session started (**Signed in**) and when it ends (**Expires**).
+
+<Steps>
+  <Step title="Open the Profile tab">
+    Scroll to **Sessions**.
+  </Step>
+  <Step title="Sign out">
+    Click **Sign Out** on the session. You see **Session signed out**.
+  </Step>
+</Steps>
+
+Your own session is labelled **Your current session** and has no button. If the account has no sessions, the page shows **Not signed in anywhere**.
+
+## Change roles
+
+<Steps>
+  <Step title="Open the Roles & permissions tab">
+    The **Roles** block lists the roles the user holds, with how many permissions each gives.
+  </Step>
+  <Step title="Add or remove roles">
+    Add a role from the picker, or remove one from its row.
+  </Step>
+  <Step title="Save">
+    Use the save bar. The permission list below updates.
+  </Step>
+</Steps>
+
+A change applies to the next request the person makes. Without a role, a person can sign in but may not do anything.
+
+**Effective permissions** lists everything the person may do, grouped by area. Each entry shows the role that grants it. When a role grants it through a wildcard, the entry also shows that wildcard, for example **via admin.\***. If you hold **View roles** (`admin.roles.view`), the section links to the roles page.
+
+<Note>You cannot change your own roles. The page shows **You cannot change your own roles.**</Note>
+
+## Change teams
+
+<Steps>
+  <Step title="Open the Teams tab">
+    The list shows each team and the person's role in it: **Member**, or team admin, who manages the team's presets and keys.
+  </Step>
+  <Step title="Add or remove teams">
+    Use the picker, then save with the save bar.
+  </Step>
+</Steps>
+
+Every user belongs to the default team, and it is marked as such. Team roles are changed on the Teams page, not here. You need **View teams** (`admin.teams.view`) to change team membership from this page.
+
+## Other tabs
+
+These tabs only show if you hold the matching view permission, and they are read-only. Each links to the page where you change the thing.
+
+| Tab | Shows | Needs |
+| --- | --- | --- |
+| **Models** | How many of the enabled models the person can use, and which team grants each one. Access to models comes from teams only. | `admin.teams.view` |
+| **Presets** | Presets the person can pick in chat and call through the gateway, with where each comes from. Turned-off presets are marked **Turned off**. | `admin.presets.view` |
+| **Budgets** | Spending limits that apply, the amount used in the current period, the source (assigned to the person or through a team), the reset date, and **Used up** when exhausted. | `admin.budgets.view` |
+| **API keys** | Gateway keys the person owns, with status, team and last use. The eye button opens the key's details. | `admin.developer.view` |
+
+## Delete a user
+
+Click **Delete User** in the list row (trash icon) or on the user's page, then confirm with **Delete**. This cannot be undone.
+
+## Good to know
+
+- You cannot delete your own account. The delete button is disabled in the list with **You cannot modify your own account** and missing on your own page.
+- The user page also has **View analytics**, which opens analytics filtered to that user. It needs `admin.analytics.view`.
+- If a user does not exist or was deleted, the page shows **User not found**.
+- Roles and teams are saved together with the save bar. Afterwards the page loads the user's data again.
+- The tab you are on is kept in the page address, so you can link directly to one tab.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Roles" href="/oxidechat/en/admin/roles">Create roles and choose their permissions.</Card>
+  <Card title="Teams" href="/oxidechat/en/admin/teams">Manage teams, team roles and model access.</Card>
+  <Card title="Budgets" href="/oxidechat/en/admin/budgets">Set spending limits for users and teams.</Card>
+  <Card title="Analytics" href="/oxidechat/en/admin/analytics">See usage per user.</Card>
+</CardGroup>
+
+{/* OPEN: Do changes to email, username or deletion by an admin who does not outrank the target (their permissions are not a superset) show a specific error in the UI? The sources only show the read-only note. */}

@@ -1,0 +1,166 @@
+---
+title: "Model pricing"
+description: "Override what a model is billed at, with long-context rates, service tiers, time windows and promotions."
+---
+
+A model can have a catalog price that OxideChat knows. You can override it for one model. Use an override when your contract differs from the list price, when a model has no catalog price, or when you run a promotion.
+
+## Who can use it
+
+Viewing prices needs **View AI providers and models** (`admin.providers.view`). Changing them needs **Configure AI providers and models** (`admin.providers.edit`).
+
+## How prices combine
+
+- **Catalog price**: the price OxideChat knows for the model. Leave a field empty and the catalog rate is used. The catalog rate shows as the placeholder.
+- **Override**: your own rates. Each rate or list you leave empty keeps the catalog value. Fields you fill replace it.
+- **Billed price**: the result of the override on top of the catalog price. It is what requests are billed at.
+
+An empty list in an override replaces the catalog's list with none. For example, saving context tiers as an empty list removes the catalog's long-context rates.
+
+Token rates are in USD per one million tokens. The **Per audio second**, **Per character**, **Per request**, **Per search** and **Per page** rates are in USD per unit.
+
+| Rate | Meaning |
+| --- | --- |
+| **Input**, **Output** | Text tokens. Required when the catalog has no price. |
+| **Cache read**, **Cache write** | Cached prompt tokens. |
+| **Reasoning** | Reasoning tokens. |
+| **Audio input**, **Audio output** | Audio tokens. |
+| **Per audio second** | Audio input, such as speech to text. |
+| **Per character** | Input characters, such as text to speech. |
+| **Per request** | Each request. |
+| **Per search** | Each search, such as reranking. |
+| **Per page** | Each document page read, such as OCR. |
+
+## Set a price override
+
+<Steps>
+  <Step title="Open the model">
+    Go to **Settings → Models** and open the model.
+  </Step>
+  <Step title="Open the Providers tab">
+    Click **Providers**. The pricing editor is on this tab.
+  </Step>
+  <Step title="Enter base rates">
+    Fill the rates you want to change under **Base rates**, for example **Input** and **Output**. Leave the rest empty to keep the catalog price.
+  </Step>
+  <Step title="Save">
+    Click **Save** in the save bar. The save bar closes when the price is stored.
+  </Step>
+</Steps>
+
+To go back to the catalog price, click **Use catalog price**.
+
+<Note>
+If the catalog has no price for the model, you must enter an **Input** and an **Output** rate. Otherwise saving fails.
+</Note>
+
+## Add context tiers
+
+Context tiers set rates for long prompts. A tier applies once the prompt has at least the given number of input tokens.
+
+<Steps>
+  <Step title="Customize context tiers">
+    Under **Context tiers**, click **Customize**.
+  </Step>
+  <Step title="Add a tier">
+    Click **Add tier**.
+  </Step>
+  <Step title="Set the threshold and rates">
+    Enter the token count under **From input tokens**, then the rates for that tier, such as **Input**. Empty rates use the **Base rate**.
+  </Step>
+  <Step title="Save">
+    Click **Save**.
+  </Step>
+</Steps>
+
+Thresholds must be whole numbers above zero, and no two tiers can share a threshold. Tiers are stored in order of threshold.
+
+## Add service tiers
+
+Service tiers set rates for requests the provider runs on a tier such as `flex`, `priority` or `batch`.
+
+<Steps>
+  <Step title="Customize service tiers">
+    Under **Service tiers**, click **Customize**.
+  </Step>
+  <Step title="Add a tier">
+    Click **Add service tier**.
+  </Step>
+  <Step title="Name the tier">
+    Enter a **Tier name**. Names use lowercase letters, digits, `-` and `_`, up to 32 characters. Spaces around the name are removed and capitals become lowercase, so `Flex` is saved as `flex`.
+  </Step>
+  <Step title="Set the rates">
+    Fill the rates for this tier, for example **Output**. A service tier can have its own context tiers.
+  </Step>
+  <Step title="Save">
+    Click **Save**.
+  </Step>
+</Steps>
+
+## Add time windows
+
+A time window sets a price for requests that start at certain times, for example a cheaper rate at night.
+
+<Steps>
+  <Step title="Add a window">
+    Under **Time windows**, click **Add time window**.
+  </Step>
+  <Step title="Choose days and times">
+    Pick the **Days**, or leave them empty for **Every day**. Enter **Start** and **End** as `HH:MM`. The end time is not included. An end earlier than the start runs past midnight: `16:30` to `00:30` covers the evening into the next morning. Equal times cover the whole day.
+  </Step>
+  <Step title="Set the timezone">
+    Enter a **Timezone**, such as `UTC` or `Europe/Berlin`. The default is `UTC`.
+  </Step>
+  <Step title="Choose how the window prices">
+    Under **How the window prices**, choose **Fixed price** and enter the rates, or choose **Factor** and enter a **Factor on the price (0.5 = half price)**.
+  </Step>
+  <Step title="Save">
+    Click **Save**.
+  </Step>
+</Steps>
+
+A window is either a fixed price or a factor, not both.
+
+## Run a promotion with dates
+
+To limit a window to a date range, fill **Valid from** and **Valid until**. Write dates as a day and a time in the window's timezone, such as `2026-12-01 00:00`. **Valid from** is included and **Valid until** is not. **Valid until** must be after **Valid from**.
+
+- A window with dates may overlap a window without dates. The window with dates wins while its dates are current.
+- Once **Valid until** has passed, the window no longer applies and no longer counts in the price summary.
+
+## Stack discounts with factors
+
+A window with a factor scales the rates that every other layer already produced. A factor of `0.5` is half price. Factor windows apply after windows with fixed prices, so overlapping factor windows multiply.
+
+For example, a promotion with a fixed price on 1–15 December and a factor of `0.5` from 18:00 to 22:00 gives half the promotion price in the evening.
+
+## Read the price summary
+
+The editor shows the **Catalog price** and the **Billed price**. When the price has more than one rate, the billed price is a range such as `$0.001–$99` for input. The range depends on prompt length, service tier or time of day. A factor window widens the range as if every current window applied at once.
+
+**Special rates** list what lies behind the range:
+
+- **Long-context rates from {tokens} tokens**
+- **Service tiers**, with their names
+- **Time windows**, with their count
+
+The same range and special rates show in the model list under **Developer → Models**. Hover the special rates icon to see them. A dash means the price is not known.
+
+## Good to know
+
+- Saving is refused with a reason when the override is invalid. Your edits stay in the editor so you can fix them.
+- Prices must be numbers of zero or more.
+- Times must be `HH:MM` from `00:00` to `24:00`. The timezone must be `UTC` or a name such as `Europe/Berlin`.
+- Two time windows in the same timezone cannot overlap, with three exceptions: a window with a factor can overlap anything, a window with dates can overlap one without dates, and two windows with dates can overlap when their date ranges do not meet.
+- Context tier and time window rates apply to the price of each request and to budget reservations.
+- The model list, budgets and billing all use the billed price.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Models" href="/oxidechat/en/admin/models" />
+  <Card title="Providers" href="/oxidechat/en/admin/providers" />
+  <Card title="Budgets" href="/oxidechat/en/admin/budgets" />
+</CardGroup>
+
+{/* OPEN: Time windows can also scale only some modalities (text, audio, image) via the API (`modalities`); the editor has no control for it. Should the page mention it? */}

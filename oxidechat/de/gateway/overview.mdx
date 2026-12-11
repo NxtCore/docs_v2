@@ -1,0 +1,112 @@
+---
+title: "Gateway-Überblick"
+description: "Erfahren Sie, was das Gateway ist, welche Basis-URLs und Endpunkte es bietet und wie es entscheidet, ob es eine Anfrage annimmt."
+---
+
+Das Gateway ermöglicht es Ihren eigenen Anwendungen, die in OxideChat konfigurierten Modelle über eine API aufzurufen. Es unterstützt die OpenAI API und die Anthropic Messages API, daher funktionieren bestehende Clients und SDKs, sobald Sie die Basis-URL und den API-Schlüssel ändern. Sie verwalten Schlüssel und sehen die Endpunkte im Bereich **Entwickler**.
+
+## Basis-URLs
+
+Öffnen Sie **Entwickler → Endpunkte**, um die Basis-URLs Ihrer Installation zu sehen. Die Seite zeigt unter dem Titel den Hinweis „Richte deinen Client auf eine dieser Basis-URLs aus.“.
+
+| Endpunkt | Basis-URL | Verwenden für |
+| --- | --- | --- |
+| **OpenAI-kompatibel** | `/openai/v1` | OpenAI SDKs und alle Clients, bei denen Sie eine OpenAI-Basis-URL festlegen können |
+| **Anthropic Messages** | `/anthropic/v1` | Anthropic-Clients |
+
+Setzen Sie die Adresse Ihrer Installation vor den Pfad, zum Beispiel `https://your-host/openai/v1`.
+
+<Tip>
+Für Claude Code setzen Sie `ANTHROPIC_BASE_URL` auf die Anthropic-URL **ohne** den abschließenden `/v1` (also `/anthropic`) und `ANTHROPIC_API_KEY` auf Ihren API-Schlüssel.
+</Tip>
+
+## Authentifizierung
+
+Jede Anfrage benötigt einen API-Schlüssel.
+
+- Auf `/openai/v1` senden Sie ihn als Bearer-Token: `Authorization: Bearer YOUR_API_KEY`.
+- Auf `/anthropic/v1` können Sie ihn als `x-api-key` oder als Bearer-Token senden. Wenn Sie beides senden, wird das Bearer-Token verwendet.
+
+```bash
+curl https://your-host/openai/v1/chat/completions \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "MODEL_ID", "messages": [{"role": "user", "content": "Hello"}]}'
+```
+
+## OpenAI-kompatible Endpunkte
+
+Jeder Endpunkt bedient einen Modelltyp.
+
+| Route | Modelltyp |
+| --- | --- |
+| `POST /openai/v1/chat/completions` | `chat` |
+| `POST /openai/v1/responses` | `chat` |
+| `POST /openai/v1/embeddings` | `embedding` |
+| `POST /openai/v1/rerank` | `reranking` |
+| `POST /openai/v1/decisions` | `decision` |
+| `POST /openai/v1/systemone` | `systemone` |
+| `POST /openai/v1/images/generations` | `image` |
+| `POST /openai/v1/images/edits` | `image` |
+| `POST /openai/v1/audio/transcriptions` | `transcription` |
+| `POST /openai/v1/audio/translations` | `transcription` |
+| `POST /openai/v1/audio/speech` | `speech` |
+| `GET /openai/v1/models` | Listet die Modelle auf, die Ihr Schlüssel aufrufen kann |
+
+Bildbearbeitungen, Transkriptionen und Übersetzungen erwarten Multipart-Formulardaten. Die übrigen `POST`-Routen erwarten JSON.
+
+## Anthropic-Endpunkte
+
+| Route | Modelltyp |
+| --- | --- |
+| `POST /anthropic/v1/messages` | `chat` |
+| `GET /anthropic/v1/models` | Listet die Modelle auf, die Ihr Schlüssel aufrufen kann |
+
+Das Gateway leitet die Header `anthropic-version` und `anthropic-beta` weiter. Fehler auf diesen Routen werden im Fehlerformat von Anthropic zurückgegeben.
+
+## Verfügbare Modelle auflisten
+
+`GET /models` gibt nur die Modelle zurück, die Ihr Schlüssel verwenden darf. Hängen Sie `?type=` an, um nach Modelltyp zu filtern. Gültige Typen sind `chat`, `embedding`, `reranking`, `transcription`, `speech`, `image`, `decision` und `systemone`. Jeder andere Wert liefert einen `400`-Fehler.
+
+Modelllisten werden nicht im Anfrageprotokoll gespeichert.
+
+## So wird eine Anfrage angenommen
+
+Das Gateway prüft jede Anfrage in dieser Reihenfolge und bricht bei der ersten Ablehnung ab.
+
+<Steps>
+  <Step title="Authentifizierung">
+    Das Gateway prüft den API-Schlüssel. Ein fehlender, fehlerhaft formatierter oder falscher Schlüssel liefert `401`. Ein Schlüssel, der den Endpunkt nicht verwenden darf, liefert `403`.
+  </Step>
+  <Step title="Modellzugriff">
+    Das Gateway sucht das von Ihnen angegebene Modell. Ein Modell, das Ihr Schlüssel nicht verwenden darf, wird als nicht gefunden gemeldet.
+  </Step>
+  <Step title="Budget">
+    Das Gateway reserviert die geschätzten Kosten für die Budgets, die für Ihren Schlüssel gelten. Ist ein Budget aufgebraucht, liefert die Anfrage `429` mit dem Code `budget_exceeded`. Ist die Budgetprüfung vorübergehend nicht verfügbar, liefert sie `503`.
+  </Step>
+  <Step title="Limits">
+    Das Gateway wendet die Anfrage-, Token- und Gleichzeitigkeitslimits an, die für Ihren Schlüssel und sein Team gelten. Eine Anfrage über einem Limit liefert `429` mit dem Code `requests_limit_exceeded`, `tokens_limit_exceeded` oder `concurrency_limit_exceeded`. Die Meldung bittet Sie, es später erneut zu versuchen, und bei Token-Limits weniger Token anzufragen. Ist der Limiter nicht verfügbar oder seine Warteschlange voll, liefert die Anfrage `503`.
+  </Step>
+</Steps>
+
+Nachdem die Anfrage abgeschlossen ist, wird die Reservierung durch die tatsächlichen Kosten ersetzt. Jede Antwort enthält einen Header mit der Anfrage-ID, und jede Inferenzanfrage erscheint in Ihren Anfrageprotokollen.
+
+## Gut zu wissen
+
+- Authentifizierungsversuche werden pro Client-IP begrenzt, bevor der Schlüssel geprüft wird. Wiederholte fehlgeschlagene Versuche mit demselben Schlüssel-Präfix werden mit `429` und einem `Retry-After`-Header abgelehnt.
+- Presets funktionieren nur auf `/chat/completions` und `/responses`. Auf den Anthropic-Endpunkten sind sie nicht verfügbar.
+- `/rerank` akzeptiert das Anfrageformat von Jina, Cohere v1 und vLLM.
+- `/audio/speech` kann streamen, wenn Sie `stream_format` auf `sse` setzen. `/audio/transcriptions` und `/audio/translations` streamen, wenn Sie `stream` auf `true` setzen.
+- Eine Anfrage ohne `model` auf `/responses` liefert `400` mit der Meldung „Missing required parameter: 'model'.“.
+- Benutzer mit der Berechtigung **Alle API-Schlüssel, Gateway-Einstellungen der Teams, Anfrage-Metadaten und Gateway-Ereignisse ansehen** (`admin.developer.view`) sehen im Bereich **Entwickler** zwei weitere Tabs: **Gateway-Modelle** und **Gateway-Steuerung**.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="API keys" href="/oxidechat/de/gateway/api-keys" />
+  <Card title="Chat API" href="/oxidechat/de/gateway/chat-api" />
+  <Card title="Anthropic API" href="/oxidechat/de/gateway/anthropic-api" />
+  <Card title="Playground and logs" href="/oxidechat/de/gateway/playground-and-logs" />
+</CardGroup>
+
+{/* OPEN: Does the gateway reject a model whose type does not match the endpoint, and with which error? The sources list the type per route but not the refusal. */}

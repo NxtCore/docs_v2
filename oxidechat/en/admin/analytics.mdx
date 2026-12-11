@@ -1,0 +1,81 @@
+---
+title: "Analytics and usage"
+description: "Review token use, spend and request counts across all users, models and API keys."
+---
+
+The analytics page shows what OxideChat has used over a period of time: tokens, cost and number of requests. Use it to see which models, users and API keys drive your spend.
+
+## Who can use it
+
+You need the permission **View usage analytics of everyone** (`admin.analytics.view`). Users without it only see their own usage under **My Usage**.
+
+## Open the analytics page
+
+<Steps>
+  <Step title="Open Settings">
+    Click the gear in the sidebar.
+  </Step>
+  <Step title="Open Analytics">
+    Go to **Settings → Analytics**.
+  </Step>
+  <Step title="Pick a period">
+    Use the date filter at the top right. Presets are **Last 7 days**, **Last 30 days**, **Last 90 days**, **This month**, **Last month** and **This year**. Choose **Custom range** and pick the start and end dates in the calendar. The figures update for the new period.
+  </Step>
+  <Step title="Switch tabs">
+    Use **Overview**, **Trends** and **Explore** to look at the same data in different ways.
+  </Step>
+</Steps>
+
+## Look at one user
+
+By default the page shows **All users**. To narrow it down, open the user picker next to the date filter, search by username or email, and select a user. The page title changes to that user, and all figures cover only that user's requests. Select **All users** to go back.
+
+When you view all users, the page also shows breakdowns by user and by API key. Requests without a user, such as requests from a service-account key, are listed as **Service accounts**.
+
+## What the figures mean
+
+| Figure | Meaning |
+| --- | --- |
+| Input, output, reasoning tokens | Tokens sent to the model, tokens it returned, and tokens it spent on thinking. |
+| Cost | Total cost of the requests, as calculated from your model pricing. |
+| Requests | Number of requests in the period. |
+
+In **Explore**, you can group the figures by **Model** or **User**. Rows are sorted by cost, highest first. Day rows are sorted by date.
+
+## Request types
+
+Every request is recorded with a type that says where it came from. The analytics page adds all types together. It does not split them by type. These types exist:
+
+| Type | Where it comes from |
+| --- | --- |
+| `chat` | A message in a chat. |
+| `title` | Generating a chat title. |
+| `arena` | A round of an arena preset. |
+| `subagent` | A request sent by a subagent. |
+| `image` | Image generation. |
+| `guard` | A Guardrails check on a message. |
+| `guard_test` | A test run in the Guardrails settings. |
+| `rag_query` | Searching a knowledge base, or re-ranking its results. |
+| `rag_ingest` | Indexing a document into a knowledge base. |
+| `rag_setup` | Testing an embedding model during knowledge base setup. |
+| `rag_ocr` | Reading a document with OCR. |
+| `gateway.chat`, `gateway.responses`, … | Requests that arrive through the Gateway, named after the Gateway route. |
+
+## Good to know
+
+- Without dates, the period is the last 30 days up to now.
+- A deleted model's rows show as `[deleted]`.
+- A user's row shows the username, or the email if there is no username.
+- Usage history stays when you reset a budget. See [Budgets](/oxidechat/en/admin/budgets).
+- Guardrails checks and knowledge base work cost money like any other request, so they appear in the totals.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Budgets" href="/oxidechat/en/admin/budgets">
+    Limit spend per user, team or API key.
+  </Card>
+</CardGroup>
+
+{/* OPEN: usage_events.user_id is cleared when a user is deleted, so their requests probably appear under Service accounts. Is that intended? What happens to requests from a deleted API key? */}
+{/* OPEN: The store loads team totals, but no tab shows them. Should this page have a team breakdown? */}

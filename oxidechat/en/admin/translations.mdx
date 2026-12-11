@@ -1,0 +1,62 @@
+---
+title: "Translations"
+description: "Change the text OxideChat shows in English or German for all users."
+---
+
+OxideChat ships with its interface text in English and German. On this page you can edit any of those texts. Use it to match your organisation's wording or to fix a phrase. Edits apply to all users.
+
+## Who can use it
+
+- **View translations** (`admin.i18n.view`) lets you open the list and the API call that lists translations.
+- **Edit translations** (`admin.i18n.edit`) lets you change texts. Without it, the rows are shown but you can't click them to edit.
+
+## Find a text
+
+<Steps>
+  <Step title="Open Settings → Translations">
+    The page lists every text with its key and its current value.
+  </Step>
+  <Step title="Pick the language">
+    Use the language selector (**English** or **German**). The list shows only texts of that language. It starts on your current interface language.
+  </Step>
+  <Step title="Search">
+    Type in **Search keys and text...**. The search matches both the key and the text, and ignores upper and lower case.
+  </Step>
+  <Step title="Show only your changes">
+    Turn on **Edited only** to list just the texts you have changed. Changed texts carry an **Edited** badge.
+  </Step>
+</Steps>
+
+If nothing matches, the page shows **No translations found**.
+
+## Edit a text
+
+<Steps>
+  <Step title="Click a row">
+    The **Edit translation** dialog opens. It shows the key of the text.
+  </Step>
+  <Step title="Change the text">
+    Enter the new text. Keep placeholders in curly braces, such as `{name}`, unchanged.
+  </Step>
+  <Step title="Click Save">
+    **Save** stays disabled while the text is empty. After saving you see **Translation saved**. The new text applies to all users.
+  </Step>
+</Steps>
+
+## Default language and user language
+
+OxideChat shows each person the interface in their own language. If a user hasn't chosen one, it uses the installation default (shown as **Installation default** in the language setting). Edit both the English and the German texts if your users work in both languages.
+
+As an admin, set the installation default under **Configuration** → **General**, in the **Language** field. Users choose their own language under **Appearance** (see [Profile, sessions and appearance](/oxidechat/en/account/profile)).
+
+## Good to know
+
+- The list shows 100 rows at a time. Click **Show more** to see further rows.
+- Changing the search, the language or **Edited only** resets the list to the first 100 rows.
+- You can't save an empty text.
+- If loading or saving fails, you see **Could not load translations** or **Could not save the translation**, and the reason if the server gives one.
+- A text that cannot be found shows its key instead of its words.
+- Each change and deletion is written to the audit log.
+- Only English and German exist.
+
+{/* OPEN: The UI has no delete or reset button, but the API has a delete endpoint (DELETE /api/v1/admin/i18n/translations/:id). Should the page document how to reset an edited text? */}

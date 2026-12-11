@@ -1,0 +1,108 @@
+---
+title: "Roles and permissions"
+description: "Create custom roles, choose what each role may do, and edit or delete them."
+---
+
+A role is a named set of permissions. You give roles to users, and a user can do everything the permissions of their roles allow. Use custom roles when the built-in roles are too broad or too narrow for a group of people, for example a support desk that may only view users.
+
+## Who can use it
+
+- **View roles and the permissions they grant** (`admin.roles.view`) shows the **Roles** tab in the settings and lets you open roles read-only.
+- **Create, change and delete roles** (`admin.roles.edit`) lets you create, edit and delete roles.
+
+Without `admin.roles.edit`, the **Create role** button and the delete buttons are hidden. Every role opens read-only.
+
+## Built-in roles
+
+OxideChat ships with the built-in roles `admin` and `user`. They show a lock icon and the **Built-in** badge.
+
+- You cannot rename or delete a built-in role.
+- You can change the permissions of a built-in role, within the rules below.
+
+## Create a role
+
+<Steps>
+  <Step title="Open the roles page">
+    Go to **Settings → Roles**.
+  </Step>
+  <Step title="Start a new role">
+    Click **Create role**.
+  </Step>
+  <Step title="Name the role">
+    Enter a **Name** of up to 50 characters. The name must be unique.
+  </Step>
+  <Step title="Choose permissions">
+    Tick the permissions under **Permissions**. They are grouped by area, such as **Users**, **Guardrails** or **Personal settings**. Each entry shows a description and the permission name.
+  </Step>
+  <Step title="Save">
+    Click **Save**. The role appears in the list with its permission count and **Users: 0**.
+  </Step>
+</Steps>
+
+The **Save** button stays disabled until the name is filled in.
+
+## Edit a role
+
+<Steps>
+  <Step title="Open the role">
+    In the list, click the pencil icon on the role. If you can only view the role, the icon is an eye.
+  </Step>
+  <Step title="Change name or permissions">
+    Rename the role (not possible for built-in roles) and tick or untick permissions.
+  </Step>
+  <Step title="Save">
+    Click **Save**. The change applies to everyone who has the role. Their permissions are updated.
+  </Step>
+</Steps>
+
+## Delete a role
+
+<Steps>
+  <Step title="Click the trash icon">
+    Click the trash icon on a custom role.
+  </Step>
+  <Step title="Confirm">
+    The dialog names the role and how many users lose it. Click **Delete**.
+  </Step>
+</Steps>
+
+<Warning>
+Deleting cannot be undone. Everyone who had the role loses its permissions immediately.
+</Warning>
+
+## Wildcard permissions
+
+Some permissions end in `.*`. They cover every permission below them, including ones added later:
+
+- `admin.*` is every admin permission. It is listed under **Full access**.
+- `settings.*` is every personal settings permission.
+- `admin.developer.*` is every developer gateway admin permission.
+
+When you tick a wildcard, the permissions it covers appear ticked and cannot be changed on their own. Permissions outside the wildcard stay editable.
+
+For the full list of permissions, see [Permissions](/oxidechat/en/reference/permissions).
+
+## Good to know
+
+- **You can only grant what you hold.** You can only add or remove permissions you hold yourself. Permissions you lack are disabled in the editor. If a role contains a permission you lack, you can only view it, not edit or delete it. The editor then shows "You can only grant or remove permissions you hold yourself."
+- **Lock-out protection.** At least one role must keep the permission to manage roles. If a change would leave nobody able to manage roles, OxideChat refuses it and shows "At least one role must keep the permission to manage roles." This applies to saving and deleting. A wildcard such as `admin.*` counts.
+- Each role in the list shows its permission count and how many users have it. Built-in roles are listed first.
+- Role names must be unique. A duplicate shows "A role with this name already exists."
+- Role changes are written to the audit log.
+- A user's roles are assigned on the user page. See [Users](/oxidechat/en/admin/users).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Permissions" href="/oxidechat/en/reference/permissions">
+    Every permission and what it allows.
+  </Card>
+  <Card title="Users" href="/oxidechat/en/admin/users">
+    Give roles to users.
+  </Card>
+  <Card title="Teams" href="/oxidechat/en/admin/teams">
+    Organise users into teams.
+  </Card>
+</CardGroup>
+
+{/* OPEN: Is the audit log viewable by admins in the UI, and where? */}

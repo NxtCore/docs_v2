@@ -1,0 +1,153 @@
+---
+title: "Playground, Modelle und Logs"
+description: "Testen Sie Modelle über das Gateway, sehen Sie, was Ihre API-Schlüssel aufrufen dürfen, und prüfen Sie jede Anfrage, die Sie gestellt haben."
+---
+
+Der Bereich **Entwickler** enthält vier Seiten für die Arbeit mit dem Gateway: **Playground**, um ein Modell zu testen und die Anfrage in Ihren Code zu kopieren, **Modelle**, um zu sehen, was Ihre Schlüssel aufrufen dürfen, **Anfragenprotokoll**, um vergangene Anfragen zu prüfen, und **Nutzung** für Trends bei Token und Kosten.
+
+## Wer kann es verwenden
+
+Alle, die den Bereich **Entwickler** öffnen können. Der **Playground** benötigt einen aktiven API-Schlüssel mit der Schreibberechtigung (`inference:write`). Schlüssel erstellen Sie unter [API-Schlüssel](/oxidechat/de/gateway/api-keys).
+
+## Eine Anfrage im Playground senden
+
+<Steps>
+  <Step title="Playground öffnen">
+    Gehen Sie zu **Entwickler → Playground**. Wenn Sie keinen aktiven Schlüssel mit der Schreibberechtigung haben, zeigt die Seite das an und bietet **Schlüssel erstellen** an.
+  </Step>
+  <Step title="Schlüssel auswählen">
+    Wählen Sie unter **API-Schlüssel** einen Schlüssel aus. Die Seite zeigt eine maskierte Version davon.
+  </Step>
+  <Step title="Geheimen Schlüssel eingeben">
+    Fügen Sie den vollständigen Schlüssel in **Geheimer Schlüssel** ein. Vollständige Schlüssel werden nur bei der Erstellung angezeigt. Das Geheimnis bleibt auf dieser Seite und wird nicht gespeichert. Sobald es akzeptiert wurde, zeigt die Seite **Geheimnis verfügbar, bis Sie diese Seite neu laden**. Klicken Sie auf **Vergessen**, um es zu entfernen.
+  </Step>
+  <Step title="Modell auswählen">
+    Wählen Sie unter **Modell** ein Modell aus. Die Liste enthält die Chat-Modelle, die das Team des Schlüssels freigibt.
+  </Step>
+  <Step title="Einstellungen anpassen (optional)">
+    Legen Sie einen **System-Prompt**, die **Temperatur** (0 bis 2) und **Max. Tokens** fest und schalten Sie **Antwort streamen** ein oder aus. Leere Zahlenfelder zeigen **Standard**.
+  </Step>
+  <Step title="Schreiben und senden">
+    Geben Sie Text unter **Nachricht** ein und klicken Sie auf **Senden** oder drücken Sie Ctrl+Enter (Cmd+Enter auf dem Mac). Während eine Antwort läuft, wird **Senden** zu **Stopp**.
+  </Step>
+</Steps>
+
+Unter jeder Antwort sehen Sie Zeit- und Nutzungsangaben: **Erstes Token**, **Gesamt**, die Token für Eingabe und Ausgabe sowie den Endgrund. Außerdem wird eine kurze Anfrage-ID angezeigt. Klicken Sie darauf, um die vollständige ID zu kopieren. Verwenden Sie **Neu generieren**, um die letzte Nachricht erneut auszuführen, oder **Wiederholen** nach einem Fehler. **Leeren** löscht die Unterhaltung.
+
+Liefert das Modell eine Begründung, erscheint sie in einem Block über der Antwort.
+
+### Anfrage in Ihren Code kopieren
+
+Öffnen Sie den Tab **Code** und wählen Sie curl, Python oder JavaScript. Das Snippet folgt den aktuellen Einstellungen und der Unterhaltung, einschließlich Ihrer Nachricht im Entwurf. Ersetzen Sie `YOUR_API_KEY` durch Ihren Schlüssel.
+
+### Anfrage prüfen
+
+Der Tab **Anfragedetails** zeigt das JSON der letzten Anfrage und die **Antwort-Header**. Er bleibt leer, bis Sie eine Anfrage senden.
+
+### Ein Modell von anderen Seiten öffnen
+
+Der Link **Im Playground öffnen** auf der Seite **Modelle** öffnet den Playground mit dem bereits ausgewählten Modell. Die Seite wählt einen Schlüssel, dessen Team das Modell freigibt.
+
+## Modelle durchsuchen
+
+Gehen Sie zu **Entwickler → Modelle**. Die Seite listet jedes Modell, das Ihre API-Schlüssel aufrufen können. Gateway-Modelle sind mit dem Badge **Gateway** markiert. Bei ihnen listet die Zelle mit dem Modellnamen die Aliasse statt der Modell-ID.
+
+<Steps>
+  <Step title="Suchen">
+    Geben Sie unter **Modelle suchen...** ein. Die Suche berücksichtigt Name, Modell-ID und Gateway-Aliasse.
+  </Step>
+  <Step title="Filtern">
+    Schränken Sie die Liste mit den Auswahlmenüs und den Funktionsschaltflächen ein (siehe unten).
+  </Step>
+  <Step title="Sortieren">
+    Klicken Sie auf eine Spaltenüberschrift (**Modell**, **Typ**, **Anbieter**, **Kontext**, **Eingabe**, **Ausgabe**), um zu sortieren. Klicken Sie erneut, um die Reihenfolge umzukehren.
+  </Step>
+</Steps>
+
+| Filter | Angezeigt, wenn | Funktion |
+| --- | --- | --- |
+| **Typ** | Mehr als ein Modelltyp vorhanden ist | Chat, Decisions, Embeddings, Bilder, Dokumentenlesen, Rerank, Text-to-Speech, System One, Speech-to-Text. |
+| **Nativer Endpunkt** | Mindestens ein Modell listet Endpunkte | Behält Modelle, die das Gateway auf dem gewählten Endpunkt 1:1 durchreicht. |
+| **Anbieter** | Mehr als ein Anbieter vorhanden ist | Behält Modelle, die dieser Anbieter bereitstellt. |
+| **Team** | Sie sind in mehr als einem Team | Behält Modelle, die dieses Team freigibt. |
+| **Gateway-Modelle**, **Tools**, **Reasoning**, **Bildeingabe**, **Bildausgabe** | Immer | Umschalter. Sind mehrere aktiv, muss ein Modell alle erfüllen. |
+
+Der Zähler rechts zeigt, wie viele Modelle passen. Die Liste lädt beim Scrollen weitere Zeilen nach.
+
+### Spalten
+
+- **Kontext** zeigt die Kontextlänge, zum Beispiel `128k` oder `1M`.
+- **Eingabe** und **Ausgabe** zeigen den Preis pro Million Token. Ein Bereich bedeutet, dass der Preis von der Länge des Prompts, der Service-Stufe oder der Tageszeit abhängt. Ein Strich bedeutet, dass der Wert unbekannt ist. Sondertarife zeigen eine Markierung neben dem Ausgabepreis.
+- **Endpunkte** zeigt, welche Gateway-Endpunkte das Modell annehmen. Ein Pfeilsymbol bedeutet **1:1 durchgereicht**. Ein Mischsymbol bedeutet **Umgewandelt**: Das Gateway übersetzt die Anfrage in das Format des Anbieters. Fahren Sie mit der Maus über ein Symbol, um die Liste zu sehen. Diese Spalte erscheint nur, wenn mindestens ein Modell Endpunkte hat.
+- **Funktionen** zeigt Symbole für die oben genannten Filter, auf die das Modell zutrifft.
+- Ein Chat-Modell, das Bilder ausgeben kann, zeigt neben seinem Typ außerdem ein Bildsymbol.
+
+Verwenden Sie am Ende einer Zeile **Modell-ID kopieren**, um die ID zu kopieren, oder **Im Playground öffnen** (nur Chat-Modelle).
+
+### Hinter einem Gateway-Modell prüfen
+
+Klicken Sie auf den Pfeil neben dem Namen eines Gateway-Modells. Die Zeile klappt auf und listet die dahinterstehenden Modelle in Fallback-Reihenfolge auf. Jeder Eintrag zeigt Name, ID und Anbieter. Ein Gateway-Modell gilt als bedient von den Anbietern seiner Ziele. Siehe [Gateway-Modelle](/oxidechat/de/gateway/gateway-models).
+
+## Anfrageprotokolle prüfen
+
+Gehen Sie zu **Entwickler → Anfragenprotokoll**. Die Seite listet jede Anfrage, die über das Gateway gestellt wurde. Prompts und Antworten werden nie gespeichert.
+
+Jede Zeile zeigt:
+
+| Spalte | Inhalt |
+| --- | --- |
+| **Zeit** | Wann die Anfrage eingegangen ist. |
+| **Anfrage-ID** | Die ersten 8 Zeichen. Klicken Sie darauf, um die vollständige ID zu kopieren. |
+| **Modell** | Das angefragte Modell, mit dem Badge **Gateway** für Gateway-Modelle. Darunter: der Anfragetyp (zum Beispiel Chat Completions oder Embeddings) und **Streaming**, falls verwendet. **Von einer Guardrail umgeleitet** erscheint, wenn eine Guardrail die Anfrage an ein anderes Modell geschickt hat. |
+| **Bedient von** | Das Modell, das tatsächlich geantwortet hat, und sein Anbieter. Bei einem Gateway-Modell kann das von **Modell** abweichen, etwa wenn ein Fallback übernommen hat. |
+| **API-Schlüssel** | Name des verwendeten Schlüssels. |
+| **Status** | Der HTTP-Statuscode oder **Erfolgreich** / **Fehlgeschlagen**. Darunter bei Fehlern der Fehlertyp, sonst der Endgrund (**Stopp**, **Längenlimit**, **Tool-Aufrufe**, **Inhaltsfilter**). |
+| **Latenz** | Gesamtzeit. |
+| **Erstes Token** | Zeit bis zum ersten Token. |
+| **Tokens** | Token für Eingabe / Ausgabe. |
+| **Kosten** | Kosten der Anfrage. |
+
+### Logs filtern
+
+Nutzen Sie **API-Schlüssel**, **Status** (**Erfolgreich** oder **Fehlgeschlagen**), **Fehlerart**, **Modell**, **Anbieter**, **Von** und **Bis**. **Team** ist ebenfalls verfügbar. Die Textfelder filtern, sobald Sie sie verlassen. Klicken Sie auf **Aktualisieren**, um neu zu laden. Die Tabelle hat die Schaltflächen **Vorherige** und **Nächste**.
+
+Fehlerarten: **Authentifizierung**, **Budget überschritten**, **Von einer Guardrail blockiert**, **Interner Fehler**, **Unterbrochen**, **Modellzugriff**, **Ratenbegrenzt**, **Anbieterfehler**.
+
+### Service-Schlüssel anzeigen
+
+Wenn Sie ein Team verwalten, bietet **Anzeigen** für jedes solche Team **Meine Anfragen** und **Service-Schlüssel von {team}** an. Die Service-Schlüssel-Ansicht listet Anfragen, die mit den Service-Schlüsseln des Teams gestellt wurden. Der Filter **Team** ist dort ausgeblendet, und der Schlüsselfilter listet nur die Service-Schlüssel dieses Teams.
+
+### Exportieren
+
+Klicken Sie auf **CSV exportieren** oder **JSON exportieren**, um die Logs herunterzuladen, die zu den aktuellen Filtern passen. Die Datei heißt `request-logs-<date>`.
+
+### Aufbewahrung festlegen
+
+Wählen Sie unter **Aufbewahrung** 7, 14, 30, 90 oder 365 Tage. Logs, die älter sind, werden automatisch gelöscht. Die Seite zeigt **Aufbewahrung gespeichert**, wenn es funktioniert hat.
+
+<Warning>
+  Log-Einträge, die älter als die Aufbewahrungsfrist sind, werden automatisch gelöscht und können nicht wiederhergestellt werden. Exportieren Sie sie vorher, wenn Sie sie benötigen.
+</Warning>
+
+## Ihre Nutzung prüfen
+
+Gehen Sie zu **Entwickler → Nutzung**. Die Seite trägt den Titel **Meine Nutzung** und zeigt Trends bei Token und Kosten für Ihre eigenen Anfragen. Wählen Sie oben einen Zeitraum. Drei Tabs gliedern die Daten: **Übersicht**, **Trends** und **Erkunden**.
+
+## Gut zu wissen
+
+- Der Playground sendet Anfragen über das echte Gateway.
+- Wenn Ihre Teams keine Modelle freigeben, zeigt die Seite **Modelle** **Dieses Team gewährt keine Modelle**. Wenn Sie in keinem Team sind, steht dort **Sie sind in keinem Team Mitglied.**
+- Wenn die Seite nicht lädt, erscheint ein Fehler mit **Aktualisieren**.
+
+## Siehe auch
+
+<CardGroup cols={2}>
+  <Card title="API-Schlüssel" href="/oxidechat/de/gateway/api-keys">Erstellen und verwalten Sie die Schlüssel, die der Playground verwendet.</Card>
+  <Card title="Gateway-Modelle" href="/oxidechat/de/gateway/gateway-models">Wie Gateway-Modelle und Fallbacks funktionieren.</Card>
+  <Card title="Gateway-Übersicht" href="/oxidechat/de/gateway/overview">Was das Gateway bietet.</Card>
+  <Card title="Nutzung" href="/oxidechat/de/account/usage">Ihre Nutzung im Kontobereich.</Card>
+</CardGroup>
+
+{/* OPEN: Which Developer menu entries are visible to which roles or permissions? The page sources show no permission checks. */}
+{/* OPEN: What do the Overview, Trends and Explore tabs on the Usage page show in detail? Only their names are visible from these sources. */}
+{/* OPEN: Do Playground requests count against budgets and rate limits, and do they appear in the request logs? The sources do not say. */}

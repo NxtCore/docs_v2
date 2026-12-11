@@ -1,0 +1,130 @@
+---
+title: "Presets erstellen und teilen"
+description: "Speichern Sie ein Modell mit eigenen Anweisungen, Parametern, Tools und Startern, und teilen Sie es mit Ihrem Team oder der gesamten Organisation."
+---
+
+Ein Preset ist ein Modell mit eigenen Anweisungen, Parametern, Tools und Gesprächsstartern. Es erscheint in der Modellauswahl unter einem eigenen Namen. Verwenden Sie Presets, um eine Konfiguration, die Ihnen gefällt, wiederzuverwenden, oder um einem Team dieselbe Konfiguration bereitzustellen.
+
+## Wer kann es verwenden
+
+Jeder kann Presets verwenden, die mit ihm geteilt wurden. Um eigene Presets anzulegen, benötigen Sie **Eigene Presets anlegen und verwalten** (`settings.presets.edit`). Ein Team-Preset anzulegen setzt außerdem voraus, dass Sie Team-Admin dieses Teams sind. Ein Organisations-Preset anzulegen erfordert **Installations-Presets verwalten und jedes Preset umbenennen oder deaktivieren** (`admin.presets.edit`). Die Bereiche, in denen Sie anlegen können, sind die, die die App beim Anlegen eines Presets anbietet.
+
+Eine Freigabe gewährt niemals Zugriff auf das Basismodell. Personen sehen ein Preset nur, wenn sie das zugehörige Modell verwenden dürfen.
+
+## Ein Preset erstellen
+
+<Steps>
+  <Step title="Die Presets-Seite öffnen">
+    Gehen Sie zu **Einstellungen → Presets**. Wählen Sie den Tab, in dem Sie anlegen möchten: **Meine** für ein persönliches Preset, **Team** für ein Team-Preset, **Organisation** für ein Organisations-Preset. Die Tabs **Team** und **Organisation** werden nur angezeigt, wenn Sie dort anlegen dürfen oder solche Presets bereits existieren.
+  </Step>
+  <Step title="Auf „Preset erstellen“ klicken">
+    Die Schaltfläche wird nur auf Tabs angezeigt, in denen Sie anlegen dürfen. Sie können auch aus einem Chat heraus starten: Öffnen Sie die Modellauswahl und klicken Sie unten auf **Als Preset speichern**. Dadurch werden das aktuelle Modell, die Parameter, das Reasoning und die Tools in ein Preset übernommen.
+  </Step>
+  <Step title="Allgemeine Informationen ausfüllen">
+    Geben Sie einen **Name** ein. Die **Preset-ID** wird aus dem Namen übernommen; Sie können sie ändern. Ein Häkchen zeigt, dass die ID frei ist. Wählen Sie ein **Basismodell**. Optional können Sie eine **Beschreibung** (wird angezeigt, wenn ein neuer Chat beginnt) und ein **Icon** hinzufügen und **Als Subagent nutzbar** aktivieren, damit Chat-Modelle Aufgaben an dieses Preset übergeben können.
+  </Step>
+  <Step title="Den Besitzer festlegen">
+    Wählen Sie auf dem Tab **Freigabe** **Persönlich**, eines Ihrer Teams oder die Organisation. Der Besitzer verwaltet das Preset; dies lässt sich später nicht ändern.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**. Sie sehen **Preset gespeichert**, und das Preset öffnet sich zur weiteren Bearbeitung.
+  </Step>
+</Steps>
+
+Das Preset erscheint danach unter seinem Namen in der Modellauswahl, auf dem Tab **Presets**.
+
+## Das Preset einrichten
+
+Jeder Tab des Editors legt einen Teil fest.
+
+| Tab | Was er macht |
+| --- | --- |
+| **Allgemeine Informationen** | Name, ID, Basismodell, Beschreibung, Icon, **Aktiviert**, **Als Subagent nutzbar**. |
+| **Stufen** | Optional. Siehe [Stufen hinzufügen](#stufen-hinzufügen). |
+| **Freigabe** | Wer das Preset verwenden oder bearbeiten kann. |
+| **Anweisungen** | Text, der vor jedem Gespräch an das Modell gesendet wird, nach allen Anweisungen, die der Administrator für das Modell festgelegt hat. **Anweisungen für Nutzer sichtbar** erlaubt Personen, die das Preset verwenden, die Anweisungen im Chat zu lesen. |
+| **Parameter** | Sampling-Einstellungen und Reasoning. |
+| **Tools** | Tools, die beim Auswählen des Presets aktiviert werden. **Tools sperren** sorgt dafür, dass Chats mit dem Preset genau diese Tools verwenden, ohne sie zu ändern. Tools gelten nur im Web-Chat. |
+| **Wissen** | Wissensdatenbanken, die Chats mit dem Preset durchsuchen dürfen. Der Tab wird nur angezeigt, wenn Wissen aktiviert ist. |
+| **Starter** | Bis zu vier Prompts, die als Schaltflächen angezeigt werden, wenn ein neuer Chat mit dem Preset beginnt. |
+
+Die **Preset-ID** ist das, was Apps über die API als Modell senden, zum Beispiel `presets/team/reviewer`. Verwenden Sie Kleinbuchstaben, Ziffern und Bindestriche sowie Schrägstriche, um Presets zu gruppieren. Der Editor zeigt eine fertige Anfrage zum Kopieren an.
+
+<Note>
+  Wenn Sie auf dem Tab **Wissen** eine Wissensdatenbank auswählen, wird auch das Wissens-Tool aktiviert. Eine Wissensdatenbank anzuhängen gewährt niemandem Zugriff: Jede Person durchsucht nur die Wissensdatenbanken, die mit ihr geteilt wurden. Eine Wissensdatenbank, die Sie nicht sehen können, wird als **Eine Wissensdatenbank, die nicht mit dir geteilt ist** mit einer Schaltfläche **Entfernen** angezeigt.
+</Note>
+
+## Stufen hinzufügen
+
+Stufen ermöglichen es Personen, den Schwierigkeitsgrad einer Aufgabe zu wählen, statt ein Modell auszuwählen. Jede Stufe läuft mit ihrem eigenen Modell und Reasoning. Anweisungen, Tools und Starter gelten auf jeder Stufe.
+
+<Steps>
+  <Step title="Den Tab Stufen öffnen">
+    Ein leeres Preset läuft immer mit seinem Basismodell.
+  </Step>
+  <Step title="Auf „Stufen hinzufügen“ klicken">
+    Das Preset startet mit zwei Stufen, **Niedrig** und **Hoch**. Klicken Sie auf **Stufe hinzufügen** für weitere und auf **Stufe entfernen**, um eine zu löschen. Ein Preset mit Stufen benötigt mindestens zwei.
+  </Step>
+  <Step title="Jede Stufe einrichten">
+    Wählen Sie für jede Stufe ein **Modell**. Optional können Sie **Reasoning**, eine **Bezeichnung**, einen **Hinweis** und einen **Stufenschlüssel** festlegen (Kleinbuchstaben, Ziffern und Bindestriche; jeder Schlüssel nur einmal). Markieren Sie eine Stufe als **Standard**. Ziehen Sie Stufen oder verwenden Sie **Nach oben** und **Nach unten**, um sie neu anzuordnen.
+  </Step>
+  <Step title="Speichern">
+    Auf **Allgemeine Informationen** wird das Basismodell nun durch die Stufen bestimmt. Das Modell der Standardstufe wird verwendet, wenn keine Stufe ausgewählt ist.
+  </Step>
+</Steps>
+
+Im Chat wählen Personen eine Stufe neben dem Modell. Über die API rufen Sie `presets/<ID>:<stufenschlüssel>` auf; die Preset-ID allein verwendet die Standardstufe. Zugriff und Budgets richten sich nach dem Modell der gewählten Stufe. Klicken Sie auf **Alle Stufen entfernen**, um zu einem einzigen Basismodell zurückzukehren. Änderungen erscheinen im Chat-Eingabefeld ohne Neuladen.
+
+## Ein Preset teilen
+
+Nur der Besitzer teilt ein Preset. Öffnen Sie den Tab **Freigabe** eines gespeicherten Presets und fügen Sie Personen mit **Zuweisen** hinzu.
+
+- **Alle** (organisationsweit): Jeder Benutzer kann es verwenden. Nur Installations-Admins können so teilen.
+- **Teams**, mit denen Sie teilen dürfen.
+- **Einzelne Benutzer**. Dafür benötigen Sie die Berechtigung, Benutzer anzuzeigen. Ohne sie sehen Sie einen Hinweis und können weiterhin mit Teams oder allen teilen.
+
+Legen Sie für jede Person oder jedes Team die Rolle fest:
+
+- **Kann nutzen**: Sie können das Preset im Chat und über ihre API-Schlüssel verwenden, aber nicht ändern.
+- **Kann bearbeiten**: Sie können es außerdem ändern, aber nicht löschen oder teilen.
+
+Das Abzeichen oben rechts im Editor zeigt, mit wem das Preset geteilt ist, und wie viele weitere Personen es sehen.
+
+## Geteilte Presets finden
+
+Presets, die andere mit Ihnen geteilt haben, erscheinen auf dem Tab **Mit mir geteilt** unter **Einstellungen → Presets**. Team-Presets Ihrer Teams werden unter **Team** angezeigt. Wenn Sie ein Preset nicht bearbeiten können, können Sie es trotzdem verwenden und mit **Ansehen** öffnen. Die Seite weist darauf hin, dass nur die Admins dieser Presets sie ändern können.
+
+## Ihre Presets verwalten
+
+In der Liste zeigt jedes Preset sein Icon, seinen Namen, sein Basismodell und seine ID. Ein Abzeichen kennzeichnet Team- oder geteilte Presets. Klicken Sie auf die ID, um sie zu kopieren. Mit dem Schalter **Aktiviert** deaktivieren Sie ein Preset, ohne es zu löschen. Deaktivierte Presets bleiben gespeichert, können aber nicht ausgewählt werden.
+
+Öffnen Sie das Aktionsmenü für:
+
+- **Bearbeiten** (oder **Ansehen**, wenn Sie nicht bearbeiten können).
+- **Duplizieren nach …**: Öffnet ein neues Preset mit kopierten Einstellungen und dem Namen `{name} (copy)`. Wählen Sie den Besitzer auf dem Tab **Freigabe**.
+- **Löschen**: Nur für Presets, die Sie verwalten. Bestehende Chats behalten ihren Verlauf und laufen mit dem Basismodell weiter. Die Preset-ID wird wieder frei.
+
+## Gut zu wissen
+
+- Die Preset-ID ist über alle Bereiche hinweg eindeutig. Wenn Sie eine ID ändern, funktionieren Apps, die das Preset über die alte ID aufrufen, nicht mehr; der Editor warnt Sie.
+- Der Anbietername **Presets** ist reserviert.
+- Ein Preset zeigt eine rote Markierung, wenn es nicht verwendet werden kann: **Kein Zugriff auf das Basismodell**, **Basismodell nicht verfügbar** oder **Deaktiviert**. Bei den ersten beiden wählen Sie ein anderes Basismodell, damit das Preset wieder verwendbar ist. Bei **Deaktiviert** schalten Sie das Preset mit dem Schalter **Aktiviert** wieder ein.
+- Wenn ein Administrator ein Preset deaktiviert, kann es nur ein Installations-Admin wieder aktivieren. Der Schalter **Aktiviert** ist für Sie gesperrt.
+- Wenn das Basismodell keine Tools aufrufen kann, warnt der Editor, dass die ausgewählten Tools nicht verwendet werden.
+- Geteilte Presets können nur Systemtools bündeln.
+- Wenn Sie einen Chat öffnen, dessen Preset gelöscht wurde, läuft er mit dem Basismodell weiter und zeigt einen Hinweis an.
+- Administratoren sehen alle Presets auf dem Tab **Alle Presets**. Siehe [Presets und Arenen](/oxidechat/de/admin/presets-and-arenas).
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Wissensdatenbanken" href="/oxidechat/de/workspace/knowledge-bases">
+    Erstellen Sie das Wissen, das Sie einem Preset anhängen.
+  </Card>
+  <Card title="Presets und Arenen (Admin)" href="/oxidechat/de/admin/presets-and-arenas">
+    Verwalten Sie alle Presets der Installation.
+  </Card>
+</CardGroup>
+
+{/* OPEN: The Parameters tab content comes from a shared model editor; which exact sampling labels should be listed here? */}
+{/* OPEN: "Single users" has no matching entry in glossary.tsv; "Einzelne Benutzer" is used as a placeholder. Confirm the German label. */}

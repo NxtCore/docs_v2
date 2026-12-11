@@ -49,6 +49,20 @@
                       "oxidechat/en/chat/presets",
                       "oxidechat/en/chat/arenas"
                     ]
+                  },
+                  {
+                    "group": "Your account",
+                    "pages": [
+                      "oxidechat/en/account/profile",
+                      "oxidechat/en/account/usage"
+                    ]
+                  },
+                  {
+                    "group": "Presets and knowledge",
+                    "pages": [
+                      "oxidechat/en/workspace/presets",
+                      "oxidechat/en/workspace/knowledge-bases"
+                    ]
                   }
                 ]
               },
@@ -56,9 +70,66 @@
                 "tab": "Administration",
                 "groups": [
                   {
+                    "group": "Administration",
+                    "pages": [
+                      "oxidechat/en/admin/first-setup",
+                      "oxidechat/en/admin/configuration",
+                      "oxidechat/en/admin/sign-in-providers",
+                      "oxidechat/en/admin/providers",
+                      "oxidechat/en/admin/models",
+                      "oxidechat/en/admin/model-pricing",
+                      "oxidechat/en/admin/provider-routing",
+                      "oxidechat/en/admin/users",
+                      "oxidechat/en/admin/teams",
+                      "oxidechat/en/admin/roles",
+                      "oxidechat/en/admin/budgets",
+                      "oxidechat/en/admin/analytics",
+                      "oxidechat/en/admin/tools",
+                      "oxidechat/en/admin/mcp-servers",
+                      "oxidechat/en/admin/knowledge-setup",
+                      "oxidechat/en/admin/external-knowledge",
+                      "oxidechat/en/admin/presets-and-arenas",
+                      "oxidechat/en/admin/guardrails",
+                      "oxidechat/en/admin/translations"
+                    ]
+                  },
+                  {
                     "group": "Reference",
                     "pages": [
                       "oxidechat/en/reference/permissions"
+                    ]
+                  }
+                ]
+              },
+              {
+                "tab": "API and gateway",
+                "groups": [
+                  {
+                    "group": "API and gateway",
+                    "pages": [
+                      "oxidechat/en/gateway/overview",
+                      "oxidechat/en/gateway/api-keys",
+                      "oxidechat/en/gateway/connect-clients",
+                      "oxidechat/en/gateway/chat-api",
+                      "oxidechat/en/gateway/anthropic-api",
+                      "oxidechat/en/gateway/media-api",
+                      "oxidechat/en/gateway/gateway-models",
+                      "oxidechat/en/gateway/playground-and-logs",
+                      "oxidechat/en/gateway/admin-controls"
+                    ]
+                  }
+                ]
+              },
+              {
+                "tab": "Self-hosting",
+                "groups": [
+                  {
+                    "group": "Self-hosting",
+                    "pages": [
+                      "oxidechat/en/self-hosting/docker",
+                      "oxidechat/en/self-hosting/configuration",
+                      "oxidechat/en/self-hosting/reverse-proxy",
+                      "oxidechat/en/self-hosting/backups"
                     ]
                   }
                 ]
@@ -92,6 +163,20 @@
                       "oxidechat/de/chat/presets",
                       "oxidechat/de/chat/arenas"
                     ]
+                  },
+                  {
+                    "group": "Ihr Konto",
+                    "pages": [
+                      "oxidechat/de/account/profile",
+                      "oxidechat/de/account/usage"
+                    ]
+                  },
+                  {
+                    "group": "Presets und Wissen",
+                    "pages": [
+                      "oxidechat/de/workspace/presets",
+                      "oxidechat/de/workspace/knowledge-bases"
+                    ]
                   }
                 ]
               },
@@ -99,9 +184,66 @@
                 "tab": "Administration",
                 "groups": [
                   {
+                    "group": "Administration",
+                    "pages": [
+                      "oxidechat/de/admin/first-setup",
+                      "oxidechat/de/admin/configuration",
+                      "oxidechat/de/admin/sign-in-providers",
+                      "oxidechat/de/admin/providers",
+                      "oxidechat/de/admin/models",
+                      "oxidechat/de/admin/model-pricing",
+                      "oxidechat/de/admin/provider-routing",
+                      "oxidechat/de/admin/users",
+                      "oxidechat/de/admin/teams",
+                      "oxidechat/de/admin/roles",
+                      "oxidechat/de/admin/budgets",
+                      "oxidechat/de/admin/analytics",
+                      "oxidechat/de/admin/tools",
+                      "oxidechat/de/admin/mcp-servers",
+                      "oxidechat/de/admin/knowledge-setup",
+                      "oxidechat/de/admin/external-knowledge",
+                      "oxidechat/de/admin/presets-and-arenas",
+                      "oxidechat/de/admin/guardrails",
+                      "oxidechat/de/admin/translations"
+                    ]
+                  },
+                  {
                     "group": "Referenz",
                     "pages": [
                       "oxidechat/de/reference/permissions"
+                    ]
+                  }
+                ]
+              },
+              {
+                "tab": "API und Gateway",
+                "groups": [
+                  {
+                    "group": "API und Gateway",
+                    "pages": [
+                      "oxidechat/de/gateway/overview",
+                      "oxidechat/de/gateway/api-keys",
+                      "oxidechat/de/gateway/connect-clients",
+                      "oxidechat/de/gateway/chat-api",
+                      "oxidechat/de/gateway/anthropic-api",
+                      "oxidechat/de/gateway/media-api",
+                      "oxidechat/de/gateway/gateway-models",
+                      "oxidechat/de/gateway/playground-and-logs",
+                      "oxidechat/de/gateway/admin-controls"
+                    ]
+                  }
+                ]
+              },
+              {
+                "tab": "Selbst hosten",
+                "groups": [
+                  {
+                    "group": "Selbst hosten",
+                    "pages": [
+                      "oxidechat/de/self-hosting/docker",
+                      "oxidechat/de/self-hosting/configuration",
+                      "oxidechat/de/self-hosting/reverse-proxy",
+                      "oxidechat/de/self-hosting/backups"
                     ]
                   }
                 ]

@@ -1,0 +1,171 @@
+---
+title: "Models"
+description: "Enable models, set their description, icon, system prompt and default parameters, and choose which teams may use them."
+---
+
+Models are the AI models your users pick in chat. Each model comes from a provider you have connected. Use this page to turn a model on or off, describe it for your users, give it a default system prompt and sampling parameters, and control which teams may use it.
+
+## Who can use it
+
+- **View AI providers and models** (`admin.providers.view`) opens the model list and each model's settings.
+- **Configure AI providers and models** (`admin.providers.edit`) lets you save changes, refresh provider options and remove a price override.
+- The **Access** tab needs **View teams** (`admin.teams.view`). Without it the tab is hidden. Changing access needs **Manage teams, their members and model access** (`admin.teams.edit`). With only view access the tab is read-only.
+
+## Find a model
+
+<Steps>
+  <Step title="Open the list">
+    Go to **Settings → Models**.
+  </Step>
+  <Step title="Search or filter">
+    Type in **Search models...**. The list updates shortly after you stop typing. Use the **Type** filter to show one kind of model: **Chat**, **Decisions**, **Embeddings**, **Images**, **Document reading**, **Rerank**, **Text to speech**, **System One** or **Speech to text**. **All types** shows everything.
+  </Step>
+  <Step title="Open a model">
+    Click a row. Each row shows the icon, the name, the type, the provider and model ID, and a badge: **Active** or **Disabled**.
+  </Step>
+</Steps>
+
+The list shows 20 models per page. If nothing matches, it shows **No models found.**
+
+## Enable or disable a model
+
+<Steps>
+  <Step title="Open the model">
+    Click the model in **Settings → Models**.
+  </Step>
+  <Step title="Open General Info">
+    Stay on the **General Info** tab.
+  </Step>
+  <Step title="Switch it">
+    Turn **Enable Model** on or off. It makes the model available to users.
+  </Step>
+  <Step title="Save">
+    Click **Save** in the bar that appears at the bottom.
+  </Step>
+</Steps>
+
+## Write a description and set a name and icon
+
+<Steps>
+  <Step title="Set the name">
+    On **General Info**, change **Display Name**. The **Model ID** field shows the provider and model ID. You can't edit it. The button next to it copies the model ID.
+  </Step>
+  <Step title="Write the description">
+    In **Description**, use the **Write** tab to type Markdown. Switch to **Preview** to check how it renders. An empty description shows **Nothing to preview**.
+  </Step>
+  <Step title="Choose an icon">
+    Under **Model Icon**, pick an image. Without one, the app shows the provider's icon, or a generic model icon.
+  </Step>
+  <Step title="Save">
+    Click **Save**.
+  </Step>
+</Steps>
+
+On the new-chat page, when a user selects this model, they see its icon and name with your description below. The description is shown as formatted Markdown.
+
+## Set the system prompt
+
+<Steps>
+  <Step title="Open the Core Prompt tab">
+    Click the **Core Prompt** tab.
+  </Step>
+  <Step title="Write the prompt">
+    Enter the text in **System Prompt**. It applies to every conversation with this model. A counter shows the length in characters.
+  </Step>
+  <Step title="Insert variables">
+    Click a placeholder under **Available Variables** to insert it where your cursor is. They are replaced when the prompt is sent to the model.
+  </Step>
+  <Step title="Save">
+    Click **Save**.
+  </Step>
+</Steps>
+
+| Variable | Replaced with |
+| --- | --- |
+| `{{user_name}}` | Username of the logged-in user |
+| `{{user_email}}` | Email address of the logged-in user |
+| `{{date}}` | Current UTC date (YYYY-MM-DD) |
+| `{{time}}` | Current UTC time (HH:MM) |
+| `{{datetime}}` | Current UTC date and time (YYYY-MM-DD HH:MM) |
+| `{{model_name}}` | Display name of the model |
+| `{{model_id}}` | Identifier string of the model |
+
+## Set default parameters
+
+On the **Parameters** tab, each parameter is a card with a toggle. Only enabled parameters are sent to the model. Disabled ones use the provider's defaults.
+
+<Steps>
+  <Step title="Open the Parameters tab">
+    Click **Parameters**.
+  </Step>
+  <Step title="Enable a parameter">
+    Turn on its card, then set the value with the slider, field or switch.
+  </Step>
+  <Step title="Save">
+    Click **Save**.
+  </Step>
+</Steps>
+
+| Group | Parameters | Value when you enable it |
+| --- | --- | --- |
+| **Core** | **Temperature** (0–2) | 0.7 |
+| | **Max Tokens** (256–128 000) | 4,096 |
+| **Token Sampling** | **Top P** (0–1) | 1 |
+| | **Top K** (1–500) | 40 |
+| **Penalties** | **Frequency Penalty** (−2 to +2) | 0 |
+| | **Presence Penalty** (−2 to +2) | 0 |
+| **Advanced** | **Seed** | 42 |
+| | **Stop Sequences**: type a string and press Enter | none |
+| | **Parallel Tool Calls** | on |
+| | **Log Probabilities** | off |
+| | **Top Logprobs** (0–20), shown only while **Log Probabilities** is on | 5 |
+
+The **Reasoning** group appears only when the model supports it:
+
+- **Reasoning Effort** is a list of the levels the model offers. It starts at the second level in the list, or the first if there's only one.
+- **Reasoning Token Budget** is a slider in steps of 1K tokens. The range comes from the model. If the model gives none, it is 1K to 32K.
+
+## Control which teams may use a model
+
+<Steps>
+  <Step title="Open the Access tab">
+    Click **Access**.
+  </Step>
+  <Step title="Assign teams">
+    Add the teams whose members may use this model, in chat and through the team's API keys.
+  </Step>
+  <Step title="Save">
+    Click **Save**.
+  </Step>
+</Steps>
+
+Teams that have all models, or the model's whole provider, show up on their own. Change that on the team. If no team has the model yet, the tab shows **No team has this model yet**.
+
+## Check provider options and prices
+
+The **Providers** tab lists the provider endpoints that can serve the model. For each one it shows the status (**Available**, **Unavailable** or **Unknown**), quantization, context, price (in/out per 1M tokens), latency, throughput and uptime.
+
+- The list loads the first time you open the tab. Click **Refresh** to fetch it again.
+- If the model is disabled for the configured API key, the tab shows **This model is disabled for the configured API key.**
+- The tab also holds the price override for the model. See [Model pricing](/oxidechat/en/admin/model-pricing).
+
+## Good to know
+
+- Changes apply only after you click **Save**. If you leave with unsaved changes, the app asks first under **Unsaved changes** (**Discard changes** or **Keep editing**).
+- Only the fields you changed are sent when you save.
+- Clearing a text field such as the description or system prompt removes the value.
+- If the model can't be loaded, the page shows **Model not found.**
+- The **Access** tab also loads the teams in your organisation. If that fails, you see an error and no teams to pick from.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Providers" href="/oxidechat/en/admin/providers">Connect providers and browse their model catalog.</Card>
+  <Card title="Model pricing" href="/oxidechat/en/admin/model-pricing">Override what a model is billed at.</Card>
+  <Card title="Teams" href="/oxidechat/en/admin/teams">Manage team members and model access.</Card>
+  <Card title="Presets and arenas" href="/oxidechat/en/admin/presets-and-arenas">Offer ready-made model setups.</Card>
+</CardGroup>
+
+{/* OPEN: The notes mention enabled tools and modalities per model, but the model settings sources show no such fields. Are they edited elsewhere (for example on the Presets page)? */}
+{/* OPEN: The Catalog tab (**Catalog**, search, "Disabled for this key") is on the provider page, not the model page. Should it be documented on admin/providers instead of here? */}
+{/* OPEN: How does a user add or remove teams in the Access picker (the control and its labels are not documented in the sources checked)? */}
