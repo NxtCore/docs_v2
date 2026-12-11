@@ -371,15 +371,38 @@
   "navbar": {
     "links": [
       {
+        "type": "github",
+        "href": "https://github.com/Henrik-3/omniference"
+      },
+      {
         "label": "Support",
         "href": "mailto:development@nxtcore.app"
       }
-    ]
+    ],
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/NxtCore/OxideChat"
+    }
   },
   "footer": {
     "socials": {
       "github": "https://github.com/NxtCore"
-    }
+    },
+    "links": [
+      {
+        "header": "Open Source",
+        "items": [
+          {
+            "label": "OxideChat on GitHub",
+            "href": "https://github.com/NxtCore/OxideChat"
+          },
+          {
+            "label": "Omniference on GitHub",
+            "href": "https://github.com/Henrik-3/omniference"
+          }
+        ]
+      }
+    ]
   },
   "fonts": {
     "heading": {
