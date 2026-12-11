@@ -1,0 +1,78 @@
+---
+title: "Berechtigungen"
+description: "Hier findest du alles wichtige zu den Berechtigungen auf der NxtCore Platform"
+---
+
+## Admin (One Time Token) Gruppe
+
+Diese Gruppe wird angelegt sobald ein "One Time Token" zur Aktivierung des Servers auf dem Dashboard genutzt wurde. \
+Der einzige Nutzer in dieser Gruppe ist derjenige, der den Token genutzt hat.\
+Er erhält automatisch die "Server Administrator" Berechtigung.
+
+***
+
+## Hierachie
+
+Wie auch auf Discord folgen die Berechtigungen im UI einer Hierachie.\
+Die Hierachie sieht wie folgt aus:
+
+1. Server Administrator
+2. Kategorie Berechtigung (links)
+3. Detail Berechtigung (rechts)
+
+### **Beispiel 1**:&#x20;
+
+<Frame><img src="/images/discord-bot/6qnE2MvL-image.png" alt="" /></Frame>
+
+Der User hat folgende Berechtigungen
+
+* Server Ansehen
+* **KEINE** Tickets ansehen, der Tab "Tickets" an der linken Sidebar ist ausgeblendet
+
+### Beispiel 2
+
+<Frame><img src="/images/discord-bot/ZHFdMSvO-image.png" alt="" /></Frame>
+
+Der User hat folgende Berechtigungen
+
+* Server Ansehen
+* **EINZELNE** Tickets in der Ticket Übersicht ansehen, ausschließlich vom Typ "**Ticket Typ #1**".&#x20;
+
+### **Beispiel 3**
+
+<Frame><img src="/images/discord-bot/WUUfY3ni-image.png" alt="" /></Frame>
+
+Der User hat folgende Berechtigungen:
+
+* Server Ansehen
+* **ALLE** Tickets in der Ticket Übersicht ansehen, unabhängig vom Ticket Typ
+
+***
+
+## Berechtigung Selector Farben
+
+Je nach Berechtigungskombinationen gibt es drei verschiedene Typen des Berechtigungs Selectors.\
+Anbei findet ihr eine Übersicht, inklusive Erklärung des jeweiligen Typs
+
+<Tabs>
+<Tab title="Inaktiv">
+
+<Frame><img src="/images/discord-bot/clW8Cq6u-image.png" alt="" /></Frame>
+
+Dieser Button ist inaktiv. Meist liegt diese daran, dass diese Berechtigung von einer anderen Berechtigung überschrieben wird.
+</Tab>
+
+<Tab title="Nein">
+
+<Frame><img src="/images/discord-bot/SNIYlc4P-image.png" alt="" /></Frame>
+
+Dieser Button repräsentiert den Wert "*false*". Alle Berechtigungen welche dieses Designs haben, vergeben die entsprechende Berechtigung **NICHT.**
+</Tab>
+
+<Tab title="Ja">
+
+<Frame><img src="/images/discord-bot/Qac7fx7O-image.png" alt="" /></Frame>
+
+Dieser Button repräsentiert den Wert "*true*". Alle Berechtigungen welche dieses Designs haben, vergeben die entsprechende Berechtigun&#x67;**.**
+</Tab>
+</Tabs>

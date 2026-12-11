@@ -253,6 +253,56 @@
         ]
       },
       {
+        "product": "Discord Bot",
+        "icon": "bot",
+        "description": "NxtCore Discord Bot",
+        "groups": [
+          {
+            "group": "Übersicht",
+            "pages": [
+              "discord-bot/index",
+              "discord-bot/editions",
+              "discord-bot/how-to-get-started",
+              "discord-bot/patchnotes",
+              "discord-bot/upcoming"
+            ]
+          },
+          {
+            "group": "Allgemeines",
+            "pages": [
+              "discord-bot/allgemeines/berechtigungen"
+            ]
+          },
+          {
+            "group": "Allgemeine Befehle",
+            "pages": [
+              "discord-bot/allgemeine-befehle/embed"
+            ]
+          },
+          {
+            "group": "Right Click Befehle",
+            "pages": [
+              "discord-bot/right-click-befehle/copy-embed",
+              "discord-bot/right-click-befehle/edit-embed",
+              "discord-bot/right-click-befehle/edit-links"
+            ]
+          },
+          {
+            "group": "Custom Plugins",
+            "pages": [
+              "discord-bot/custom-plugins/tes"
+            ]
+          },
+          {
+            "group": "Legal",
+            "pages": [
+              "discord-bot/legal/terms-of-service",
+              "discord-bot/legal/privacy-policy"
+            ]
+          }
+        ]
+      },
+      {
         "product": "Turnierplattform",
         "icon": "trophy",
         "hidden": true,

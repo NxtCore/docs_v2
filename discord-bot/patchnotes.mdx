@@ -1,0 +1,170 @@
+---
+title: "Patchnotes"
+description: "Hier findet ihr die komplette Update Historie, startend ab der NxtCore Version 3.0.0-a3 (Alpha 3)"
+---
+
+## v.3.6.0
+
+* Features
+  * Übersetzungen für Englisch hinzugefügt
+  * Dashboard neues Design
+* Fixes
+  * Kanäle wurden teilweise nicht korrekt von Open in Closed gemoved
+
+## v.3.4.1
+
+* Features
+  * WhiteList Funktionalität für TempVoices
+  * Erlaube das Ändern der Moderationsaktion beim erreichen des Penalty Limits (früher Ban, jetzt konfigurierbar)
+* Änderungen
+  * TempVoice Close & Open können nun belibeig oft geklickt werden (im Falle eines Ausfalls des Auto Move Systems zwischen den Kategorien)
+* Fix
+  * Bilder in Embeds werden nun für die Ticket & Custom Message Einstellungen korrekt übernommen
+
+## v3.0.1
+
+**Builds im Zeitraum von: 29.01.2024-heute**
+
+* Optimierungen
+  * Download Größe des Dashboards um ca. 45% reduziert
+* Fixes
+  * \[FIXED] Die Log API gibt eine unendliche Anzahl an Einträgen aus, welches zu einem Crash des Website Tabs im Browser führt
+  * \[FIXED] Bei einem Ticket Transform werden die Ersteller der User aus dem Ticket entfernt
+
+## v3.0.0
+
+**Builds im Zeitraum von: 21.01.2024-29.01.2024**
+
+NxtCore v3.0.0 Public Release
+
+* Fixes
+  * \[FIXED] Bei einem unbekannten User im `Members Tab auf dem Dashboard` wird eine schwarze Seite angezeigt
+  * \[FIXED] Temp Voice Kanäle werden nicht korrekt nach offen/geschlossen sortiert
+  * \[FIXED] Die Penalty Mute Zeit wird doppelt so hoch vergeben (bspw: 12h statt 6h)
+  * \[FIXED] Mit Penaltys kann gebannt werden ohne Berechtigung
+  * \[FIXED] Penaltys können über das Maximale Level hinaus gehen
+  * \[FIXED] Penalty Bans senden keine Ban Nachricht
+  * \[FIXED] Mutes werden unter gewissen Bedingungen nicht entfernt
+  * \[FIXED] Message Filter wird in Tickets angewendet
+  * \[FIXED] TempVoice Befehle Kick & Ban funktionieren nicht richtig
+  * \[FIXED] Mod Report werden nun im richtigen Channel angezeigt
+  * \[FIXED] Das Dashboard zeigt einen Blackscreen insofern der User Penaltys hat
+  * \[FIXED] `/report` in Kombination mit der `Penalty Erstellen` Aktion gibt "Keine Strafe angegeben" aus
+  * \[FIXED] `/penalty`gibt "Nicht Konfiguriert" unter speziellen Bedingungen aus
+
+## v3.0.0-b2
+
+**Builds im Zeitraum von: 07.01.2024-21.01.2024**
+
+* Fixes
+  * \[FIX] Message Filter Logs werden im Dashboard nun korrekt angezeigt
+  * \[FIX] Die Mobile Version des Dashboards wurde an einigen Stellen nochmals ausgebessert um UI Überschneidungen zu vermeiden
+  * \[FIX] In der Ticket Übersicht kann nun wieder ohne Crash nach Ticket Typen Sortiert werden
+* Updates
+  * AntiRaid/AntiNuke \[v.0.9.0]
+    * \[UPDATE] Konfiguriere das NxtCore AntiRaid
+  * Join Gate \[v.0.9.0]
+    * \[UPDATE] Lege Bedingungen fest welche User einhalten müssen um dem Server beitreten zu können.
+  * Mod IDs \[v1.0.1]
+    * \[UPDATE] Das UI wird nun alphabetisch nach Mod ID sortiert
+
+## v3.0.0-b1
+
+**Builds im Zeitraum von: 05.01.2024-07.01.2024**
+
+<Note>
+Endlich ist es soweit: Die NxtCore Open Beta startet. Der Bot + Backend wurden von vielen Debugging Tools aus der Alpha befreit, das UI an einigen Stellen nochmal leicht angepasst und kleine grafische Fehler ausgebessert.\
+Wir wünschen viel Spaß beim Testen ^^
+</Note>
+
+* Fixes
+  * \[FIX] Der Ticket Typ wird nun wieder korrekt in der Ticket Übersicht angezeigt.
+  * \[FIX] Permission Gruppen können nun korrekt gelöscht werden.
+  * \[FIX] User Icons werden nun bei Permissions und Ticket Historien korrekt mit dem Default Avatar ersetzt, sollte beim laden der eigentlichen Bilder ein Fehler auftreten.
+  * \[FIX] Custom Message Logs werden nun korrekt angezeigt und dem Filter hinzugefügt.
+  * \[FIX] Der **Log Typen Filter** wird nun nur noch angezeigt, wenn es Filterbare Möglichkeiten gibt.
+* Updates
+  * \[UPDATE] Log User Select wurde mit einem verbesserten User Picker ausgestattet.
+  * Message Filter \[v1.0.0]
+    * \[UPDATE] Neue Art und Weise wie Links erkannt werden
+
+***
+
+## v3.0.0-a8
+
+**Builds im Zeitraum von: 04.01.2024-05.01.2024**
+
+* Message Filter \[v0.9.0]
+  * \[UPDATE] Setze Einstellungen für den Message Filter
+
+***
+
+## v3.0.0-a7
+
+**Builds im Zeitraum von: 30.12.2023-heute**
+
+* Discord Permissions \[v.1.0.0]
+  * \[UPDATE] Setzte die Discord Berechtigungen für die einzelnen Befehle
+* Custom Messages \[v.1.0.0]
+  * \[UPDATE] Erstelle Custom Message Templates
+
+***
+
+## v3.0.0-a6
+
+**Builds im Zeitraum von: 27.12.2023-30.12.2023**
+
+* Permissions werden nun Platform Weit validiert/geprüft
+* Permission Gruppen \[v0.9.0]
+  * \[NEU] Bearbeiten, Erstellen, Löschen von Dashboard Permission Berechtigungen
+* Weiteres zu Berechtigungen findet ihr [hier](/discord-bot/allgemeines/berechtigungen)
+
+***
+
+## v3.0.0-a5
+
+**Builds im Zeitraum von: 25.12.2023-27.12.2023**
+
+* Mod ID Verwaltung \[v1.0.0]
+  * \[UPDATE] Fügt die Möglichkeit hinzu, neue Mod IDs für das Ticket System zu vergeben
+* Interne Member Notizen
+  * \[NEU] Notizen für spezifische User können nun über das Dashboard eingesehen, erstellt, editiert und gelöscht werden
+  * \[NEU] /internal\_note Befehl für Discord. Mit diesem können Notizen ausschließlich erstellt werden.
+* Penalty System \[v0.9.1]
+  * \[UPDATE] Der History Verlauf wird nun auch im Member Tab angezeigt
+  * \[UPDATE] Es können nun Time Ban und Bans als Level Ereignis eingetragen werden
+  * \[UPDATE] Penaltys können nun über das Dashboard entfernt werden
+  * \[UPDATE] Das Penalty Level kann nun auf dem Dashboard angepasst werden
+    * Wichtig: Die Anpassung ändert nur das Level selbst, Mutatoren werden aus Sicherheitsgründen nicht beachtet
+* Statistiken \[v0.1.0]
+  * \[UPDATE] Die Statistik Channel können nun wieder konfiguriert werden
+  * \[NEU] Steam Player Count Channel
+    * Ein ausgewählter Voice Channel kann nun den Player Count eines Steam Spieles anzeigen
+
+***
+
+## v3.0.0-a4
+
+#### Release aller Builds dieser Version:  21.09.2023-25.12.2023
+
+* TempVoice Version \[v1.0.0]
+  * \[NEU] Funktion zum Einladen von Usern via DM
+    * Diese können weiterhin joinen sollte der Channel geschlossen werden
+  * \[NEU] AutoSave
+    * Speichert Änderungen an einem TempVoice automatisch
+  * \[NEU] Ping Option
+    * Möglichkeit den User Pingen zu lassen sobald der Channel erstellt wurde
+  * \[NEU] Möglichkeit Teammitglieder pro TempVoice zu setzen
+* Penalty System \[v0.9.0]
+  * \[UPDATE] Erweiterte Einstellungen für das Penalty System
+    * Inklusive Mutatoren, selbsterstellbare Level etc.
+* \[FEHLERBEHEBUNG] das Delete Events bei den Rollen Logs werden nun korrekt angezeigt
+
+***
+
+## v3.0.0-a3
+
+#### Release aller Builds dieser Version:  12.09.2023 - 20.09.2023
+
+* Erstellung des Ticket Systems in v1.0.0
+* CI/CD Erstellung Part 1
