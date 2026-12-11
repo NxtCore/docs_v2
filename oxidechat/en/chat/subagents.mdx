@@ -1,0 +1,100 @@
+---
+title: "Subagents"
+description: "Let the chat model hand tasks to helpers that work in parallel, watch them, talk to them and stop them."
+---
+
+A subagent is a helper chat that the chat model starts for one task. Each subagent works in its own chat while the main chat keeps going. Use subagents when a request splits into independent parts, such as researching several topics at once.
+
+## Who can use it
+
+Subagents are available when the **Subagents** tool is turned on for the model you chat with and the model supports tools. An administrator sets this up. Subagents cannot start further subagents.
+
+## How subagents start
+
+You do not start a subagent yourself. The chat model decides to start one when it sees a task it can hand off.
+
+- The model writes the task for the subagent. A subagent cannot see your conversation, so the model puts everything it needs into the task.
+- Each subagent appears as a card in the main chat. The card shows the task and a status: **Working**, **Done**, **Failed**, **Stopped**, **Interrupted** or **Talked with you**.
+- The main model keeps working while subagents run. When a subagent finishes, its result goes back to the main model, which continues with the parts of your request that the result unblocks.
+- The model can pick a preset that is marked **Usable as subagent**, or a plain model. See [Presets](/oxidechat/en/chat/presets).
+- A subagent has the same knowledge sources as the main chat. Knowledge a subagent reads also restricts the main chat afterwards.
+- An administrator limits how many subagents run at once and how many one reply may start. If the model hits a limit, it gets an error and carries on without failing your reply.
+
+## Watch a subagent
+
+<Steps>
+  <Step title="Find the card">
+    Open the main chat. Subagent cards sit in the reply that started them. The sidebar also lists the subagents of the chat.
+  </Step>
+  <Step title="Open it">
+    Click the card. The subagent opens as its own chat, with its task and the line **Subagent of** pointing back to the main chat. While it works, the card shows what it does, such as **Writing the answer…**.
+  </Step>
+  <Step title="Go back">
+    Use the back control to return to the main chat.
+  </Step>
+</Steps>
+
+## Chat with a subagent
+
+<Steps>
+  <Step title="Open a finished subagent">
+    Click its card in the main chat.
+  </Step>
+  <Step title="Send a message">
+    Type in the composer and send. The subagent answers and keeps its earlier work.
+  </Step>
+</Steps>
+
+The subagent continues with the same model as its last turn. The next time you write in the main chat, the main model is told what you and the subagent said, as background information. It does not treat this as a request to act.
+
+The model can also send a finished subagent a follow-up message itself.
+
+## Stop a subagent
+
+<Steps>
+  <Step title="Open the running subagent">
+    Click its card.
+  </Step>
+  <Step title="Stop it">
+    Click the stop button in the composer. The status changes to **Stopped**, and the partial answer is kept.
+  </Step>
+</Steps>
+
+The main model can stop a subagent too. If you stop the main reply, its running subagents stop as well, and they get a short time to save what they have.
+
+## Choose the subagent model
+
+The model that runs a subagent is chosen in this order:
+
+1. The preset the main model picks for the subagent.
+2. A model the main model picks itself.
+3. The model you fix for this chat.
+4. The default subagent model your administrator sets.
+5. The model of the chat.
+
+To fix a model for one chat, use the **Subagent model** setting. The chat then shows **Subagents: {model}**. Choose **Auto** to let the main model choose again. When you fix a model, the main model can no longer pick one.
+
+If the model cannot be saved, you see **The subagent model could not be saved.**
+
+## Good to know
+
+- Subagent chats cannot be edited, forked or branched.
+- Subagent replies cannot be regenerated. Send a new message instead.
+- You cannot use arenas in a subagent chat.
+- You cannot send a message to a subagent while it works. Wait until it is done.
+- A result passed to the main model is cut at 16 KB.
+- A subagent that stops unexpectedly shows **Failed**.
+- If a reply is cut off while subagents still run, they show **Interrupted**. The main model is told about them and can continue them.
+- Subagents of a reply you edit or regenerate follow that reply's branch. Only the active branch shows its subagents.
+- Deleting the main chat deletes its subagent chats.
+- Each subagent request counts against your budget. If your administrator turned on generated titles, naming subagent chats counts too.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Tools" href="/oxidechat/en/chat/tools" />
+  <Card title="Presets" href="/oxidechat/en/chat/presets" />
+</CardGroup>
+
+{/* OPEN: Where exactly does a user set the **Subagent model** for a chat (which menu or control)? And what is the exact stop and back control labelled? The sources only show test IDs. */}
+{/* OPEN: Is a subagent request's cost billed to the user who wrote the message (the admin hint says so) — confirm this holds for follow-up chats the user drives in a subagent. */}

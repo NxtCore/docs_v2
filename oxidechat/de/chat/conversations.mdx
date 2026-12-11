@@ -1,0 +1,173 @@
+---
+title: "Chats und Nachrichten"
+description: "Starten Sie einen Chat, stoppen oder bearbeiten Sie eine Antwort, verzweigen Sie eine Unterhaltung und ordnen Sie Ihre Chats in Arbeitsbereichen."
+---
+
+Ein Chat ist eine Unterhaltung mit einem Modell. OxideChat speichert jede Nachricht, sodass Sie die Seite neu laden oder später zurückkehren und weitermachen können. Sie können eine Nachricht bearbeiten, eine neue Antwort anfordern oder in einen neuen Chat verzweigen, ohne das Original zu verlieren.
+
+## Einen Chat starten
+
+<Steps>
+  <Step title="Die Startseite öffnen">
+    Klicken Sie auf **Neuer Chat**. Die Startseite zeigt eine Begrüßung und das Nachrichtenfeld.
+  </Step>
+  <Step title="Ein Modell auswählen">
+    Öffnen Sie die Modellauswahl und suchen Sie mit **Modelle suchen...**. Siehe [Das Nachrichtenfeld](/oxidechat/de/chat/composer).
+  </Step>
+  <Step title="Eingeben und senden">
+    Geben Sie Ihre Nachricht ein und drücken Sie Enter. Drücken Sie Shift+Enter für einen Zeilenumbruch.
+  </Step>
+</Steps>
+
+Der Chat wird erstellt, sobald Sie die erste Nachricht senden. Er landet im ausgewählten Arbeitsbereich, und die Seite wechselt zum Chat. Die Antwort erscheint Wort für Wort, während das Modell sie schreibt. Wenn sie fertig ist, ist das Nachrichtenfeld für Ihre nächste Nachricht bereit.
+
+Wenn das Modell einen Fehler meldet, wird statt einer Antwort ein Fehler angezeigt, zum Beispiel **Die Anfrage an das Modell ist fehlgeschlagen. Versuchen Sie es erneut oder wählen Sie ein anderes Modell.** Ihr Text bleibt im Nachrichtenfeld, sodass Sie ihn erneut senden können.
+
+## Eine Antwort stoppen
+
+Während eine Antwort gestreamt wird, wird die Senden-Schaltfläche zur Schaltfläche **Stoppen**. Klicken Sie darauf. Der bis dahin geschriebene Text bleibt als Antwort erhalten. Wenn in einem Chat [Subagents](/oxidechat/de/chat/subagents) laufen, werden auch diese gestoppt.
+
+Wenn die Antwort nicht gestoppt werden kann, zeigt die App **Die Antwort konnte nicht gestoppt werden.**
+
+## Eine Antwort kopieren, neu generieren und verzweigen
+
+Bewegen Sie den Mauszeiger über eine Antwort, um ihre Aktionen zu sehen.
+
+| Aktion | Was sie bewirkt |
+| --- | --- |
+| **Nachricht kopieren** | Kopiert die Antwort in die Zwischenablage. |
+| **Antwort neu generieren** | Fordert vom Modell eine neue Antwort an. Die neue Antwort ist eine zweite Version derselben Antwort. |
+| **Neuen Chat abzweigen** | Öffnet einen neuen Chat, der an dieser Antwort weitergeht. |
+| Info-Symbol | Zeigt beim Darüberfahren **Nachrichtendetails** an: **Modell**, **Gesamtkosten**, **Eingabe-Tokens**, **Ausgabe-Tokens**, **Zeit bis zum ersten Token**, **Ausgabegeschwindigkeit** und **Abschlussgrund**. |
+
+**Abschlussgrund** ist einer der Werte **Abgeschlossen**, **Token-Limit erreicht**, **Tool-Aufrufe** oder **Inhaltsfilter**.
+
+## Eine Nachricht bearbeiten
+
+<Steps>
+  <Step title="Das Bearbeitungsfeld öffnen">
+    Bewegen Sie den Mauszeiger über eine Ihrer Nachrichten und klicken Sie auf **Nachricht bearbeiten**.
+  </Step>
+  <Step title="Den Text ändern">
+    Ändern Sie den Text Ihrer Nachricht.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern & abzweigen**. Das Modell antwortet auf den neuen Text.
+  </Step>
+</Steps>
+
+Ihre ursprüngliche Nachricht und deren Antwort werden nicht überschrieben. Die bearbeitete Nachricht wird zu einer neuen Version derselben Nachricht.
+
+## Zwischen Versionen wechseln
+
+Wenn eine Nachricht oder eine Antwort mehr als eine Version hat, erscheint darauf ein Zähler wie **2/2**. Verwenden Sie den Zähler, um zwischen den Versionen zu wechseln. Der Chat zeigt dann die Unterhaltung, die zu der gewählten Version gehört.
+
+Versionen entstehen, wenn Sie eine Antwort neu generieren oder eine bearbeitete Nachricht speichern.
+
+## In einen neuen Chat verzweigen
+
+Eine Verzweigung kopiert die Unterhaltung bis zu einer Nachricht in einen neuen Chat. So können Sie eine andere Richtung ausprobieren, während das Original unverändert bleibt.
+
+<Steps>
+  <Step title="Eine Nachricht auswählen">
+    Bewegen Sie den Mauszeiger über eine Nachricht und klicken Sie auf **Neuen Chat abzweigen**.
+  </Step>
+  <Step title="Im neuen Chat weitermachen">
+    Der neue Chat öffnet sich. Er hat denselben Titel wie das Original, liegt im selben Arbeitsbereich und behält dieselben Wissensquellen.
+  </Step>
+</Steps>
+
+- Eine Verzweigung aus einer Antwort kopiert die Unterhaltung bis einschließlich dieser Antwort.
+- Eine Verzweigung aus einer eigenen Nachricht kopiert alles davor. Ihre Nachricht wird in das Nachrichtenfeld gesetzt, damit Sie sie ändern und senden können.
+
+## Chat-Titel
+
+Ein neuer Chat hat noch keinen Titel und wird als **Neuer Chat** angezeigt. Es gibt zwei Wege, einen Titel zu bekommen:
+
+- Ein Administrator kann automatische Titel aktivieren. Nach der ersten Antwort bittet OxideChat ein Modell um einen kurzen Titel mit höchstens sechs Wörtern in der Sprache Ihrer Nachricht. Der Titel erscheint kurz darauf in der Chat-Liste. Er wird nur gesetzt, wenn der Chat noch keinen Titel hat.
+- Sie können selbst einen Titel mit **Umbenennen** festlegen.
+
+Automatische Titel werden über Ihr eigenes Budget abgerechnet. Ist Ihr Budget aufgebraucht oder schlägt die Titelanfrage fehl, bleibt der Chat ohne Titel.
+
+## Einen Chat verwalten
+
+Öffnen Sie das Kontextmenü eines Chats in der Chat-Liste.
+
+| Eintrag | Was er bewirkt |
+| --- | --- |
+| **Anheften** / **Lösen** | Verschiebt den Chat in die Gruppe **Angeheftet** bzw. zurück. |
+| **Umbenennen** | Fragt **Neuen Titel eingeben:** ab und speichert Ihren Titel. |
+| **Verschieben nach...** | Verschiebt den Chat in einen anderen Arbeitsbereich. |
+| **Archivieren** / **Aus Archiv entnehmen** | Blendet den Chat aus der Liste aus bzw. holt ihn zurück. |
+| **Exportieren** | Exportiert den Chat. |
+| **Löschen** | Löscht den Chat, nachdem Sie bestätigt haben. |
+
+Die Liste gruppiert Chats nach ihrer letzten Aktivität: **Angeheftet**, **Heute**, **Gestern**, **Letzte 7 Tage**, **Letzte 30 Tage** und **Älter**.
+
+<Warning>
+**Löschen** entfernt den Chat endgültig. Die App fragt: **Möchten Sie diesen Chat wirklich löschen? Dies kann nicht rückgängig gemacht werden.**
+</Warning>
+
+## Arbeitsbereiche verwenden
+
+Ein Arbeitsbereich ist ein Ordner für Ihre Chats. Öffnen Sie **Arbeitsbereiche verwalten** in der Seitenleiste, um **Arbeitsbereiche** zu sehen. Hier können Sie Arbeitsbereiche anlegen, umbenennen, einfärben und löschen.
+
+<Steps>
+  <Step title="Einen Arbeitsbereich anlegen">
+    Geben Sie einen Namen in das Feld **Name des Arbeitsbereichs** ein, wählen Sie optional eine **Akzentfarbe** und klicken Sie auf **Arbeitsbereich erstellen**.
+  </Step>
+  <Step title="Einen Arbeitsbereich auswählen">
+    Verwenden Sie **Arbeitsbereich** in der Seitenleiste, um ihn auszuwählen. Neue Chats, die Sie starten, werden im ausgewählten Arbeitsbereich angelegt.
+  </Step>
+  <Step title="Den Standard ändern">
+    Klicken Sie auf das Stern-Symbol eines Arbeitsbereichs (sein Tooltip lautet **Als Standard festlegen**). Der aktuelle Standard trägt das Abzeichen **Standard**.
+  </Step>
+</Steps>
+
+Jeder Arbeitsbereich zeigt an, wie viele Chats er enthält, zum Beispiel **3 Chats**.
+
+### Einen Arbeitsbereich löschen
+
+Wenn Sie einen Arbeitsbereich löschen, entscheiden Sie, was mit seinen Chats passiert. Der Dialog sagt **Wählen Sie, was mit den Chats in "{name}" passiert.**
+
+- **Chats in einen anderen Arbeitsbereich verschieben**: Wählen Sie das Ziel unter **Verschieben nach**.
+- **Chats archivieren**
+- **Chats endgültig löschen**
+
+Der Standard-Arbeitsbereich kann nicht gelöscht werden. Die App zeigt **Der Standard-Arbeitsbereich kann nicht gelöscht werden.**
+
+## Blockierte und umgeleitete Nachrichten
+
+Ein Administrator kann Sicherheitsregeln festlegen, die Ihre Nachricht prüfen, bevor sie ein Modell erreicht. Siehe [Guardrails](/oxidechat/de/admin/guardrails).
+
+- Wenn eine Regel Ihre Nachricht blockiert, zeigt die Antwort **Von einer Sicherheitsregel blockiert** und die Blockierungsmeldung, zum Beispiel **Diese Nachricht wurde von einer Sicherheitsregel blockiert.** Die Meldung kann mit **Grund: {reason}** enden. In einem bestehenden Chat bleibt Ihre Nachricht erhalten und ist mit **Von einer Sicherheitsregel blockiert** markiert, aber das Modell sieht sie nie. Auf der Startseite gelangt der blockierte Text zurück in das Nachrichtenfeld, und der leere Chat wird entfernt.
+- Wenn eine Regel Ihre Nachricht an ein anderes Modell weiterleitet, ist die Antwort mit **Von {model} beantwortet, weil eine Sicherheitsregel greift** markiert. Der Chat bleibt bei diesem Modell.
+
+## Gut zu wissen
+
+- Nachrichten und Antworten bleiben nach dem Neuladen der Seite erhalten.
+- Die Chats in Ihrer Liste sind nur für Sie sichtbar.
+- Einen Chat in einen Arbeitsbereich zu verschieben oder dort einen Chat anzulegen, funktioniert nur in Ihren eigenen Arbeitsbereichen.
+- Chats, die von einem Subagenten gestartet wurden, können nicht bearbeitet, neu generiert oder verzweigt werden. Öffnen Sie sie über die Navigation oben, die mit **Gestartet aus** beginnt.
+- Arena-Antworten können nicht neu generiert werden. Senden Sie stattdessen eine neue Nachricht.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Das Nachrichtenfeld" href="/oxidechat/de/chat/composer">
+    Modelle, Anhänge und Einstellungen für jede Nachricht.
+  </Card>
+  <Card title="Subagents" href="/oxidechat/de/chat/subagents">
+    Lassen Sie ein Modell Aufgaben an Hilfschats übergeben.
+  </Card>
+  <Card title="Arenen" href="/oxidechat/de/chat/arenas">
+    Antworten mehrerer Modelle vergleichen.
+  </Card>
+  <Card title="Guardrails" href="/oxidechat/de/admin/guardrails">
+    Sicherheitsregeln, die Nachrichten blockieren oder umleiten.
+  </Card>
+</CardGroup>
+
+{/* OPEN: How is the chat context menu (Pin/Rename/Move to.../Archive/Export/Delete) opened: right-click, or a "..." button in the chat list? The sources checked do not show the trigger. */}
+{/* OPEN: Does Export in the chat context menu export as file/Markdown/JSON? Not covered by the sources for this page. */}
+{/* OPEN: Can you edit a message in an arena chat while the round is still undecided, and can you switch versions then? The sources checked do not cover this. */}

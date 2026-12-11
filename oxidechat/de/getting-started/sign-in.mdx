@@ -1,0 +1,128 @@
+---
+title: "Anmelden und registrieren"
+description: "Melden Sie sich mit Ihrer E-Mail-Adresse und Ihrem Passwort oder einem Anmeldeanbieter bei OxideChat an oder erstellen Sie ein neues Konto."
+---
+
+Sie benötigen ein Konto, um OxideChat zu nutzen. Sie können sich mit Ihrer E-Mail-Adresse und Ihrem Passwort anmelden oder mit einem externen Anmeldeanbieter, sofern Ihr Administrator einen eingerichtet hat. Ist die Registrierung geöffnet, können Sie auch selbst ein Konto erstellen.
+
+## Mit E-Mail und Passwort anmelden
+
+<Steps>
+  <Step title="Die Anmeldeseite öffnen">
+    Rufen Sie `/auth/login` auf. Wenn Sie abgemeldet sind und eine andere Seite öffnen, schickt OxideChat Sie hierher.
+  </Step>
+  <Step title="E-Mail-Adresse eingeben">
+    Geben Sie Ihre E-Mail-Adresse in **E-Mail** ein.
+  </Step>
+  <Step title="Passwort eingeben">
+    Geben Sie Ihr Passwort in **Passwort** ein.
+  </Step>
+  <Step title="Auf Anmelden klicken">
+    Klicken Sie auf **Anmelden**. Die Schaltfläche zeigt **Anmeldung...**, während OxideChat Ihre Angaben prüft. Nach einer erfolgreichen Anmeldung landen Sie auf der Startseite.
+  </Step>
+</Steps>
+
+Wenn die E-Mail-Adresse oder das Passwort falsch ist, erscheint eine Fehlermeldung und Sie bleiben auf der Anmeldeseite.
+
+## Mit einem Anmeldeanbieter anmelden
+
+Wenn Ihr Administrator Anmeldeanbieter eingerichtet hat, zeigt die Anmeldeseite für jeden Anbieter eine Schaltfläche mit der Beschriftung **Weiter mit** und dem Namen des Anbieters. Unter den Schaltflächen sehen Sie **Oder weiter mit** und das Formular für E-Mail-Adresse und Passwort.
+
+<Steps>
+  <Step title="Die Schaltfläche des Anbieters anklicken">
+    Klicken Sie auf **Weiter mit** und den Namen des Anbieters. Sie gelangen auf die Seite des Anbieters.
+  </Step>
+  <Step title="Die Anmeldung beim Anbieter bestätigen">
+    Folgen Sie den Schritten des Anbieters. Wenn Sie fertig sind, kehren Sie zu OxideChat zurück und sind angemeldet.
+  </Step>
+</Steps>
+
+Was danach passiert, hängt von Ihrer E-Mail-Adresse beim Anbieter ab:
+
+- Wenn Sie sich schon einmal mit diesem Anbieter angemeldet haben, werden Sie beim selben Konto angemeldet.
+- Wenn OxideChat bereits ein Konto mit derselben E-Mail-Adresse hat, wird der Anbieter mit diesem Konto verknüpft und Sie werden angemeldet.
+- Wenn es kein Konto mit dieser E-Mail-Adresse gibt, erstellt OxideChat eines für Sie. Das funktioniert nur, wenn Ihr Administrator die Registrierung über diesen Anbieter erlaubt.
+
+Der Anbieter muss Ihre E-Mail-Adresse bestätigen. Andernfalls können Sie sich damit nicht anmelden, es sei denn, Ihr Administrator vertraut den E-Mail-Adressen des Anbieters.
+
+## Konto erstellen
+
+Sie können nur dann selbst ein Konto erstellen, wenn Ihr Administrator die Registrierung aktiviert hat. Ist sie aktiviert, zeigt die Anmeldeseite **Noch kein Konto?** mit einem Link **Registrieren**.
+
+<Steps>
+  <Step title="Die Registrierungsseite öffnen">
+    Klicken Sie auf der Anmeldeseite auf **Registrieren** oder rufen Sie `/auth/register` auf.
+  </Step>
+  <Step title="Ihre Angaben eingeben">
+    Füllen Sie **E-Mail**, **Benutzername**, **Passwort** und **Passwort bestätigen** aus.
+  </Step>
+  <Step title="Auf Konto erstellen klicken">
+    Klicken Sie auf **Konto erstellen**. Die Schaltfläche zeigt **Konto wird erstellt...**, während OxideChat Ihr Konto einrichtet. Sie sind angemeldet und landen auf der Startseite.
+  </Step>
+</Steps>
+
+Sie haben bereits ein Konto? Klicken Sie unter dem Formular auf **Anmelden**.
+
+Wenn Anmeldeanbieter eingerichtet sind, zeigt die Registrierungsseite auch die Schaltflächen der Anbieter.
+
+### Regeln für Benutzername und Passwort
+
+- Ihr Benutzername hat 3 bis 32 Zeichen. Sie können Buchstaben, Zahlen, Unterstriche und Bindestriche verwenden.
+- Ihr Passwort hat 8 bis 128 Zeichen. Es braucht mindestens einen Großbuchstaben, einen Kleinbuchstaben, eine Zahl und ein Sonderzeichen.
+- Eine Stärkeanzeige unter dem Passwortfeld zeigt, welche Anforderungen Sie erfüllen.
+- Ihre E-Mail-Adresse muss gültig sein und darf noch nicht registriert sein. Ihr Benutzername darf nicht bereits vergeben sein.
+
+Bevor etwas gesendet wird, prüft OxideChat, ob beide Passwörter übereinstimmen (**Passwörter stimmen nicht überein**) und ob das Passwort alle Anforderungen erfüllt.
+
+## Wenn die Registrierung deaktiviert ist
+
+Wenn Ihr Administrator die Registrierung deaktiviert hat:
+
+- Zeigt die Anmeldeseite den Link **Registrieren** nicht an.
+- Wenn Sie `/auth/register` aufrufen, schickt OxideChat Sie zurück zur Anmeldeseite.
+- Das Erstellen eines Kontos mit E-Mail-Adresse und Passwort schlägt mit **Die Registrierung ist auf dieser Installation deaktiviert** fehl.
+
+Bitten Sie Ihren Administrator um ein Konto. Anmeldeanbieter haben ihre eigene Einstellung für die Registrierung. Ein Anbieter kann auch dann neue Konten erstellen, wenn die Registrierung per E-Mail deaktiviert ist, sofern Ihr Administrator dies für diesen Anbieter erlaubt hat.
+
+## Wenn eine Anmeldung über einen Anbieter fehlschlägt
+
+Wenn bei der Anmeldung über einen Anbieter etwas schiefgeht, sehen Sie eine Fehlerseite mit zwei Schaltflächen: **Zurück zur Anmeldung** und **Zur Startseite**.
+
+| Titel | Bedeutung |
+| --- | --- |
+| **Authentifizierung fehlgeschlagen** | Die Anmeldung konnte nicht Ihrer Anfrage zugeordnet werden. Versuchen Sie es erneut. |
+| **Token-Fehler** | OxideChat konnte vom Anbieter kein Authentifizierungs-Token erhalten. Dieser Fehler erscheint auch, wenn Sie die Anmeldung beim Anbieter abbrechen. Versuchen Sie es erneut. |
+| **E-Mail nicht bestätigt** | Der Anbieter hat Ihre E-Mail-Adresse nicht bestätigt, daher können Sie sich damit nicht anmelden. |
+| **Registrierung nicht erlaubt** | Es gibt kein Konto für Ihre E-Mail-Adresse, und mit diesem Anbieter können keine neuen Konten erstellt werden. Bitten Sie einen Administrator um Zugang. |
+| **Benutzerinfo-Fehler** | OxideChat konnte Ihre Daten vom Anbieter nicht abrufen. Dieser Fehler erscheint auch, wenn der Anbieter keine E-Mail-Adresse übermittelt hat. |
+| **Fehler** | Ein anderes Problem. Versuchen Sie es erneut. |
+
+## Abmelden
+
+Klicken Sie in der Seitenleiste auf Ihren Namen und dann auf **Abmelden**. Sie kehren zur Anmeldeseite zurück. Wenn Sie eine Seite öffnen, die ein Konto erfordert, werden Sie erneut zur Anmeldung geschickt.
+
+## Gut zu wissen
+
+- Zu viele fehlgeschlagene Anmeldeversuche für dieselbe E-Mail-Adresse von demselben Ort aus führen zu **Zu viele Anfragen. Bitte versuchen Sie es später erneut.** Warten Sie, bevor Sie es erneut versuchen.
+- Konten, die über einen Anbieter erstellt wurden, haben möglicherweise kein Passwort. Wenn Sie sich nicht mit einem Passwort anmelden können, verwenden Sie die Schaltfläche des Anbieters.
+- Neue Konten, die Sie mit E-Mail-Adresse und Passwort erstellen, erhalten die Standardrolle für Benutzer.
+- Wenn OxideChat noch keine Benutzer hat, richtet der erste Besucher auf einer einmalig geöffneten Einrichtungsseite das Administratorkonto ein. Danach wird die Einrichtungsseite geschlossen. Siehe [Erste Einrichtung](/oxidechat/de/admin/first-setup).
+- Wenn OxideChat den Server nicht erreichen kann oder der Server einen Fehler zurückgibt, zeigt eine Anmeldung **Der Server startet, bitte warten…**. Warten Sie einen Moment und versuchen Sie es erneut.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Anmeldeanbieter" href="/oxidechat/de/admin/sign-in-providers">
+    Anmeldeanbieter einrichten (für Administratoren).
+  </Card>
+  <Card title="Erste Einrichtung" href="/oxidechat/de/admin/first-setup">
+    Das erste Administratorkonto erstellen.
+  </Card>
+</CardGroup>
+
+{/* OPEN: The sign-in lockout allows 10 failed attempts in 5 minutes per email and address; the app message is only "Too many requests". Should the page state the numbers? */}
+{/* OPEN: "Click your name in the sidebar, then Log out" comes from the e2e flow only; confirm the exact menu location. */}
+{/* OPEN: On a sign-in failure the callback returns an API error, not the error page, when the sign-in state does not match. Is **Authentication Failed** reachable for users at all? */}
+{/* OPEN: Accounts created through a provider get no "user" role in the sign-in code, unlike email sign-up. Confirm whether they get the standard role. */}
+{/* OPEN: Does a self-registered account only get the standard user role, and does it join a default team (the admin hint says so)? */}
+{/* OPEN: The login description text "Login with your favorite external provider" shows even when no provider is configured; is that intended? */}

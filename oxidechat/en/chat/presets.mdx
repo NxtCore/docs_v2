@@ -1,0 +1,80 @@
+---
+title: "Presets and levels"
+description: "Start a chat with a preset and switch its level to match how hard your task is."
+---
+
+A preset is a model with its own instructions, settings, tools and conversation starters. It appears in the model picker under its own name. Some presets also have levels: you choose how hard the task is, and the preset picks the model and reasoning for you.
+
+## Start a chat with a preset
+
+<Steps>
+  <Step title="Open the model picker">
+    Click the model selector. It shows the name of the selected model.
+  </Step>
+  <Step title="Switch to the presets tab">
+    Click **Presets**.
+  </Step>
+  <Step title="Pick a preset">
+    Click the preset. Its name now shows as the selected model. A preset with levels shows how many it has, for example "3 levels".
+  </Step>
+</Steps>
+
+If the preset has conversation starters, they appear as buttons when a new chat with it starts. Click one to send it right away as your first message. A preset can have up to four. The preset's description is also shown when a new chat starts.
+
+If you have no presets yet, the tab tells you to create one. See [Presets](/oxidechat/en/workspace/presets).
+
+## Change the level
+
+A preset with levels adds a level button in the composer. It shows the name of the current level.
+
+<Steps>
+  <Step title="Open the level button">
+    Click the level button. A panel opens with the current level, the model it uses and a slider.
+  </Step>
+  <Step title="Choose a level">
+    Click a point on the slider, or drag along it. Levels run from left to right.
+  </Step>
+  <Step title="Close the panel">
+    Press `Esc` or click outside the panel.
+  </Step>
+</Steps>
+
+The panel also shows a short hint for the current level, if the preset has one.
+
+### Use the keyboard
+
+Focus the selected point on the slider, then press the right or up arrow for the next level and the left or down arrow for the previous one. Unusable levels are skipped.
+
+### Go back to the default level
+
+When you are not on the preset's default level, a reset button appears in the panel. Click it to return to the default level. Its tooltip reads **Back to the default level**.
+
+## Level names
+
+A level shows the name the preset's author gave it. If it has no name, the built-in levels show as **Low**, **Medium**, **High** or **Max**. Any other level shows its key.
+
+## Good to know
+
+- Each message is answered with the model of the level you had selected when you sent it.
+- The level is saved with the chat. When you reload or reopen the chat, it comes back on the same level.
+- The level button is disabled while an answer is streaming.
+- A level you can't use is dimmed on the slider and is skipped when you drag or use the arrow keys. Hover over it to see why. The reason is **Budget reached**, **Base model unavailable**, **No access to the base model** or **Disabled**.
+- If the level of an existing chat is no longer available, the chat continues with another model and shows a notice.
+- If the author adds or removes levels in the preset editor, the level button appears or disappears without reloading the page. If you have no levels left, the button is gone.
+- Instructions, tools and starters apply at every level. Only the model and reasoning change.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Presets" href="/oxidechat/en/workspace/presets">
+    Create presets and add levels and starters.
+  </Card>
+  <Card title="Composer" href="/oxidechat/en/chat/composer">
+    Everything around the message box.
+  </Card>
+  <Card title="Arenas" href="/oxidechat/en/chat/arenas">
+    Compare models in a blind test.
+  </Card>
+</CardGroup>
+
+{/* OPEN: Where exactly does the model selector sit in the UI? The sources only show its name ("Select model" when no model is chosen) and not its position. The spec uses test IDs only. */}

@@ -1,0 +1,87 @@
+---
+title: "Werkzeuge nutzen"
+description: "Wählen Sie aus, welche Tools das Modell in einem Chat verwenden darf, und lesen Sie, wie Tool-Aufrufe in einer Antwort erscheinen."
+---
+
+Mit Tools kann das Modell mehr als nur Text schreiben, zum Beispiel einen verbundenen Dienst aufrufen. Sie wählen die Tools für Ihren Chat im Eingabefeld aus. Nur die Tools, die Sie auswählen, stehen dem Modell zur Verfügung.
+
+## Tools für einen Chat auswählen
+
+<Steps>
+  <Step title="Auswahl öffnen">
+    Klicken Sie auf die Schaltfläche mit dem Schraubenschlüssel im Eingabefeld. Eine Zahl daneben zeigt, wie viele Tools ausgewählt sind.
+  </Step>
+  <Step title="Ein Tool finden">
+    Geben Sie in **Tools suchen...** einen Begriff ein. Die Suche berücksichtigt Namen, Beschreibungen und die Funktionen innerhalb eines Tools. Tools sind nach Quelle gruppiert: Builtin, MCP, HTTP und WASM.
+  </Step>
+  <Step title="Tool auswählen">
+    Klicken Sie auf ein Tool, um es auszuwählen oder die Auswahl aufzuheben. Ein Häkchen zeigt an, dass es ausgewählt ist.
+  </Step>
+  <Step title="Einen ganzen MCP-Server auswählen">
+    Tools eines MCP-Servers stehen unter dem Namen des Servers, zusammen mit einer Anzahl wie 2/5. Klicken Sie auf das Kontrollkästchen in der Zeile des Servers, um alle seine Tools auszuwählen oder die Auswahl aufzuheben. Ein Strich bedeutet, dass nur einige ausgewählt sind. Klicken Sie auf die Zeile, um sie aufzuklappen, und wählen Sie einzelne Tools aus.
+  </Step>
+</Steps>
+
+Die Kopfzeile der Auswahl zeigt **{count} ausgewählt**. Unten stehen folgende Schaltflächen:
+
+- **Alle auswählen** wählt jedes Tool aus, das Sie verwenden können.
+- **Leeren** hebt Ihre Auswahl auf.
+- **Als Standard speichern** übernimmt die aktuelle Auswahl als Tools, mit denen neue Chats starten. Die Schaltfläche ist hervorgehoben, wenn Ihre Auswahl bereits Ihren Standardwerten entspricht.
+
+Wenn Sie keine Tools haben, zeigt die Auswahl **Keine Werkzeuge verfügbar** und **Füge einen MCP-Server oder ein Werkzeug hinzu, um zu starten.** Klicken Sie auf **MCP-Server verwalten…**, um einen hinzuzufügen.
+
+## Festlegen, welche Konten ein Chat verwenden darf
+
+Wenn Sie MCP-Server mit Konten verbunden haben, zeigt die Auswahl **MCP-Konten** mit einer Anzahl wie 2/3.
+
+<Steps>
+  <Step title="Kontoliste öffnen">
+    Klicken Sie unten in der Auswahl auf **MCP-Konten**.
+  </Step>
+  <Step title="Konten ein- oder ausschalten">
+    Verwenden Sie unter **In diesem Chat erlauben** den Schalter neben jedem Konto. Konten, die ausgeschaltet sind, werden in diesem Chat nicht verwendet.
+  </Step>
+  <Step title="Zurückgehen">
+    Klicken Sie auf den Zurück-Pfeil, um zu den Tools zurückzukehren. Klicken Sie auf **Konten verwalten**, um die Kontoeinstellungen zu öffnen.
+  </Step>
+</Steps>
+
+Ein Konto mit der Markierung **Erneut anmelden** muss erneut verbunden werden.
+
+## Tool-Aufrufe in einer Antwort lesen
+
+Wenn das Modell ein Tool verwendet, zeigt die Antwort einen Tool-Block. Er zeigt:
+
+- den Namen des Tools und seinen Status, zum Beispiel **Wird ausgeführt...**
+- wie lange es gedauert hat, zum Beispiel **Abgeschlossen in 420ms**
+- die **Argumente**, die das Modell gesendet hat
+- die **Ausgabe** oder einen **Fehler**
+
+Eine Antwort, die für die Ausführung von Tools anhält, hat den Endgrund **Tool-Aufrufe**.
+
+## Von einem Preset festgelegte Tools
+
+Manche Presets sperren ihre Tools. Wenn Sie ein solches Preset auswählen, zeigt die Auswahl **Die Tools legt das Preset {preset} fest.** Chats mit diesem Preset verwenden immer genau die Tools, die das Preset definiert, und Sie können sie nicht ändern.
+
+## Gut zu wissen
+
+- Wenn das Modell keine Tools verwenden kann, zeigt die Auswahl **Ausgewähltes Modell unterstützt keine Tools**.
+- **Als Standard speichern** behält Ihre aktuelle Auswahl für spätere Chats.
+- Welche Tools Sie sehen, hängt von Ihrem Konto ab. Wenn ein erwartetes Tool fehlt, wenden Sie sich an Ihren Administrator.
+
+## Weitere Informationen
+
+<CardGroup cols={2}>
+  <Card title="Das Eingabefeld" href="/oxidechat/de/chat/composer">
+    Alles Weitere im Nachrichtenfeld.
+  </Card>
+  <Card title="Eigene MCP-Server" href="/oxidechat/de/chat/mcp-servers">
+    Fügen Sie einen MCP-Server hinzu und melden Sie sich bei seinen Konten an.
+  </Card>
+</CardGroup>
+
+{/* OPEN: The sources I was given show no image generation tool. How does a user generate an image in chat (separate image model, built-in tool?) and how does the result appear? The only related labels are "Generated Image" and the error that no image was generated when a chat contains knowledge the image model may not see. */}
+{/* OPEN: With a locked preset, the picker code still calls the toggle on click. Does a click on a tool change nothing (as the locked-tools text says), or does it change the selection for the chat? Also: does a preset's tool selection still apply when the user picks a different model, and are admin-forced tools ever shown as selected in the picker? */}
+{/* OPEN: The labels Complete and Failed for a tool call's status are not in the glossary, and the tool block component was not in the sources. Confirm the status labels shown in a reply. Running..., Arguments, Output, Error and Completed in {ms}ms are from the app's translations. */}
+{/* OPEN: Does Save as defaults apply to new chats only, and is the finish reason Tool calls shown in a reply? Confirm both; the sources show the saved default_tools but not where new chats read them. */}
+{/* OPEN: The glossary gives the empty-state hint "Füge einen MCP-Server oder ein Werkzeug hinzu, um zu starten." in the informal form, while this page uses Sie. Confirm whether the German hint should match the app's wording or be changed to Sie. */}

@@ -1,0 +1,80 @@
+---
+title: "Presets und Stufen"
+description: "Starten Sie einen Chat mit einem Preset und wechseln Sie dessen Stufe, je nachdem, wie anspruchsvoll Ihre Aufgabe ist."
+---
+
+Ein Preset ist ein Modell mit eigenen Anweisungen, Einstellungen, Tools und Gesprächsstartern. Es erscheint in der Modellauswahl unter seinem eigenen Namen. Manche Presets haben außerdem Stufen: Sie wählen, wie anspruchsvoll die Aufgabe ist, und das Preset wählt für Sie das Modell und das Reasoning aus.
+
+## Einen Chat mit einem Preset starten
+
+<Steps>
+  <Step title="Modellauswahl öffnen">
+    Klicken Sie auf die Modellauswahl. Sie zeigt den Namen des ausgewählten Modells an.
+  </Step>
+  <Step title="Zum Tab Presets wechseln">
+    Klicken Sie auf **Presets**.
+  </Step>
+  <Step title="Ein Preset auswählen">
+    Klicken Sie auf das Preset. Sein Name wird nun als ausgewähltes Modell angezeigt. Ein Preset mit Stufen zeigt an, wie viele Stufen es hat, zum Beispiel „3 Stufen“.
+  </Step>
+</Steps>
+
+Wenn das Preset Gesprächsstarter hat, erscheinen sie als Schaltflächen, sobald ein neuer Chat damit beginnt. Klicken Sie auf eine, um sie sofort als Ihre erste Nachricht zu senden. Ein Preset kann bis zu vier Gesprächsstarter haben. Die Beschreibung des Presets wird ebenfalls angezeigt, wenn ein neuer Chat beginnt.
+
+Wenn Sie noch keine Presets haben, weist Sie der Tab darauf hin, eines zu erstellen. Siehe [Presets](/oxidechat/de/workspace/presets).
+
+## Stufe ändern
+
+Ein Preset mit Stufen fügt dem Composer eine Stufen-Schaltfläche hinzu. Sie zeigt den Namen der aktuellen Stufe an.
+
+<Steps>
+  <Step title="Stufen-Schaltfläche öffnen">
+    Klicken Sie auf die Stufen-Schaltfläche. Ein Panel öffnet sich mit der aktuellen Stufe, dem verwendeten Modell und einem Schieberegler.
+  </Step>
+  <Step title="Eine Stufe wählen">
+    Klicken Sie auf einen Punkt am Schieberegler oder ziehen Sie entlang des Reglers. Die Stufen verlaufen von links nach rechts.
+  </Step>
+  <Step title="Panel schließen">
+    Drücken Sie `Esc` oder klicken Sie außerhalb des Panels.
+  </Step>
+</Steps>
+
+Das Panel zeigt außerdem einen kurzen Hinweis zur aktuellen Stufe an, sofern das Preset einen hat.
+
+### Tastatur verwenden
+
+Fokussieren Sie den ausgewählten Punkt am Schieberegler und drücken Sie die Pfeiltaste nach rechts oder nach oben für die nächste Stufe bzw. nach links oder nach unten für die vorherige. Nicht verwendbare Stufen werden übersprungen.
+
+### Zur Standardstufe zurückkehren
+
+Wenn Sie nicht auf der Standardstufe des Presets sind, erscheint im Panel eine Schaltfläche zum Zurücksetzen. Klicken Sie darauf, um zur Standardstufe zurückzukehren. Ihr Tooltip lautet **Zurück zur Standardstufe**.
+
+## Stufennamen
+
+Eine Stufe zeigt den Namen, den der Autor des Presets ihr gegeben hat. Hat sie keinen Namen, werden die eingebauten Stufen als **Niedrig**, **Mittel**, **Hoch** oder **Maximal** angezeigt. Jede andere Stufe zeigt ihren Schlüssel.
+
+## Gut zu wissen
+
+- Jede Nachricht wird mit dem Modell der Stufe beantwortet, die Sie beim Senden ausgewählt hatten.
+- Die Stufe wird mit dem Chat gespeichert. Wenn Sie den Chat neu laden oder erneut öffnen, bleibt die Stufe dieselbe.
+- Die Stufen-Schaltfläche ist deaktiviert, während eine Antwort gestreamt wird.
+- Eine Stufe, die Sie nicht verwenden können, ist am Schieberegler abgeblendet und wird beim Ziehen oder mit den Pfeiltasten übersprungen. Fahren Sie mit dem Mauszeiger darüber, um den Grund zu sehen. Der Grund ist **Budget erreicht**, **Basismodell nicht verfügbar**, **Kein Zugriff auf das Basismodell** oder **Deaktiviert**.
+- Ist die Stufe eines bestehenden Chats nicht mehr verfügbar, setzt der Chat mit einem anderen Modell fort und zeigt einen Hinweis an.
+- Fügt der Autor im Preset-Editor Stufen hinzu oder entfernt sie, erscheint bzw. verschwindet die Stufen-Schaltfläche, ohne dass die Seite neu geladen wird. Sind keine Stufen mehr vorhanden, ist die Schaltfläche verschwunden.
+- Anweisungen, Tools und Gesprächsstarter gelten auf jeder Stufe. Nur das Modell und das Reasoning ändern sich.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Presets" href="/oxidechat/de/workspace/presets">
+    Erstellen Sie Presets und fügen Sie Stufen und Gesprächsstarter hinzu.
+  </Card>
+  <Card title="Composer" href="/oxidechat/de/chat/composer">
+    Alles rund um das Eingabefeld.
+  </Card>
+  <Card title="Arenas" href="/oxidechat/de/chat/arenas">
+    Vergleichen Sie Modelle in einem Blindtest.
+  </Card>
+</CardGroup>
+
+{/* OPEN: Where exactly does the model selector sit in the UI? The sources only show its name ("Select model" when no model is chosen) and not its position. The spec uses test IDs only. */}

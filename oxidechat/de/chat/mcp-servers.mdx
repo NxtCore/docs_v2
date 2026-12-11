@@ -1,0 +1,151 @@
+---
+title: "Eigene MCP-Server"
+description: "Fügen Sie eigene MCP-Server hinzu, melden Sie sich mit einem oder mehreren Konten bei ihnen an und legen Sie fest, welche Konten jeder Chat verwenden darf."
+---
+
+Ein MCP-Server gibt Ihren Chats zusätzliche Werkzeuge, zum Beispiel für eine Suche in einem anderen Dienst. Sie können eigene Server hinzufügen, auch Server, die auf Ihrem eigenen Computer laufen. Server, die eine Anmeldung verlangen, können Sie mit mehreren Konten verbinden, zum Beispiel mit einem geschäftlichen und einem privaten Konto.
+
+## Server hinzufügen
+
+<Steps>
+  <Step title="Server-Verwaltung öffnen">
+    Öffnen Sie im Eingabefeld die Werkzeugauswahl und klicken Sie auf **MCP-Server verwalten…**. Der Dialog **MCP-Server** öffnet sich.
+  </Step>
+  <Step title="Zur Serverliste wechseln">
+    Wenn Sie die Reiter **Konten** und **Server** sehen, klicken Sie auf **Server**.
+  </Step>
+  <Step title="Server hinzufügen klicken">
+    Klicken Sie auf **Server hinzufügen**.
+  </Step>
+  <Step title="Name und Adresse eingeben">
+    Füllen Sie **Name** (zum Beispiel „Mein MCP-Server“) und **Server-URL** (zum Beispiel `https://example.com/mcp`) aus. Der Server muss Streamable HTTP sprechen.
+  </Step>
+  <Step title="Bei Bedarf Header hinzufügen">
+    Öffnen Sie **Header (JSON)**, klicken Sie auf **Header hinzufügen** und geben Sie für jeden Header, den Ihr Server benötigt, einen **Header-Name** und einen **Header-Wert** ein, zum Beispiel ein Token. Lassen Sie den Bereich geschlossen, wenn Sie keinen Header benötigen.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Speichern**. **Speichern** bleibt deaktiviert, bis Name und Adresse ausgefüllt sind.
+  </Step>
+</Steps>
+
+Bei einem Server, der nicht auf Ihrem eigenen Computer läuft, zeigt das Formular außerdem den Schalter **Nutzer melden sich mit OAuth an**. Schalten Sie ihn ein, wenn sich jede Person mit ihrem eigenen Konto anmeldet. Unter **Client-Einstellungen** können Sie optional **Client-ID**, **Client-Secret** (wird angezeigt, sobald eine Client-ID eingegeben ist) und **Scopes** eintragen. Lassen Sie die Felder leer, damit sich OxideChat selbst registriert.
+
+Ist **Nutzer melden sich mit OAuth an** ausgeschaltet, verbindet sich OxideChat sofort und listet die Werkzeuge auf, die es unter dem Server findet. Ist der Schalter eingeschaltet, [verbinden Sie als Nächstes ein Konto](#mit-oauth-anmelden).
+
+## Einen Server auf Ihrem eigenen Computer nutzen
+
+Zeigt die Adresse auf Ihren eigenen Computer, spricht Ihr Browser direkt mit dem Server. Der Server von OxideChat verbindet sich nie damit. Das funktioniert für Adressen mit dem Host `localhost`, `127.0.0.1` oder einem Namen, der auf `.localhost` oder `.local` endet.
+
+<Steps>
+  <Step title="Server starten">
+    Starten Sie den MCP-Server auf Ihrem Computer.
+  </Step>
+  <Step title="Server hinzufügen">
+    Fügen Sie den Server wie oben beschrieben hinzu, mit seiner lokalen Adresse. Die OAuth-Einstellungen sind bei lokalen Adressen ausgeblendet.
+  </Step>
+  <Step title="Werkzeuge prüfen">
+    Nach dem Speichern erscheinen unter dem Server die Werkzeuge, die er anbietet.
+  </Step>
+</Steps>
+
+Klicken Sie bei einem Server auf die Aktualisieren-Schaltfläche (**Werkzeuge testen & finden**), um seine Werkzeuge erneut zu suchen, zum Beispiel nachdem Sie ihm ein Werkzeug hinzugefügt haben.
+
+<Note>
+  Ein lokaler Server muss laufen und Anfragen von der OxideChat-Seite erlauben (CORS). Andernfalls sehen Sie: „Lokaler MCP-Server nicht erreichbar. Läuft er, und erlaubt er Anfragen von dieser Seite (CORS)?“
+</Note>
+
+## Mit OAuth anmelden
+
+Manche Server verlangen eine Anmeldung. Jede Person verbindet ihr eigenes Konto. Der Dialog **MCP-Server** hat einen Reiter **Konten**, der jeden Server auflistet, der eine Anmeldung verlangt.
+
+<Steps>
+  <Step title="Konten öffnen">
+    Klicken Sie im Dialog **MCP-Server** auf den Reiter **Konten**.
+  </Step>
+  <Step title="Konto hinzufügen">
+    Klicken Sie unter dem Server auf **Konto hinzufügen**.
+  </Step>
+  <Step title="Konto benennen">
+    Geben Sie einen **Kontonamen** mit bis zu 50 Zeichen ein, zum Beispiel „Arbeit“.
+  </Step>
+  <Step title="Verbinden">
+    Klicken Sie auf **Verbinden**. Die Schaltfläche zeigt **Verbinden…** an, und Sie werden zur Anmeldeseite des Servers geleitet. Melden Sie sich dort an.
+  </Step>
+  <Step title="Zurückkehren">
+    Nach der Anmeldung kehren Sie zu der Seite zurück, auf der Sie begonnen haben, und sehen „Konto verbunden.“ Das Konto erscheint unter dem Server, mit dem Kontonamen, den der Server meldet.
+  </Step>
+</Steps>
+
+Wenn Sie sich erneut unter einem Kontonamen verbinden, den Sie bereits verwenden, wird die alte Verbindung ersetzt. Im Formular bleibt **Verbinden** deaktiviert, solange der Kontoname schon vergeben ist. Wählen Sie dann einen anderen Namen oder nutzen Sie **Neu verbinden** beim vorhandenen Konto.
+
+Server, die Ihre Administratorin oder Ihr Administrator allen freigibt, sind mit **Geteilt** markiert. Ihr eigenes Konto verbinden Sie mit ihnen auf die gleiche Weise.
+
+## Mehrere Konten mit einem Server verbinden
+
+Klicken Sie erneut auf **Konto hinzufügen** und verwenden Sie einen anderen Kontonamen. Jeder Server kann mehrere Konten haben. Kontonamen müssen pro Server eindeutig sein.
+
+Um ein Konto zu verwalten, klicken Sie auf die Schaltfläche **…** neben dem Konto:
+
+- **Umbenennen**: Ändern Sie den Kontonamen und klicken Sie auf **Speichern**. **Speichern** ist deaktiviert, solange der Name unverändert oder bereits vergeben ist.
+- **Neu verbinden**: Melden Sie sich erneut an.
+- **Trennen**: Es erscheint die Frage „{label} von allen Chats trennen?“. Klicken Sie auf **Trennen**, um zu bestätigen, oder auf **Abbrechen**.
+
+## Konten für einen Chat auswählen
+
+Pro Chat legen Sie fest, welche Konten das Modell verwenden darf.
+
+<Steps>
+  <Step title="Werkzeugauswahl öffnen">
+    Klicken Sie im Eingabefeld auf die Werkzeugauswahl.
+  </Step>
+  <Step title="Kontoliste öffnen">
+    Klicken Sie auf den Eintrag **MCP-Konten**. Er erscheint, sobald Sie mindestens ein verbundenes Konto haben. Er zeigt, wie viele Konten erlaubt sind, zum Beispiel 2/2.
+  </Step>
+  <Step title="Konten ein- oder ausschalten">
+    Verwenden Sie den Schalter neben einem Konto, um es in diesem Chat zu erlauben oder zu sperren. Klicken Sie auf **Zurück**, um zur Werkzeugliste zurückzukehren.
+  </Step>
+</Steps>
+
+Die Kontoliste enthält außerdem die Schaltfläche **Konten verwalten**, die den Reiter **Konten** öffnet. Ein Konto, das Sie hier ausschalten, ist nur in diesem Chat gesperrt. **Trennen** entfernt es aus allen Chats.
+
+## Ein Konto neu verbinden
+
+Wenn die Anmeldung eines Kontos nicht mehr funktioniert, zeigt es **Erneut anmelden** an, sowohl im Reiter **Konten** als auch in der Kontoliste des Chats.
+
+<Steps>
+  <Step title="Konten öffnen">
+    Klicken Sie in der Kontoliste des Chats auf **Konten verwalten** oder öffnen Sie den Reiter **Konten**.
+  </Step>
+  <Step title="Neu verbinden">
+    Klicken Sie neben dem Konto auf **Neu verbinden** und melden Sie sich erneut an.
+  </Step>
+</Steps>
+
+Das Konto behält seinen Namen und erscheint ohne Duplikat wieder.
+
+## Ihre Server verwalten
+
+Im Reiter **Server** zeigt jeder Server seinen Namen, **Streamable HTTP**, seinen Zustand (**Erreichbar**, **Nicht erreichbar** oder **Unbekannt**) und die Anzahl der gefundenen Werkzeuge mit ihren Namen. Sie können:
+
+- den Schalter verwenden, um einen Server ein- oder auszuschalten,
+- **Werkzeuge testen & finden** verwenden, um die Verbindung zu prüfen und die Werkzeugliste zu aktualisieren,
+- **Bearbeiten** verwenden, um Name, Adresse, Header oder Anmeldeeinstellungen zu ändern,
+- **Löschen** verwenden, um den Server zu entfernen.
+
+## Gut zu wissen
+
+- Wenn die Anmeldung fehlschlägt oder Sie sie abbrechen, kehren Sie zu OxideChat zurück und sehen eine Meldung, zum Beispiel „Die Anmeldung wurde abgebrochen.“ Nichts wird gespeichert.
+- Weitere Meldungen, die Sie sehen können: „Die Anmeldung ist abgelaufen. Verbinde das Konto erneut.“ und „Die Anmeldung hat zu lange gedauert oder wurde woanders gestartet. Versuche es erneut.“
+- „Der Server erlaubt OxideChat keine Registrierung. Bitte eine Administratorin oder einen Administrator, eine Client-ID einzutragen.“ bedeutet, dass der Server die automatische Registrierung nicht erlaubt.
+- Wenn ein Server nicht erreichbar ist, zeigt ein Hinweis: „Verbindung zum MCP-Server fehlgeschlagen.“
+- Wenn das gewählte Modell keine Werkzeuge unterstützt, zeigt die Werkzeugauswahl „Ausgewähltes Modell unterstützt keine Tools“.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Werkzeuge nutzen" href="/oxidechat/de/chat/tools" />
+  <Card title="MCP-Server für Administratoren" href="/oxidechat/de/admin/mcp-servers" />
+</CardGroup>
+
+{/* OPEN: Is there a maximum number of accounts per server? The sources show no limit, and the account creation code was not checked. */}
+{/* OPEN: A remote (non-local) server is contacted by the OxideChat server. Are there address restrictions for user servers? */}

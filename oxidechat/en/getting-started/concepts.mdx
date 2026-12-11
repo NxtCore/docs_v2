@@ -1,0 +1,65 @@
+---
+title: "Key concepts"
+description: "Short definitions of the terms you meet in OxideChat, with links to the pages that explain them."
+---
+
+OxideChat uses a few terms again and again. This page explains each one in a short paragraph and links to the page with the details.
+
+## Providers and models
+
+A **provider** is a service that runs AI models, for example an LLM vendor you connect with an API key. An admin adds providers, and each provider brings its models. See [Providers](/oxidechat/en/admin/providers).
+
+A **model** is the AI you chat with. Admins decide which models are available, and a model can have a price that counts toward budgets. See [Models](/oxidechat/en/admin/models) and [Choosing a model and chat settings](/oxidechat/en/chat/composer).
+
+## Presets
+
+A **preset** is a ready-made way to chat. It combines a base model with instructions, sampling settings, reasoning, tools and up to four conversation starters. A preset can lock its tools so they cannot be changed in the chat. You pick a preset in the model picker like a model. See [Presets and levels](/oxidechat/en/chat/presets) and [Create and share presets](/oxidechat/en/workspace/presets).
+
+## Arenas
+
+An **arena** sends your message to several models at once and shows the answers without naming the models. You pick the better answer, then the models are revealed and the chat continues with your pick. See [Arenas: compare models blind](/oxidechat/en/chat/arenas). Admins manage them in [Managing presets and arenas](/oxidechat/en/admin/presets-and-arenas).
+
+## Teams
+
+A **team** is a group of users. Each member is either a **Member** or a **Team admin** of the team. Team admins can manage the team's service-account API keys and can revoke members' personal keys. Teams can also be targets when you assign budgets, presets, models and other settings. See [Teams](/oxidechat/en/admin/teams).
+
+## Roles
+
+A **role** is a named set of permissions that you give to users. OxideChat has two built-in roles, `admin` and `user`. You can't rename or delete them, but you can change their permissions. Every installation keeps at least one role that can edit roles, and you can only grant or remove permissions you hold yourself. A team role (**Member** or **Team admin**) is a different thing: it only applies inside one team. See [Roles and permissions](/oxidechat/en/admin/roles) and [Permissions](/oxidechat/en/reference/permissions).
+
+## Budgets
+
+A **budget** limits how much money requests may cost. It has an amount, an interval (daily, weekly, monthly or total) and an action for when the limit is reached: block requests, or only warn. A **pooled** budget is shared by all members of a team. A **per-user** budget gives each member the full amount. Both web chat and the gateway count against budgets. See [Budgets](/oxidechat/en/admin/budgets) and [Your usage and budget](/oxidechat/en/account/usage).
+
+## Assignments
+
+Many settings apply to **targets**: everyone, single users, teams, roles or API keys. Budgets use the same picker but offer only users and teams. Guardrails can also target models and presets. Some features, such as sharing, let you give a target the role **Can use** or **Can edit**. A target that comes from a wider rule is shown as inherited and can't be removed on that page.
+
+## Knowledge bases
+
+A **knowledge base** is a collection of documents that a chat can search to ground its answers. See [Knowledge bases](/oxidechat/en/workspace/knowledge-bases) and [Searching knowledge in chat](/oxidechat/en/chat/knowledge). Admins set up the storage in [Knowledge setup](/oxidechat/en/admin/knowledge-setup).
+
+## Tools
+
+A **tool** lets a model do something besides write text, such as calling a web service or searching knowledge. Admins create tools and connect [MCP servers](/oxidechat/en/admin/mcp-servers). You can turn tools on in a chat. See [Using tools](/oxidechat/en/chat/tools) and [Tools](/oxidechat/en/admin/tools).
+
+## Gateway
+
+The **gateway** lets other programs use your OxideChat models through an OpenAI-compatible API and an Anthropic Messages API. Requests count toward usage and budgets like chats do. See [Gateway overview](/oxidechat/en/gateway/overview).
+
+## API keys
+
+An **API key** is a secret that a program sends to the gateway to prove who it is. A personal key belongs to a user and is tied to one of their teams. A service-account key belongs to a team, not to a person. See [API keys](/oxidechat/en/gateway/api-keys).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Introduction" href="/oxidechat/en/introduction" />
+  <Card title="Sign in and register" href="/oxidechat/en/getting-started/sign-in" />
+  <Card title="Chats and messages" href="/oxidechat/en/chat/conversations" />
+  <Card title="First setup" href="/oxidechat/en/admin/first-setup" />
+</CardGroup>
+
+{/* OPEN: Budget action "allow" exists in the sources but has no glossary label; is it shown in the UI? */}
+{/* OPEN: Which settings let you pick "Can use" or "Can edit" (presets, knowledge bases)? */}
+{/* OPEN: Does web chat usage count against budgets? Confirmed for the gateway only; not found in source. */}

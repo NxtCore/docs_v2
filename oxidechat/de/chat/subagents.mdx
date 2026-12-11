@@ -1,0 +1,101 @@
+---
+title: "Subagenten"
+description: "Lassen Sie das Chat-Modell Aufgaben an Helfer übergeben, die parallel arbeiten, und beobachten, mit ihnen sprechen und sie stoppen."
+---
+
+Ein Subagent ist ein Helfer-Chat, den das Chat-Modell für eine Aufgabe startet. Jeder Subagent arbeitet in seinem eigenen Chat, während der Hauptchat weiterläuft. Nutzen Sie Subagenten, wenn sich eine Anfrage in unabhängige Teile aufteilen lässt, etwa wenn mehrere Themen gleichzeitig recherchiert werden sollen.
+
+## Wer es nutzen kann
+
+Subagenten sind verfügbar, wenn das Werkzeug **Subagents** für das Modell aktiviert ist, mit dem Sie chatten, und das Modell Werkzeuge unterstützt. Ein Administrator richtet das ein. Subagenten können keine weiteren Subagenten starten.
+
+## So starten Subagenten
+
+Sie starten einen Subagenten nicht selbst. Das Chat-Modell entscheidet, einen Subagenten zu starten, sobald es eine Aufgabe sieht, die es übergeben kann.
+
+- Das Modell formuliert die Aufgabe für den Subagenten. Ein Subagent sieht Ihre Unterhaltung nicht, deshalb fügt das Modell alles hinzu, was er braucht.
+- Jeder Subagent erscheint als Karte im Hauptchat. Die Karte zeigt die Aufgabe und einen Status: **Arbeitet**, **Fertig**, **Fehlgeschlagen**, **Gestoppt**, **Unterbrochen** oder **Hat mit dir gesprochen**.
+- Das Hauptmodell arbeitet weiter, während Subagenten laufen. Ist ein Subagent fertig, geht sein Ergebnis an das Hauptmodell zurück, das mit den Teilen Ihrer Anfrage weitermacht, die das Ergebnis freigibt.
+- Das Modell kann ein Preset wählen, das als **Als Subagent nutzbar** markiert ist, oder ein einfaches Modell. Siehe [Presets](/oxidechat/de/chat/presets).
+- Ein Subagent hat dieselben Wissensquellen wie der Hauptchat. Wissen, das ein Subagent liest, schränkt danach auch den Hauptchat ein.
+- Ein Administrator begrenzt, wie viele Subagenten gleichzeitig laufen und wie viele eine Antwort starten darf. Erreicht das Modell eine Grenze, erhält es einen Fehler und arbeitet weiter, ohne Ihre Antwort scheitern zu lassen.
+
+## Einen Subagenten beobachten
+
+<Steps>
+  <Step title="Die Karte finden">
+    Öffnen Sie den Hauptchat. Subagenten-Karten stehen in der Antwort, die sie gestartet hat. Die Seitenleiste listet außerdem die Subagenten des Chats auf.
+  </Step>
+  <Step title="Den Subagenten öffnen">
+    Klicken Sie auf die Karte. Der Subagent öffnet sich als eigener Chat mit seiner Aufgabe und der Zeile **Subagent von**, die zurück zum Hauptchat verweist. Während er arbeitet, zeigt die Karte, was er tut, etwa **Schreibt die Antwort …**.
+  </Step>
+  <Step title="Zurückgehen">
+    Nutzen Sie die Zurück-Steuerung, um zum Hauptchat zurückzukehren.
+  </Step>
+</Steps>
+
+## Mit einem Subagenten chatten
+
+<Steps>
+  <Step title="Einen fertigen Subagenten öffnen">
+    Klicken Sie auf seine Karte im Hauptchat.
+  </Step>
+  <Step title="Eine Nachricht senden">
+    Schreiben Sie im Eingabefeld und senden Sie. Der Subagent antwortet und behält seine bisherige Arbeit.
+  </Step>
+</Steps>
+
+Der Subagent arbeitet mit demselben Modell weiter, das in seinem letzten Zug verwendet wurde. Wenn Sie das nächste Mal im Hauptchat schreiben, erhält das Hauptmodell als Hintergrundinformation, was Sie und der Subagent gesagt haben. Es behandelt das nicht als Aufforderung zum Handeln.
+
+Das Modell kann einem fertigen Subagenten auch selbst eine Folgenachricht senden.
+
+## Einen Subagenten stoppen
+
+<Steps>
+  <Step title="Den laufenden Subagenten öffnen">
+    Klicken Sie auf seine Karte.
+  </Step>
+  <Step title="Ihn stoppen">
+    Klicken Sie im Eingabefeld auf die Stopp-Schaltfläche. Der Status wechselt zu **Gestoppt**, und die bisherige Teilantwort bleibt erhalten.
+  </Step>
+</Steps>
+
+Auch das Hauptmodell kann einen Subagenten stoppen. Stoppen Sie die Hauptantwort, stoppen auch deren laufende Subagenten. Sie erhalten eine kurze Zeit, um zu speichern, was sie bisher haben.
+
+## Das Subagent-Modell wählen
+
+Das Modell, das einen Subagenten ausführt, wird in dieser Reihenfolge gewählt:
+
+1. Das Preset, das das Hauptmodell für den Subagenten wählt.
+2. Ein Modell, das das Hauptmodell selbst wählt.
+3. Das Modell, das Sie für diesen Chat festlegen.
+4. Das Standard-Subagent-Modell, das Ihr Administrator festlegt.
+5. Das Modell des Chats.
+
+Um ein Modell für einen Chat festzulegen, verwenden Sie die Einstellung **Subagent-Modell**. Der Chat zeigt dann **Subagents: {model}**. Wählen Sie **Automatisch**, damit das Hauptmodell erneut wählt. Legen Sie ein Modell fest, kann das Hauptmodell keines mehr wählen.
+
+Lässt sich das Modell nicht speichern, sehen Sie die Meldung: Das Subagent-Modell konnte nicht gespeichert werden.
+
+## Gut zu wissen
+
+- Subagent-Chats lassen sich nicht bearbeiten, verzweigen oder abspalten.
+- Subagent-Antworten lassen sich nicht neu erzeugen. Senden Sie stattdessen eine neue Nachricht.
+- In einem Subagent-Chat lassen sich keine Arenen verwenden.
+- Sie können einem Subagenten während seiner Arbeit keine Nachricht senden. Warten Sie, bis er fertig ist.
+- Ein Ergebnis, das an das Hauptmodell geht, wird bei 16 KB abgeschnitten.
+- Ein Subagent, der unerwartet stoppt, zeigt **Fehlgeschlagen**.
+- Wird eine Antwort abgebrochen, während Subagenten noch laufen, zeigen sie **Unterbrochen**. Das Hauptmodell wird darüber informiert und kann sie fortsetzen.
+- Subagenten einer Antwort, die Sie bearbeiten oder neu erzeugen, folgen dem Zweig dieser Antwort. Nur der aktive Zweig zeigt seine Subagenten.
+- Wenn Sie den Hauptchat löschen, werden seine Subagent-Chats gelöscht.
+- Jede Subagent-Anfrage zählt gegen Ihr Budget. Hat Ihr Administrator generierte Titel eingeschaltet, zählt auch das Benennen von Subagent-Chats dazu.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Tools" href="/oxidechat/de/chat/tools" />
+  <Card title="Presets" href="/oxidechat/de/chat/presets" />
+</CardGroup>
+
+{/* OPEN: Where exactly does a user set the **Subagent model** for a chat (which menu or control)? And what is the exact stop and back control labelled? The sources only show test IDs. */}
+{/* OPEN: Is a subagent request's cost billed to the user who wrote the message (the admin hint says so) — confirm this holds for follow-up chats the user drives in a subagent. */}
+{/* OPEN: The glossary's de column uses the du-form for "Hat mit dir gesprochen", which conflicts with the Sie rule. Confirm whether this status label should read "Hat mit Ihnen gesprochen". */}

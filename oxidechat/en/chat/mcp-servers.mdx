@@ -1,0 +1,151 @@
+---
+title: "Your own MCP servers"
+description: "Add your own MCP servers, sign in to them with one or more accounts, and choose which accounts each chat may use."
+---
+
+An MCP server gives your chats extra tools, such as looking something up in another service. You can add your own servers, including servers that run on your own computer. Servers that need a sign-in can be connected with several accounts, for example a work and a private one.
+
+## Add a server
+
+<Steps>
+  <Step title="Open the server manager">
+    In the composer, open the tool selector and click **Manage MCP servers…**. The **MCP servers** dialog opens.
+  </Step>
+  <Step title="Go to the server list">
+    If you see the tabs **Accounts** and **Servers**, click **Servers**.
+  </Step>
+  <Step title="Click Add server">
+    Click **Add server**.
+  </Step>
+  <Step title="Enter name and address">
+    Fill in **Name** (for example "My MCP server") and **Server URL** (for example `https://example.com/mcp`). The server must speak Streamable HTTP.
+  </Step>
+  <Step title="Add headers if needed">
+    Open **Headers (JSON)**, click **Add header**, and enter a **Header name** and a **Header value** for each header your server needs, for example a token. Leave it closed if you need none.
+  </Step>
+  <Step title="Save">
+    Click **Save**. **Save** stays disabled until both name and address are filled in.
+  </Step>
+</Steps>
+
+For a server that is not on your own computer, the form also shows the switch **Users sign in with OAuth**. Turn it on if each person signs in with their own account. Under **Client settings** you can enter an optional **Client ID**, **Client secret** (shown once a Client ID is entered), and **Scopes**. Leave them empty to let OxideChat register itself.
+
+If **Users sign in with OAuth** is off, OxideChat connects right away and lists the tools it finds under the server. If it is on, [connect an account](#sign-in-with-oauth) next.
+
+## Use a server on your own machine
+
+If the address points to your own computer, your browser talks to the server directly. OxideChat's server never connects to it. This works for addresses with the host `localhost`, `127.0.0.1`, or a name ending in `.localhost` or `.local`.
+
+<Steps>
+  <Step title="Start your server">
+    Start the MCP server on your computer.
+  </Step>
+  <Step title="Add it">
+    Add the server as described above, using its local address. The OAuth settings are hidden for local addresses.
+  </Step>
+  <Step title="Check the tools">
+    After you save, the tools the server offers appear under it.
+  </Step>
+</Steps>
+
+Click the refresh button (**Test & discover tools**) on a server to look for its tools again, for example after you added a tool to it.
+
+<Note>
+  A local server must be running and must allow requests from the OxideChat site (CORS). Otherwise you see "Could not reach the local MCP server. Is it running, and does it allow requests from this site (CORS)?"
+</Note>
+
+## Sign in with OAuth
+
+Some servers need you to sign in. Each person connects their own account. The **MCP servers** dialog has an **Accounts** tab that lists every server that needs a sign-in.
+
+<Steps>
+  <Step title="Open Accounts">
+    In the **MCP servers** dialog, click the **Accounts** tab.
+  </Step>
+  <Step title="Add an account">
+    Click **Add account** under the server.
+  </Step>
+  <Step title="Name the account">
+    Enter an **Account label** of up to 50 characters, for example "Work".
+  </Step>
+  <Step title="Connect">
+    Click **Connect**. The button shows **Connecting…** and you are sent to the server's sign-in page. Sign in there.
+  </Step>
+  <Step title="Come back">
+    After the sign-in you return to the page you started from and see "Account connected." The account appears under the server, with the account name the server reports.
+  </Step>
+</Steps>
+
+If you connect again under a label you already use, the old connection is replaced. In the form, **Connect** stays disabled while the label is taken. Choose another label, or use **Reconnect** on the existing account.
+
+Servers that your administrator shares with everyone are marked **Shared**. You connect your own account to them in the same way.
+
+## Connect several accounts to one server
+
+Click **Add account** again and use a different label. Each server can have several accounts. Labels must be unique per server.
+
+To manage an account, click the **…** button next to it:
+
+- **Rename**: change the label and click **Save**. **Save** is disabled while the label is unchanged or already used.
+- **Reconnect**: sign in again.
+- **Disconnect**: asks "Disconnect {label} from all chats?". Click **Disconnect** to confirm, or **Cancel**.
+
+## Choose accounts for a chat
+
+You choose per chat which accounts the model may use.
+
+<Steps>
+  <Step title="Open the tool selector">
+    Click the tool selector in the composer.
+  </Step>
+  <Step title="Open the accounts list">
+    Click the **MCP accounts** entry. It appears once you have at least one connected account. It shows how many accounts are allowed, for example 2/2.
+  </Step>
+  <Step title="Switch accounts on or off">
+    Use the switch next to each account to allow or block it in this chat. Click **Back** to return to the tool list.
+  </Step>
+</Steps>
+
+The accounts list also has **Manage accounts**, which opens the **Accounts** tab. An account you switch off here is only blocked in this chat. **Disconnect** removes it from all chats.
+
+## Reconnect an account
+
+When an account's sign-in no longer works, it shows **Sign in again**, both in the **Accounts** tab and in the chat's accounts list.
+
+<Steps>
+  <Step title="Open Accounts">
+    Click **Manage accounts** in the chat's accounts list, or open the **Accounts** tab.
+  </Step>
+  <Step title="Reconnect">
+    Click **Reconnect** next to the account and sign in again.
+  </Step>
+</Steps>
+
+The account keeps its label and comes back without a duplicate.
+
+## Manage your servers
+
+On the **Servers** tab each server shows its name, **Streamable HTTP**, its health (**Healthy**, **Unhealthy** or **Unknown**), and the number of discovered tools with their names. Use:
+
+- the switch to turn a server on or off,
+- **Test & discover tools** to check the connection and refresh the tool list,
+- **Edit** to change name, address, headers, or sign-in settings,
+- **Delete** to remove the server.
+
+## Good to know
+
+- If the sign-in fails or you cancel it, you return to OxideChat with a message, for example "The sign-in was cancelled." Nothing is saved.
+- Other messages you may see: "The sign-in expired. Connect the account again." and "The sign-in took too long or was started elsewhere. Try again."
+- "The server does not let OxideChat register. Ask an administrator to enter a client ID." means the server does not allow automatic registration.
+- If a server cannot be reached, a toast says "Could not connect to the MCP server."
+- If the selected model does not support tools, the tool selector shows "Selected model doesn't support tools".
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Tools in chat" href="/oxidechat/en/chat/tools" />
+  <Card title="MCP servers for administrators" href="/oxidechat/en/admin/mcp-servers" />
+</CardGroup>
+
+{/* OPEN: Is there a maximum number of accounts per server? The sources show no limit, and the account creation code was not checked. */}
+{/* OPEN: A remote (non-local) server is contacted by the OxideChat server. Are there address restrictions for user servers? */}

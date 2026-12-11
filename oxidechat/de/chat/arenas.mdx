@@ -1,0 +1,61 @@
+---
+title: "Arenen: Modelle blind vergleichen"
+description: "Senden Sie eine Nachricht an mehrere Modelle, wählen Sie die bessere Antwort und sehen Sie, welches Modell welche geschrieben hat."
+---
+
+Eine Arena sendet jede Ihrer Nachrichten gleichzeitig an mehrere Modelle und zeigt deren Antworten nebeneinander. Sie wissen nicht, welches Modell welche Antwort geschrieben hat. Sie wählen die bessere aus, und der Chat geht mit ihr weiter. Nutzen Sie eine Arena, um herauszufinden, welches Modell für Sie am besten funktioniert.
+
+## Eine Runde durchführen
+
+<Steps>
+  <Step title="Arena auswählen">
+    Öffnen Sie die Modellauswahl, wechseln Sie zum Tab **Arenen** und klicken Sie auf eine Arena. Ihr Untertitel zeigt **Blindtest · {count} Modelle**. Der neue Chat nennt die Modelle nicht.
+  </Step>
+  <Step title="Nachricht senden">
+    Geben Sie Ihre Nachricht ein und senden Sie sie. Jedes Modell der Arena antwortet darauf, in zufälliger Reihenfolge.
+  </Step>
+  <Step title="Antworten lesen">
+    Jede Antwort ist mit **Antwort {label}** beschriftet, mit Buchstaben wie **Antwort A** und **Antwort B**. Der Hinweis lautet: **Blindtest: Welche Antwort ist besser? Die Modelle werden nach deiner Wahl gezeigt.** Die Senden-Schaltfläche bleibt deaktiviert, und der Chat zeigt **Wähle die bessere Antwort, um den Chat fortzusetzen.**
+  </Step>
+  <Step title="Bessere Antwort wählen">
+    Klicken Sie auf **Diese Antwort wählen** bei der Antwort, die Sie bevorzugen.
+  </Step>
+</Steps>
+
+Nach Ihrer Wahl endet die Runde: **Die Modelle sind aufgedeckt. Der Chat geht mit deiner Wahl weiter.** Nur die gewählte Antwort bleibt im Chat. Die Modellauswahl wechselt zu dem Modell, das sie geschrieben hat, und Sie können normal weiterchatten.
+
+## Antworten nachträglich vergleichen
+
+<Steps>
+  <Step title="Vergleichsdialog öffnen">
+    Fahren Sie mit der Maus über die gewählte Antwort und klicken Sie auf **Arena-Antworten vergleichen**.
+  </Step>
+  <Step title="Dialog lesen">
+    Der Dialog **Arena-Antworten** listet jede Antwort der Runde mit dem Modell auf, das sie geschrieben hat, zum Beispiel **Antwort {label} kam von {model}.** Ihre Wahl ist mit **Gewählt** markiert.
+  </Step>
+  <Step title="Dialog schließen">
+    Drücken Sie <kbd>Esc</kbd>.
+  </Step>
+</Steps>
+
+## Gut zu wissen
+
+- Jede Arena hat 2 bis 5 Modelle. Ein Administrator richtet sie ein; siehe [Presets und Arenen](/oxidechat/de/admin/presets-and-arenas).
+- Ein Administrator kann **Antworten streamen** ausschalten. Dann erscheinen alle Antworten gemeinsam, sobald jedes Modell fertig ist, sodass die Geschwindigkeit nichts verrät.
+- Ein Administrator kann **Reasoning anzeigen** einschalten. Das Reasoning der Modelle erscheint dann vor Ihrer Wahl, und sein Stil kann ein Modell verraten.
+- Sie können pro Runde nur einmal wählen. Ein zweiter Versuch zeigt **In dieser Runde hast du bereits eine Antwort gewählt.**
+- Sie können eine Arena-Antwort nicht neu erzeugen. Sie sehen **Arena-Antworten lassen sich nicht neu erzeugen. Sende stattdessen eine neue Nachricht.**
+- Arenen funktionieren nicht in einem Subagent-Chat: **Arenen können in einem Subagent-Chat nicht verwendet werden.**
+- Leitet eine Sicherheitsregel ein Gespräch an ein Modell weiter, das sie gewählt hat, können Sie es nicht in einer Arena vergleichen.
+- Laden die Antworten nicht, sehen Sie **Die Arena-Antworten konnten nicht geladen werden.** Schlägt Ihre Wahl fehl, sehen Sie **Die Antwort konnte nicht gewählt werden.**
+- Administratoren sehen, wie oft jedes Modell gewonnen hat, im Tab **Ergebnisse** der Arena.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Presets" href="/oxidechat/de/chat/presets">Starten Sie Chats mit einem gespeicherten Setup.</Card>
+  <Card title="Presets und Arenen (Admin)" href="/oxidechat/de/admin/presets-and-arenas">Erstellen Sie eine Arena und lesen Sie ihre Ergebnisse.</Card>
+  <Card title="Subagents" href="/oxidechat/de/chat/subagents">Lassen Sie einen Chat Arbeit an einen anderen Chat übergeben.</Card>
+</CardGroup>
+
+{/* OPEN: Glossary labels use the app's "du" form (e.g. "deiner Wahl", "Sende stattdessen"), while this page uses "Sie". Labels were kept verbatim; confirm whether the glossary should be changed to "Sie". Also confirm the German wording of "Arenen können in einem Subagent-Chat nicht verwendet werden", which has no glossary entry. */}

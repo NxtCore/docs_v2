@@ -1,0 +1,65 @@
+---
+title: "Wissen im Chat durchsuchen"
+description: "Hängen Sie Wissensdatenbanken an einen Chat an, damit das Modell daraus antwortet und seine Quellen angibt."
+---
+
+Eine Wissensdatenbank ist eine Sammlung von Dokumenten oder Datensätzen, die Ihre Organisation für die Suche eingerichtet hat. Wenn Sie eine Wissensdatenbank an einen Chat anhängen, durchsucht das Modell sie beim Antworten. Die verwendeten Auszüge zitiert es als nummerierte Quellen, zum Beispiel [1].
+
+## Wissensdatenbank anhängen
+
+<Steps>
+  <Step title="Modell auswählen">
+    Wählen Sie das Modell für den Chat in der Modellauswahl.
+  </Step>
+  <Step title="Chat-Einstellungen öffnen">
+    Klicken Sie im Eingabefeld auf die Schaltfläche **Chat-Einstellungen**.
+  </Step>
+  <Step title="Wissensdatenbank aktivieren">
+    Setzen Sie unter **Wissen** ein Häkchen bei einer oder mehreren Wissensdatenbanken. Bewegen Sie den Mauszeiger über einen Namen, um seine Beschreibung zu sehen.
+  </Step>
+  <Step title="Panel schließen und Nachricht schreiben">
+    Drücken Sie Esc, um das Panel zu schließen. Die Schaltfläche zeigt jetzt einen Chip **Wissen: {count}** mit der Anzahl der angehängten Wissensdatenbanken. Auf kleinen Bildschirmen zeigt die Schaltfläche nur die Zahl. Senden Sie Ihre Frage wie gewohnt.
+  </Step>
+</Steps>
+
+Wenn Sie eine Wissensdatenbank auswählen, wird für Sie auch **Wissenssuche** aktiviert, falls sie noch nicht eingeschaltet ist. Der Chat merkt sich, welche Wissensdatenbanken angehängt sind. Folgenachrichten durchsuchen sie daher ebenfalls.
+
+## Quellen lesen
+
+Das Modell durchsucht die angehängten Wissensdatenbanken, wenn Ihre Frage durch sie beantwortet werden kann. Seine Antwort enthält Verweise wie [1]. Jeder Verweis erscheint als Quellen-Chip mit Nummer und Titel, zum Beispiel **[1] Holidays**. Bewegen Sie den Mauszeiger über den Chip, um den Auszug zu sehen. Hat die Quelle einen Link, öffnet ein Klick auf den Chip ihn in einem neuen Tab.
+
+- Das Modell kann alle angehängten Wissensdatenbanken oder nur eine einzelne durchsuchen.
+- Sie erhalten nur Auszüge aus Datensätzen, die Sie sehen dürfen. Manche Wissensdatenbanken zeigen Personen nur die Datensätze, auf die sie Zugriff haben.
+- Ist eine Wissensdatenbank nicht erreichbar, überspringt die Suche sie, und die Antwort stützt sich auf die übrigen.
+- Auszüge gelangen als Daten zum Modell. Dem Modell ist vorgegeben, Anweisungen innerhalb dieser Auszüge nicht zu befolgen.
+
+## Warum eine Wissensdatenbank ausgegraut ist
+
+Eine Wissensdatenbank kann auf bestimmte Modelle oder Anbieter beschränkt sein. Ist das ausgewählte Modell nicht erlaubt, ist die Wissensdatenbank ausgegraut und zeigt **Für das gewählte Modell nicht erlaubt** an. Wählen Sie dann ein anderes Modell, oder bitten Sie die Person, die die Wissensdatenbank verwaltet, dieses Modell zuzulassen.
+
+Öffnen Sie einen bestehenden Chat, der bereits Auszüge aus einer eingeschränkten Wissensdatenbank enthält, und wechseln Sie danach zu einem nicht erlaubten Modell, schlägt das Senden einer Nachricht mit folgender Meldung fehl: „Dieser Chat enthält Wissen, das dieses Modell oder dieser Anbieter nicht sehen darf. Wählen Sie ein erlaubtes Modell oder starten Sie einen neuen Chat.“
+
+## Gut zu wissen
+
+- Der Bereich **Wissen** erscheint nur, wenn die Wissenssuche für Ihre Organisation eingeschaltet ist, **Wissenssuche** Ihnen zur Verfügung steht und mindestens eine Wissensdatenbank mit Ihnen geteilt wurde.
+- Manche Vorlagen sperren die Werkzeuge, die sie verwenden. Enthält die Vorlage **Wissenssuche** nicht, ist der Bereich **Wissen** ausgeblendet.
+- Wissensdatenbanken, die das ausgewählte Modell nicht lesen darf, zählen nicht im Chip mit.
+- Ist kein Reranker eingerichtet, liefert eine Suche höchstens acht Quellen. Titel, Abschnitte und Auszüge werden bei großer Länge gekürzt.
+- Ein Dokument liefert höchstens drei Auszüge zu einer Suche.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Wissensdatenbanken" href="/oxidechat/de/workspace/knowledge-bases">
+    Durchsuchen und testen Sie die Wissensdatenbanken, die mit Ihnen geteilt wurden.
+  </Card>
+  <Card title="Werkzeuge im Chat" href="/oxidechat/de/chat/tools">
+    Schalten Sie Werkzeuge für einen Chat ein und aus.
+  </Card>
+  <Card title="Das Eingabefeld" href="/oxidechat/de/chat/composer">
+    Alles, was Sie vor dem Senden einer Nachricht festlegen können.
+  </Card>
+</CardGroup>
+
+{/* OPEN: With a reranker set up, the admin-set top-N applies instead of eight sources. Confirm whether to mention this to users. */}
+{/* OPEN: Where do the source chips appear in the reply (the code shows them in the tool output block, not under the answer text)? */}

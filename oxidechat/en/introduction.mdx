@@ -1,0 +1,58 @@
+---
+title: "Introduction"
+description: "Learn what OxideChat is and find the part of the documentation that fits your role."
+---
+
+OxideChat is an AI chat application focused on performance and customisation. It combines three things: a chat interface in the browser, a gateway that gives other tools API access to your models, and admin controls for providers, users, budgets and guardrails.
+
+Your organisation runs OxideChat on its own server. People chat with models in the browser. Developers can point their own tools at the gateway. Admins decide which models are available and who can use them.
+
+## Where to start
+
+Pick the section that matches what you do.
+
+<CardGroup cols={2}>
+  <Card title="Chat" href="/oxidechat/en/chat/conversations">
+    For everyone who chats. Start conversations, attach files, use tools and presets.
+  </Card>
+  <Card title="Administration" href="/oxidechat/en/admin/first-setup">
+    For admins. Connect providers, manage models, users, teams, budgets and guardrails.
+  </Card>
+  <Card title="Gateway" href="/oxidechat/en/gateway/overview">
+    For developers. Call your models through an OpenAI-compatible or Anthropic-compatible API.
+  </Card>
+  <Card title="Self-hosting" href="/oxidechat/en/self-hosting/docker">
+    For whoever installs the server. Run OxideChat with Docker and PostgreSQL.
+  </Card>
+</CardGroup>
+
+## What each section covers
+
+- **Chat and account**: [sign in](/oxidechat/en/getting-started/sign-in), [conversations](/oxidechat/en/chat/conversations), the [composer](/oxidechat/en/chat/composer), [your profile](/oxidechat/en/account/profile) and [your usage](/oxidechat/en/account/usage).
+- **Administration**: [first setup](/oxidechat/en/admin/first-setup), [providers](/oxidechat/en/admin/providers), [users](/oxidechat/en/admin/users), [roles](/oxidechat/en/admin/roles), [budgets](/oxidechat/en/admin/budgets) and [guardrails](/oxidechat/en/admin/guardrails).
+- **Gateway**: [API keys](/oxidechat/en/gateway/api-keys), [connecting clients](/oxidechat/en/gateway/connect-clients), the [chat API](/oxidechat/en/gateway/chat-api) and the [Anthropic API](/oxidechat/en/gateway/anthropic-api), which Claude Code can use.
+- **Self-hosting**: [Docker](/oxidechat/en/self-hosting/docker), [configuration](/oxidechat/en/self-hosting/configuration), [reverse proxy](/oxidechat/en/self-hosting/reverse-proxy) and [backups](/oxidechat/en/self-hosting/backups).
+
+New to the terms? Read [Concepts](/oxidechat/en/getting-started/concepts) first.
+
+## Good to know
+
+- OxideChat ships as one Docker image, `ghcr.io/nxtcore/oxidechat`, for `linux/amd64` and `linux/arm64`. PostgreSQL runs separately.
+- The first account you create on the setup screen becomes the first administrator.
+- OxideChat is licensed under the Apache License 2.0, except for the `ee/` directory, which has its own license.
+- To report a critical security or performance issue, write to development@nxtcore.app or open a GitHub issue.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Concepts" href="/oxidechat/en/getting-started/concepts">
+    The terms used across the documentation.
+  </Card>
+  <Card title="Sign in" href="/oxidechat/en/getting-started/sign-in">
+    Open OxideChat and start your first chat.
+  </Card>
+</CardGroup>
+
+{/* OPEN: README says the setup screen creates the first administrator; confirm that it is the only way an admin account is created. */}
+
+{/* OPEN: README does not describe the chat, gateway and admin parts of the product; the description in the first paragraph comes from the section structure in inventory.json. Confirm the wording against the app. */}

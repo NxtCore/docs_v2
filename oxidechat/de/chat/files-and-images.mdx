@@ -1,0 +1,75 @@
+---
+title: "Dateien und Bilder"
+description: "Hängen Sie Dokumente und Bilder an eine Nachricht an, damit das Modell sie lesen kann."
+---
+
+Sie können Dateien an eine Nachricht anhängen. OxideChat liest den Text eines Dokuments und sendet ihn zusammen mit Ihrer Nachricht an das Modell. Nutzen Sie das, um Fragen zu einem Bericht, einer Code-Datei oder einer Webseite zu stellen.
+
+## Datei anhängen
+
+<Steps>
+  <Step title="Modell auswählen">
+    Wählen Sie das Modell für den Chat, bevor Sie etwas anhängen.
+  </Step>
+  <Step title="Datei anhängen">
+    Klicken Sie im Nachrichtenfeld auf **Datei anhängen** und wählen Sie die Datei aus. Sie können eine Datei auch in das Nachrichtenfeld ziehen oder ein Bild hineinkopieren. Während die Datei gelesen wird, zeigt OxideChat **{name} wird gelesen…** an.
+  </Step>
+  <Step title="Chip prüfen">
+    Die Datei erscheint als Chip über dem Nachrichtenfeld. Fahren Sie mit der Maus über den Chip, um zu sehen, wie viele Tokens der Text ungefähr benötigt.
+  </Step>
+  <Step title="Eine Datei entfernen, die Sie nicht möchten">
+    Klicken Sie auf dem Chip auf **{name} entfernen**. Danach können Sie die Datei erneut anhängen.
+  </Step>
+  <Step title="Nachricht senden">
+    Drücken Sie Enter. Die Datei wandert vom Nachrichtenfeld in Ihre Nachricht und bleibt dort, auch nachdem Sie die Seite neu geladen haben.
+  </Step>
+</Steps>
+
+## Unterstützte Dateien
+
+| Art | Was Sie anhängen können |
+| --- | --- |
+| Text und Code | `txt`, `md`, `markdown`, `csv`, `tsv`, `json`, `jsonl`, `yaml`, `yml`, `xml`, `log`, `ini`, `toml`, `sql`, `rs`, `py`, `js`, `mjs`, `ts`, `tsx`, `jsx`, `vue`, `go`, `java`, `kt`, `c`, `h`, `cpp`, `hpp`, `cs`, `rb`, `php`, `sh`, `css`, `scss`, `swift` |
+| Webseiten | `html`, `htm` |
+| PDF | `pdf` |
+| Bilder | PNG, JPEG, GIF und WebP |
+
+OxideChat entscheidet anhand der Dateiendung. Eine PDF-Datei muss außerdem tatsächlich ein PDF sein. Eine Textdatei muss lesbaren Text enthalten.
+
+## So sieht das Modell Ihre Datei
+
+- **Dokumente:** Das Modell erhält den extrahierten Text der Datei. Es behandelt den Text als Daten, nicht als Anweisungen.
+- **Bilder:** Ein Bild wird als Bild gespeichert. Das ausgewählte Modell muss Bilder lesen können. Andernfalls sehen Sie **Das ausgewählte Modell kann keine Bilder lesen.**
+- **PDFs:** Standardmäßig erhält das Modell nur den Text der PDF-Datei. Ein Administrator kann **Original-PDFs an Modelle senden** aktivieren. Dann behält OxideChat zusätzlich das Original-PDF und sendet die gesamte Datei an Modelle, die PDFs lesen können. Diese Modelle sehen außerdem Bilder, Scans und das Layout. PDFs, die Sie angehängt haben, während diese Einstellung aus war, werden immer als Text gesendet.
+
+<Info>
+Wenn **Original-PDFs an Modelle senden** aktiviert ist, erhält der Anbieter alles in der Datei, einschließlich eingebetteter Bilder, versteckter Texte und Metadaten.
+</Info>
+
+## Gescannte PDFs
+
+OxideChat liest den Text innerhalb eines PDFs. Gescannte Seiten liest es nicht als Bilder von Text. Enthält ein PDF keinen Text, wird die Datei abgelehnt, und Sie sehen **In der Datei wurde kein Text gefunden. Gescannte PDFs werden noch nicht gelesen.** Das gilt auch, wenn **Original-PDFs an Modelle senden** aktiviert ist, weil OxideChat den Text liest, bevor es das Original aufbewahrt.
+
+## Good to know
+
+- Eine Datei darf höchstens 25 MiB groß sein. Größere Dateien werden abgelehnt, und Sie sehen **Dateien dürfen höchstens 25 MB groß sein.**
+- Der Text einer Datei darf höchstens 8 MiB umfassen. Darüber sehen Sie **Die Datei enthält zu viel Text. Nutze für große Dokumente eine Wissensdatenbank.**
+- Das Lesen einer Datei wird nach 30 Sekunden abgebrochen. Wenn viele Dateien gleichzeitig gelesen werden, kann OxideChat Sie außerdem bitten, es gleich noch einmal zu versuchen.
+- Sie können höchstens 60 Dateien pro Stunde hochladen. Bilder, Anhänge und Uploads für das Wissen zählen alle mit. Danach sehen Sie **Du hast in der letzten Stunde zu viele Dateien hochgeladen. Versuche es später noch einmal.**
+- Ein Administrator kann den Speicher pro Person begrenzen. Standardmäßig gibt es kein Limit. Eine Datei zählt mit ihrem extrahierten Text. Ein aufbewahrtes Original-PDF zählt zusätzlich mit seiner Größe. Bilder zählen mit ihrer Größe. Passt eine neue Datei nicht mehr hinein, sehen Sie **Deine gespeicherten Dateien belegen deinen ganzen Speicher. Angehängte Dateien, die kein Chat mehr nutzt, werden nach einem Tag gelöscht.**
+- Angehängte Dokumente, die Sie nie gesendet haben oder die kein Chat mehr nutzt, werden nach einem Tag gelöscht.
+- Eine abgelehnte Datei erscheint nicht als Chip. **Nachricht senden** bleibt deaktiviert, solange kein Text und keine angehängte Datei vorhanden sind und solange eine Datei noch gelesen wird.
+- Der Text aller angehängten Dateien zählt zum Kontextfenster des Modells. Wird ein Chat zu lang, sehen Sie **Dieser Chat ist mit den angehängten Dateien etwa {tokens} Tokens lang, mehr als das Kontextfenster des Modells von {limit}. Entferne eine Datei oder nutze stattdessen eine Wissensdatenbank.** Bei einer ersten Nachricht wird kein leerer Chat angelegt, und Ihr Text sowie Ihre Dateien bleiben im Nachrichtenfeld.
+- Die Dateien, die Sie anhängen, sind nur für Sie sichtbar. Nur Sie können Ihre Bilder öffnen.
+- Weitere Ablehnungen: **Dieser Dateityp wird nicht unterstützt. Hänge Text-, Markdown-, HTML-, CSV-, JSON-, Code- oder PDF-Dateien oder PNG-, JPEG-, GIF- oder WebP-Bilder an.**, **Die Datei ist keine Textdatei.**, **Der Dateiname ist leer oder zu lang.**, **Die Datei konnte nicht gelesen werden.**, **Die Datei konnte nicht gespeichert werden.**
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Composer" href="/oxidechat/de/chat/composer">Nachrichten schreiben und senden.</Card>
+  <Card title="Wissen" href="/oxidechat/de/chat/knowledge">Nutzen Sie eine Wissensdatenbank für große Dokumente.</Card>
+  <Card title="Konfiguration" href="/oxidechat/de/admin/configuration">Legen Sie das Speicherlimit und das Senden von PDFs fest.</Card>
+</CardGroup>
+
+{/* OPEN: Can users download or open an attached document from a sent message? The sources show only a name chip (message attachment), no bytes served for documents. */}
+{/* OPEN: Are images that were uploaded but never sent deleted automatically? The cleanup job covers only document attachments, so uploaded images appear to stay. */}

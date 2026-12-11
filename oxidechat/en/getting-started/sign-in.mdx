@@ -1,0 +1,128 @@
+---
+title: "Sign in and register"
+description: "Sign in to OxideChat with your email and password or a sign-in provider, or create a new account."
+---
+
+You need an account to use OxideChat. You can sign in with your email and password, or with an external sign-in provider if your administrator has set one up. If registration is open, you can also create an account yourself.
+
+## Sign in with email and password
+
+<Steps>
+  <Step title="Open the sign-in page">
+    Go to `/auth/login`. If you are signed out and open any other page, OxideChat sends you here.
+  </Step>
+  <Step title="Enter your email">
+    Type your email address in **Email**.
+  </Step>
+  <Step title="Enter your password">
+    Type your password in **Password**.
+  </Step>
+  <Step title="Click Login">
+    Click **Login**. The button shows **Signing in...** while OxideChat checks your details. After a successful sign-in you land on the start page.
+  </Step>
+</Steps>
+
+If the email or password is wrong, an error message appears and you stay on the sign-in page.
+
+## Sign in with a provider
+
+If your administrator has set up sign-in providers, the sign-in page shows one button per provider, labelled **Continue with** and the provider's name. Below the buttons you see **Or continue with** and the email and password form.
+
+<Steps>
+  <Step title="Click the provider button">
+    Click **Continue with** and the provider's name. You go to the provider's own page.
+  </Step>
+  <Step title="Approve the sign-in at the provider">
+    Follow the provider's steps. When you finish, you return to OxideChat and are signed in.
+  </Step>
+</Steps>
+
+What happens next depends on your email address at the provider:
+
+- If you have signed in with this provider before, you are signed in to the same account.
+- If OxideChat already has an account with the same email address, the provider is linked to that account and you are signed in.
+- If there is no account with that email address, OxideChat creates one for you. This only works if your administrator allows sign-up with that provider.
+
+The provider must confirm your email address. Otherwise you cannot sign in with it, unless your administrator trusts the provider's email addresses.
+
+## Create an account
+
+You can only create an account yourself if your administrator has turned on registration. If it is on, the sign-in page shows **Don't have an account?** with a **Sign up** link.
+
+<Steps>
+  <Step title="Open the registration page">
+    Click **Sign up** on the sign-in page, or go to `/auth/register`.
+  </Step>
+  <Step title="Enter your details">
+    Fill in **Email**, **Username**, **Password** and **Confirm Password**.
+  </Step>
+  <Step title="Click Create Account">
+    Click **Create Account**. The button shows **Creating account...** while OxideChat sets up your account. You are signed in and land on the start page.
+  </Step>
+</Steps>
+
+Already have an account? Click **Sign in** under the form.
+
+If sign-in providers are set up, the registration page also shows the provider buttons.
+
+### Username and password rules
+
+- Your username has 3 to 32 characters. You can use letters, numbers, underscores and hyphens.
+- Your password has 8 to 128 characters. It needs at least one uppercase letter, one lowercase letter, one number and one special character.
+- A strength indicator under the password field shows which requirements you meet.
+- Your email address must be a valid address and cannot already be registered. Your username cannot already be taken.
+
+Before anything is sent, OxideChat checks that both passwords match (**Passwords do not match**) and that the password meets all requirements.
+
+## When registration is off
+
+If your administrator has turned registration off:
+
+- The sign-in page does not show the **Sign up** link.
+- If you open `/auth/register`, OxideChat sends you back to the sign-in page.
+- Creating an account with email and password fails with **Registration is turned off on this installation**.
+
+Ask your administrator for an account. Sign-in providers have their own sign-up setting. A provider can still create new accounts when email registration is off, if your administrator has allowed it for that provider.
+
+## When a provider sign-in fails
+
+If something goes wrong while you sign in with a provider, you see an error page with two buttons: **Back to Login** and **Go Home**.
+
+| Title | What it means |
+| --- | --- |
+| **Authentication Failed** | The sign-in could not be matched to your request. Try again. |
+| **Token Error** | OxideChat could not get an authentication token from the provider. This also appears if you cancel at the provider. Try again. |
+| **Email Not Verified** | The provider did not confirm your email address, so you cannot sign in with it. |
+| **Sign-up Not Allowed** | There is no account for your email address, and new accounts cannot be created with this provider. Ask an administrator for access. |
+| **User Info Error** | OxideChat could not get your details from the provider. This also appears if the provider gave no email address. |
+| **Error** | Any other problem. Try again. |
+
+## Log out
+
+Click your name in the sidebar, then **Log out**. You return to the sign-in page. Opening a page that needs an account sends you to sign-in again.
+
+## Good to know
+
+- Too many failed sign-in attempts for the same email address from the same place lead to **Too many requests. Please try again later.** Wait before you try again.
+- Accounts created with a provider can have no password. If you cannot sign in with a password, use the provider button.
+- New accounts you create with email and password get the standard user role.
+- When OxideChat has no users yet, the first visitor sets up the administrator account on a one-time setup page. After that, the setup page is closed. See [First setup](/oxidechat/en/admin/first-setup).
+- If OxideChat cannot reach the server, or the server returns an error, a sign-in shows **Server is starting up, please wait…**. Wait a moment and try again.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Sign-in providers" href="/oxidechat/en/admin/sign-in-providers">
+    Set up sign-in providers (for administrators).
+  </Card>
+  <Card title="First setup" href="/oxidechat/en/admin/first-setup">
+    Create the first administrator account.
+  </Card>
+</CardGroup>
+
+{/* OPEN: The sign-in lockout allows 10 failed attempts in 5 minutes per email and address; the app message is only "Too many requests". Should the page state the numbers? */}
+{/* OPEN: "Click your name in the sidebar, then Log out" comes from the e2e flow only; confirm the exact menu location. */}
+{/* OPEN: On a sign-in failure the callback returns an API error, not the error page, when the sign-in state does not match. Is **Authentication Failed** reachable for users at all? */}
+{/* OPEN: Accounts created through a provider get no "user" role in the sign-in code, unlike email sign-up. Confirm whether they get the standard role. */}
+{/* OPEN: Does a self-registered account only get the standard user role, and does it join a default team (the admin hint says so)? */}
+{/* OPEN: The login description text "Login with your favorite external provider" shows even when no provider is configured; is that intended? */}

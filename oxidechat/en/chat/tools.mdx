@@ -1,0 +1,86 @@
+---
+title: "Using tools"
+description: "Choose which tools the model may use in a chat, and read how tool calls appear in a reply."
+---
+
+Tools let the model do more than write text, for example call a connected service. You choose the tools for your chat in the composer. Only the tools you select are available to the model.
+
+## Choose tools for a chat
+
+<Steps>
+  <Step title="Open the picker">
+    Click the wrench button in the composer. A number next to it shows how many tools are selected.
+  </Step>
+  <Step title="Find a tool">
+    Type in **Search tools...**. The search looks at names, descriptions and the functions inside a tool. Tools are grouped by source: Builtin, MCP, HTTP and WASM.
+  </Step>
+  <Step title="Select it">
+    Click a tool to select or clear it. A tick shows it is selected.
+  </Step>
+  <Step title="Select a whole MCP server">
+    Tools from an MCP server sit under the server's name with a count such as 2/5. Click the checkbox on the server row to select or clear all its tools. A dash means only some are selected. Click the row to expand it and pick single tools.
+  </Step>
+</Steps>
+
+The picker header shows **{count} selected**. At the bottom:
+
+- **Select all** selects every tool you can use.
+- **Clear** clears your selection.
+- **Save as defaults** keeps the current selection as the tools new chats start with. The button is highlighted when your selection already matches your defaults.
+
+If you have no tools, the picker shows **No tools available** and **Add an MCP server or a tool to get started.** Click **Manage MCP servers…** to add one.
+
+## Choose which accounts a chat may use
+
+If you connected MCP servers with accounts, the picker shows **MCP accounts** with a count such as 2/3.
+
+<Steps>
+  <Step title="Open the account list">
+    Click **MCP accounts** at the bottom of the picker.
+  </Step>
+  <Step title="Switch accounts on or off">
+    Under **Allow in this chat**, use the switch next to each account. Accounts that are switched off are not used in this chat.
+  </Step>
+  <Step title="Go back">
+    Click the back arrow to return to the tools. Click **Manage accounts** to open account settings.
+  </Step>
+</Steps>
+
+An account marked **Sign in again** needs to be connected again.
+
+## Read tool calls in a reply
+
+When the model uses a tool, the reply shows a tool block. It shows:
+
+- the tool name and its status, for example **Running...**
+- how long it took, for example **Completed in 420ms**
+- the **Arguments** the model sent
+- the **Output**, or an **Error**
+
+A reply that stops to run tools has the finish reason **Tool calls**.
+
+## Tools set by a preset
+
+Some presets lock their tools. When you pick such a preset, the picker shows **Tools are set by the preset {preset}.** Chats with this preset always use exactly the tools the preset defines, and you cannot change them.
+
+## Good to know
+
+- If the model can't use tools, the picker shows **Selected model doesn't support tools**.
+- **Save as defaults** keeps your current selection for later chats.
+- Tools you can see depend on your account. If a tool you expect is missing, ask your admin.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="The composer" href="/oxidechat/en/chat/composer">
+    Everything else in the message box.
+  </Card>
+  <Card title="Your own MCP servers" href="/oxidechat/en/chat/mcp-servers">
+    Add an MCP server and sign in to its accounts.
+  </Card>
+</CardGroup>
+
+{/* OPEN: The sources I was given show no image generation tool. How does a user generate an image in chat (separate image model, built-in tool?) and how does the result appear? The only related labels are "Generated Image" and the error that no image was generated when a chat contains knowledge the image model may not see. */}
+{/* OPEN: With a locked preset, the picker code still calls the toggle on click. Does a click on a tool change nothing (as the locked-tools text says), or does it change the selection for the chat? Also: does a preset's tool selection still apply when the user picks a different model, and are admin-forced tools ever shown as selected in the picker? */}
+{/* OPEN: The labels Complete and Failed for a tool call's status are not in the glossary, and the tool block component was not in the sources. Confirm the status labels shown in a reply. Running..., Arguments, Output, Error and Completed in {ms}ms are from the app's translations. */}
+{/* OPEN: Does Save as defaults apply to new chats only, and is the finish reason Tool calls shown in a reply? Confirm both; the sources show the saved default_tools but not where new chats read them. */}

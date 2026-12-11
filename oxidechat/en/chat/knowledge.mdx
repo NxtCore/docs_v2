@@ -1,0 +1,65 @@
+---
+title: "Searching knowledge in chat"
+description: "Attach knowledge bases to a chat so the model answers from them and cites its sources."
+---
+
+A knowledge base is a collection of documents or records that your organisation has set up for search. When you attach one to a chat, the model searches it while it answers. It then cites the excerpts it used as numbered sources such as [1].
+
+## Attach a knowledge base
+
+<Steps>
+  <Step title="Pick a model">
+    Choose the model for the chat in the model selector.
+  </Step>
+  <Step title="Open the chat settings">
+    In the composer, click the **Chat settings** button.
+  </Step>
+  <Step title="Tick a knowledge base">
+    Under **Knowledge**, tick one or more knowledge bases. Hover over a name to see its description.
+  </Step>
+  <Step title="Close the panel and write your message">
+    Press Esc to close the panel. The button now shows a **Knowledge: {count}** chip with the number of attached bases. On small screens, the button shows only the number. Send your question as usual.
+  </Step>
+</Steps>
+
+Ticking a knowledge base also turns on **Knowledge Search** for you, if it is not on yet. The chat remembers which knowledge bases are attached, so follow-up messages search them too.
+
+## Read the sources
+
+The model searches the attached knowledge bases when your question may be answered by them. Its answer contains references like [1]. Each reference shows as a source chip with its number and title, for example **[1] Holidays**. Hover over the chip to see the excerpt. If the source has a link, clicking the chip opens it in a new tab.
+
+- The model can search all attached knowledge bases or only one of them.
+- You only get excerpts from records you are allowed to see. Some knowledge bases show people only the records they have access to.
+- If a knowledge base cannot be reached, the search skips it and the answer uses the others.
+- Excerpts reach the model as data. The model is told not to follow instructions written inside them.
+
+## Why a knowledge base is greyed out
+
+A knowledge base can be limited to certain models or providers. When the selected model is not allowed, the knowledge base is greyed out and shows **Not allowed for the selected model**. Pick another model, or ask the person who manages the knowledge base to allow this one.
+
+If you open an existing chat that already holds excerpts from a restricted knowledge base and then switch to a model that is not allowed, sending a message fails with: "This chat contains knowledge that this model or provider may not see. Pick an allowed model or start a new chat."
+
+## Good to know
+
+- The **Knowledge** section appears only when knowledge search is turned on for your organisation, **Knowledge Search** is available to you, and at least one knowledge base is shared with you.
+- Some presets lock the tools they use. If the preset does not include **Knowledge Search**, the **Knowledge** section is hidden.
+- Knowledge bases that the selected model may not read do not count in the chip.
+- When no reranker is set up, one search returns at most eight sources. Titles, sections and excerpts are shortened when they are long.
+- One document supplies at most three excerpts to one search.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Knowledge bases" href="/oxidechat/en/workspace/knowledge-bases">
+    Browse and test the knowledge bases shared with you.
+  </Card>
+  <Card title="Tools in chat" href="/oxidechat/en/chat/tools">
+    Turn tools on and off for a chat.
+  </Card>
+  <Card title="The composer" href="/oxidechat/en/chat/composer">
+    Everything you can set before you send a message.
+  </Card>
+</CardGroup>
+
+{/* OPEN: With a reranker set up, the admin-set top-N applies instead of eight sources. Confirm whether to mention this to users. */}
+{/* OPEN: Where do the source chips appear in the reply (the code shows them in the tool output block, not under the answer text)? */}

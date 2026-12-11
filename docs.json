@@ -1,7 +1,7 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "maple",
-  "name": "NxtCore Dokumentation",
+  "name": "NxtCore Docs",
   "colors": {
     "primary": "#E7DB42",
     "light": "#F4F09E",
@@ -15,54 +15,155 @@
     "eyebrows": "breadcrumbs"
   },
   "navigation": {
-    "tabs": [
+    "products": [
       {
-        "tab": "Start",
-        "groups": [
+        "product": "OxideChat",
+        "icon": "message-square",
+        "description": "AI chat platform and gateway",
+        "languages": [
           {
-            "group": "Übersicht",
-            "pages": [
-              "einleitung"
+            "language": "en",
+            "default": true,
+            "tabs": [
+              {
+                "tab": "Guides",
+                "groups": [
+                  {
+                    "group": "Getting started",
+                    "pages": [
+                      "oxidechat/en/introduction",
+                      "oxidechat/en/getting-started/sign-in",
+                      "oxidechat/en/getting-started/concepts"
+                    ]
+                  },
+                  {
+                    "group": "Chat",
+                    "pages": [
+                      "oxidechat/en/chat/conversations",
+                      "oxidechat/en/chat/composer",
+                      "oxidechat/en/chat/files-and-images",
+                      "oxidechat/en/chat/tools",
+                      "oxidechat/en/chat/mcp-servers",
+                      "oxidechat/en/chat/knowledge",
+                      "oxidechat/en/chat/subagents",
+                      "oxidechat/en/chat/presets",
+                      "oxidechat/en/chat/arenas"
+                    ]
+                  }
+                ]
+              },
+              {
+                "tab": "Administration",
+                "groups": [
+                  {
+                    "group": "Reference",
+                    "pages": [
+                      "oxidechat/en/reference/permissions"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "language": "de",
+            "tabs": [
+              {
+                "tab": "Anleitungen",
+                "groups": [
+                  {
+                    "group": "Erste Schritte",
+                    "pages": [
+                      "oxidechat/de/introduction",
+                      "oxidechat/de/getting-started/sign-in",
+                      "oxidechat/de/getting-started/concepts"
+                    ]
+                  },
+                  {
+                    "group": "Chat",
+                    "pages": [
+                      "oxidechat/de/chat/conversations",
+                      "oxidechat/de/chat/composer",
+                      "oxidechat/de/chat/files-and-images",
+                      "oxidechat/de/chat/tools",
+                      "oxidechat/de/chat/mcp-servers",
+                      "oxidechat/de/chat/knowledge",
+                      "oxidechat/de/chat/subagents",
+                      "oxidechat/de/chat/presets",
+                      "oxidechat/de/chat/arenas"
+                    ]
+                  }
+                ]
+              },
+              {
+                "tab": "Administration",
+                "groups": [
+                  {
+                    "group": "Referenz",
+                    "pages": [
+                      "oxidechat/de/reference/permissions"
+                    ]
+                  }
+                ]
+              }
             ]
           }
         ]
       },
       {
-        "tab": "Turnierplattform",
-        "groups": [
+        "product": "Turnierplattform",
+        "icon": "trophy",
+        "hidden": true,
+        "tabs": [
           {
-            "group": "Übersicht",
-            "pages": [
-              "tournaments/overview"
-            ]
-          },
-          {
-            "group": "Benutzeroberfläche",
-            "pages": [
-              "nxtcore-WL1.1registrieren",
-              "nxtcore-WL1.2login"
-            ]
-          },
-          {
-            "group": "Frontpage / Turnierseite",
-            "pages": [
-              "nxtcore-WL2.1navigationturnierseite",
-              "nxtcore-WL2.2turnierseite"
-            ]
-          },
-          {
-            "group": "Adminoberfläche",
-            "pages": [
+            "tab": "Start",
+            "groups": [
               {
-                "group": "Accounts",
+                "group": "Übersicht",
                 "pages": [
-                  "nxtcore-WL3.2.1avatardekoration",
-                  "nxtcore-WL3.2.2badges",
-                  "nxtcore-WL3.2.3connections",
-                  "tournaments/admin/accounts/rulings",
-                  "nxtcore-WL3.2.4teams",
-                  "nxtcore-WL3.2.6userconnectionbans",
-                  "nxtcore-WL3.2.7userconnections"
+                  "einleitung"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Turnierplattform",
+            "groups": [
+              {
+                "group": "Übersicht",
+                "pages": [
+                  "tournaments/overview"
+                ]
+              },
+              {
+                "group": "Benutzeroberfläche",
+                "pages": [
+                  "nxtcore-WL1.1registrieren",
+                  "nxtcore-WL1.2login"
+                ]
+              },
+              {
+                "group": "Frontpage / Turnierseite",
+                "pages": [
+                  "nxtcore-WL2.1navigationturnierseite",
+                  "nxtcore-WL2.2turnierseite"
+                ]
+              },
+              {
+                "group": "Adminoberfläche",
+                "pages": [
+                  {
+                    "group": "Accounts",
+                    "pages": [
+                      "nxtcore-WL3.2.1avatardekoration",
+                      "nxtcore-WL3.2.2badges",
+                      "nxtcore-WL3.2.3connections",
+                      "tournaments/admin/accounts/rulings",
+                      "nxtcore-WL3.2.4teams",
+                      "nxtcore-WL3.2.6userconnectionbans",
+                      "nxtcore-WL3.2.7userconnections"
+                    ]
+                  }
                 ]
               }
             ]

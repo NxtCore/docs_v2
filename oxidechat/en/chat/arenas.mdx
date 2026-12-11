@@ -1,0 +1,60 @@
+---
+title: "Arenas: compare models blind"
+description: "Send one message to several models, pick the better answer, and see which model wrote which."
+---
+
+An arena sends each of your messages to several models at once and shows their answers side by side. You don't know which model wrote which answer. You pick the better one, and the chat continues with it. Use an arena to find out which model works best for you.
+
+## Run a round
+
+<Steps>
+  <Step title="Choose an arena">
+    Open the model selector, go to the **Arenas** tab and click an arena. Its subtitle shows **Blind test · {count} models**. The new chat doesn't name the models.
+  </Step>
+  <Step title="Send a message">
+    Type your message and send it. Every model in the arena answers it, in a random order.
+  </Step>
+  <Step title="Read the answers">
+    Each answer is labelled **Answer {label}**, with letters such as **Answer A** and **Answer B**. The hint reads: **Blind test: which answer is better? The models are revealed after your pick.** The send button stays disabled and the chat shows **Pick the better answer to continue the chat.**
+  </Step>
+  <Step title="Pick the better answer">
+    Click **Pick this answer** on the answer you prefer.
+  </Step>
+</Steps>
+
+After your pick, the round closes: **The models are revealed. The chat continues with your pick.** Only the picked answer stays in the chat. The model selector switches to the model that wrote it, and you can keep chatting normally.
+
+## Compare the answers afterwards
+
+<Steps>
+  <Step title="Open the compare dialog">
+    Hover over the picked answer and click **Compare arena answers**.
+  </Step>
+  <Step title="Read the dialog">
+    The **Arena answers** dialog lists every answer of the round with the model that wrote it, for example **Answer {label} came from {model}.** Your pick is marked **Picked**.
+  </Step>
+  <Step title="Close the dialog">
+    Press <kbd>Esc</kbd>.
+  </Step>
+</Steps>
+
+## Good to know
+
+- Each arena has 2 to 5 models. An admin sets them up; see [Presets and arenas](/oxidechat/en/admin/presets-and-arenas).
+- An admin can turn **Stream answers** off. Then all answers appear together once every model is done, so speed gives nothing away.
+- An admin can turn **Show reasoning** on. The models' reasoning then appears before your pick, and its style can give a model away.
+- You can pick only once per round. A second try shows **You already picked an answer in this round.**
+- You can't regenerate an arena answer. You see **Arena answers cannot be regenerated. Send a new message instead.**
+- Arenas don't work in a subagent chat: **Arenas cannot be used in a subagent chat.**
+- If a security rule sends a conversation to a model it chose, you can't compare it in an arena.
+- If the answers don't load, you see **The arena answers could not be loaded.** If your pick fails, you see **The answer could not be picked.**
+- Admins see how often each model won under the arena's **Results** tab.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Presets" href="/oxidechat/en/chat/presets">Start chats with a saved setup.</Card>
+  <Card title="Presets and arenas (admin)" href="/oxidechat/en/admin/presets-and-arenas">Create an arena and read its results.</Card>
+  <Card title="Subagents" href="/oxidechat/en/chat/subagents">Let a chat hand work to another chat.</Card>
+</CardGroup>
+

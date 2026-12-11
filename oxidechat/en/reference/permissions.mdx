@@ -1,0 +1,105 @@
+---
+title: "Permissions"
+description: "Every permission a role can grant."
+---
+
+Roles grant these permissions. Assign roles to users under **Settings → Roles**; see [Roles and permissions](/oxidechat/en/admin/roles).
+
+## Users
+
+| Permission | Code |
+| --- | --- |
+| View all users | `admin.users.view` |
+| Create, edit and delete users and set their roles and teams | `admin.users.edit` |
+
+## Teams
+
+| Permission | Code |
+| --- | --- |
+| View teams | `admin.teams.view` |
+| Manage teams, their members and model access | `admin.teams.edit` |
+
+## Budgets
+
+| Permission | Code |
+| --- | --- |
+| View budgets and spend | `admin.budgets.view` |
+| Manage budgets and their assignments | `admin.budgets.edit` |
+
+## Analytics
+
+| Permission | Code |
+| --- | --- |
+| View usage analytics of everyone | `admin.analytics.view` |
+
+## Tools
+
+| Permission | Code |
+| --- | --- |
+| View tools and MCP servers | `admin.tools.view` |
+| Manage tools and MCP servers | `admin.tools.edit` |
+
+## Providers and models
+
+| Permission | Code |
+| --- | --- |
+| View AI providers and models | `admin.providers.view` |
+| Configure AI providers and models | `admin.providers.edit` |
+
+## Configuration
+
+| Permission | Code |
+| --- | --- |
+| View installation settings | `admin.config.view` |
+| Change installation settings and sign-in providers | `admin.config.edit` |
+
+## Developer gateway
+
+| Permission | Code |
+| --- | --- |
+| View all API keys, team gateway settings, request metadata and gateway events | `admin.developer.view` |
+| Turn off, turn on or revoke any API key | `admin.developer.keys.edit` |
+| Manage team gateway rate limits and concurrency caps | `admin.developer.limits.edit` |
+| Turn gateway access on or off for a whole team | `admin.developer.access.edit` |
+| View the gateway audit trail | `admin.developer.audit.view` |
+| Create, change and delete gateway models and their aliases | `admin.developer.models.edit` |
+
+## Presets
+
+| Permission | Code |
+| --- | --- |
+| View all presets of the installation | `admin.presets.view` |
+| Manage installation presets and rename or turn off any preset | `admin.presets.edit` |
+
+## Roles
+
+| Permission | Code |
+| --- | --- |
+| View roles and the permissions they grant | `admin.roles.view` |
+| Create, change and delete roles | `admin.roles.edit` |
+
+## Knowledge
+
+| Permission | Code |
+| --- | --- |
+| View knowledge connections and setup | `admin.rag.view` |
+| Manage knowledge connections, embedding and rerank models | `admin.rag.edit` |
+
+## Guardrails
+
+| Permission | Code |
+| --- | --- |
+| View guardrail rules | `admin.guard.view` |
+| Create, change and delete guardrail rules | `admin.guard.edit` |
+| Test guardrail rules against sample prompts | `admin.guard.test` |
+| View guardrail events | `admin.guard.events.view` |
+
+## Personal settings
+
+| Permission | Code |
+| --- | --- |
+| Change own appearance settings | `settings.appearance.edit` |
+| Create and manage own knowledge bases | `settings.knowledge.edit` |
+| Create and manage own presets | `settings.presets.edit` |
+| View own sign-in sessions | `settings.sessions.view` |
+| Sign out own sessions | `settings.sessions.revoke` |

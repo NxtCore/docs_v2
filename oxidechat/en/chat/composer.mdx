@@ -1,0 +1,131 @@
+---
+title: "Choosing a model and chat settings"
+description: "Pick the model for a chat, mark favourites and a default, and tune reasoning, sampling and provider for the next answers."
+---
+
+The bar under the message box holds the controls that decide how the model answers. You pick the model there, open **Chat settings** for reasoning, sampling and provider, and watch how full the model's context is.
+
+## Pick a model
+
+<Steps>
+  <Step title="Open the model list">
+    Click the model name in the bar under the message box. It shows **Select model** until you pick one.
+  </Step>
+  <Step title="Find a model">
+    Type in **Search models...** to filter the list. Click the round buttons at the bottom to narrow it: the robot button shows all models, the star shows your favourites, the wand shows presets, and each provider has its own button. An arena button appears when arenas exist.
+  </Step>
+  <Step title="Select it">
+    Click a row. The list closes and the message box reads "Message {model}...".
+  </Step>
+</Steps>
+
+Each row shows the model's name, its model ID and its context size, for example `128k`. Small icons show what the model can do: **Tool calling**, **Reasoning capable** and **Vision capable**. Scroll down to load more models.
+
+The bar shows the model name without a provider prefix such as `Acme Labs: `. Hover over it to see the full name.
+
+If your budget for a model is used up, the row is greyed out and shows **Budget reached**. You cannot select it.
+
+## Mark favourites and a default model
+
+- Click the star on a row (**Toggle favorite**) to add the model to your favourites. Open the star filter at the bottom of the list to see only those.
+- Click the bookmark on a row (**Set as default model**) to make it the model for new chats. Click it again to remove the default.
+
+Presets and arenas in the list have the same star and bookmark.
+
+## Open the chat settings
+
+Click the sliders button in the bar. The **Chat settings** panel opens. When a setting differs from the default, a small chip on the button shows it, for example the reasoning level, **Sampling 2** or the provider name. On a narrow screen the button shows only the number of active settings.
+
+The panel only lists what applies to the current model:
+
+- **Reasoning** appears for models that support it.
+- **Sampling** is always there.
+- **Provider** appears only when your administrator has turned on provider choice and the model comes from a provider that supports it.
+- **Subagent model** and **Knowledge** appear in the panel when those features are available to you. See [Subagents](/oxidechat/en/chat/subagents) and [Knowledge](/oxidechat/en/chat/knowledge).
+
+## Set the reasoning level
+
+<Steps>
+  <Step title="Open Chat settings">
+    Click the sliders button in the bar.
+  </Step>
+  <Step title="Choose a level">
+    Click the **Reasoning** selector and pick a level. The levels offered depend on the model, from **None** and **Minimal** up to **High** and **Extra High**.
+  </Step>
+</Steps>
+
+Some models take a token limit instead of a level. For those, the selector shows **Disabled** or the current limit. Click it, then drag the slider or type a number under **Token Limit**. Click **Disabled** to turn reasoning off again. The range depends on the model.
+
+Some models always reason. Their selector is locked.
+
+## Change sampling for a chat
+
+Sampling changes how the model picks its words. The settings apply to this chat. Values you leave off use the model's defaults.
+
+<Steps>
+  <Step title="Open Sampling">
+    In **Chat settings**, click the **Sampling** button. It shows the number of settings you have changed, or **Default**.
+  </Step>
+  <Step title="Switch on a value">
+    Each of **Temperature**, **Top P**, **Max Tokens**, **Frequency Penalty**, **Presence Penalty** and **Seed** has its own card. Switch a card on, then set its value. Hover over a card to read what it does.
+  </Step>
+  <Step title="Add your own field (optional)">
+    Click **Add field**. Enter the field name under **Field** and its value under **Value**. The value is read as JSON, otherwise as text. Use the remove button to delete a field.
+  </Step>
+  <Step title="Save">
+    Click **Save**. You see **Sampling settings saved**.
+  </Step>
+</Steps>
+
+Click **Reset** to clear all sampling values for the chat.
+
+If a value is out of range, or a custom field uses a reserved name (such as `model`), is malformed or is too large, nothing is saved and you see an error. The panel stays open so you can fix it.
+
+You can set sampling before you send the first message. It is saved on the new chat when you send.
+
+When the selected model is a preset that sets its own values, the panel lists them, and the reset button reads **Reset to preset**. See [Presets](/oxidechat/en/chat/presets).
+
+## Choose a provider
+
+Some models can be served by several providers. When the **Provider** setting is available, the selector shows **Automatic**, which lets the gateway choose.
+
+<Steps>
+  <Step title="Open the provider list">
+    In **Chat settings**, click the **Provider** selector.
+  </Step>
+  <Step title="Compare">
+    Type in **Search providers...** or use the filter button to sort by **Recommended**, **Latency**, **Throughput**, **Price** or **Uptime**. Hover over a provider to see its price (input / output per million tokens), context size, estimated latency, throughput and uptime. A coloured dot shows its health. Providers that are down are greyed out.
+  </Step>
+  <Step title="Pick one">
+    Click a provider. Click **Automatic** to go back.
+  </Step>
+</Steps>
+
+If the model is your default model, a bookmark on each row (**Set as default provider**) saves the provider as your default one.
+
+If the list is empty, you see **No provider options available**. If an access key blocks the model, you see **This model is disabled for the configured key**.
+
+## Watch the context ring
+
+The ring next to the send button shows how much of the model's context the chat uses. From 50% it shows the percentage. It turns yellow above 75% and red above 90%. Hover over it for **Context Usage**: the percentage, the tokens used and the model's limit, and **Approaching context limit** above 80%.
+
+## Good to know
+
+- The model, reasoning level and provider you choose apply to your next message.
+- Reasoning and provider choices show as chips on the settings button only while they are set.
+- If a model cannot read images, attaching an image shows **The selected model cannot read images.**
+- If the picker has no match, it shows **No models found**.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Presets" href="/oxidechat/en/chat/presets">Save a model with your own instructions and settings.</Card>
+  <Card title="Arenas" href="/oxidechat/en/chat/arenas">Compare several models side by side.</Card>
+  <Card title="Subagents" href="/oxidechat/en/chat/subagents">Choose the model that subagents use.</Card>
+  <Card title="Knowledge" href="/oxidechat/en/chat/knowledge">Attach knowledge bases to a chat.</Card>
+</CardGroup>
+
+{/* OPEN: The code has a "prefer" and a "lock" provider mode (labels Prefer / Lock exist), but ChatSettingsMenu and the provider selector show no control to switch it. Where can users choose Prefer or Lock, and what is the difference? */}
+{/* OPEN: Does the "Set as default model" bookmark apply to new chats only, or also when a chat opens? The sources only show it is stored as default_model_key. */}
+{/* OPEN: Is the Reasoning control hidden for presets with levels (the code hides it when the selected model has a level)? */}
+{/* OPEN: The page said only chat models appear in the picker, but the model list call (GET /api/v1/models, models.rs) passes no chat filter that I could confirm. Do only chat models appear, and how is that filtered? */}

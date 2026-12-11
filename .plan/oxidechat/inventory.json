@@ -1,0 +1,1312 @@
+{
+  "app_repo": "../OxideChat",
+  "languages": [
+    "en",
+    "de"
+  ],
+  "groups": {
+    "getting-started": {
+      "en": "Getting started",
+      "de": "Erste Schritte"
+    },
+    "chat": {
+      "en": "Chat",
+      "de": "Chat"
+    },
+    "account": {
+      "en": "Your account",
+      "de": "Ihr Konto"
+    },
+    "workspace": {
+      "en": "Presets and knowledge",
+      "de": "Presets und Wissen"
+    },
+    "admin": {
+      "en": "Administration",
+      "de": "Administration"
+    },
+    "gateway": {
+      "en": "API and gateway",
+      "de": "API und Gateway"
+    },
+    "self-hosting": {
+      "en": "Self-hosting",
+      "de": "Selbst hosten"
+    },
+    "reference": {
+      "en": "Reference",
+      "de": "Referenz"
+    }
+  },
+  "ignore": {
+    "frontend_pages": {
+      "frontend/pages/settings.vue": "layout only",
+      "frontend/pages/settings/router-preview.vue": "unreleased router preview"
+    },
+    "routes": {
+      "src/routes/mod.rs": "router",
+      "src/routes/admin/mod.rs": "router",
+      "src/routes/public/mod.rs": "router",
+      "src/routes/public/base.rs": "internal bootstrap endpoint"
+    },
+    "specs": {
+      "seed.setup.ts": "test setup",
+      "request-audit.spec.ts": "internal performance check",
+      "pages.spec.ts": "smoke test of every page"
+    },
+    "agents_md": [
+      "src/main.rs",
+      "src/jobs.rs",
+      "src/types/",
+      "src/tests/",
+      "src/routes/",
+      "src/types/page.rs",
+      "src/types/audit.rs",
+      "Provider kinds without their own Omniference adapter pass",
+      "JobState",
+      "Wrap",
+      "Job scheduler spawns",
+      "Each job is a function",
+      "Jobs share state via",
+      "Use Tailwind",
+      "Use",
+      "Shared data",
+      "Use Shadcn",
+      "All ShadCN",
+      "Use the store.getTranslation",
+      "Use customizable Tailwind",
+      "Settings pages render inside",
+      "Until the first release",
+      "Omniference is a major part",
+      "Fields edited directly on a settings page use"
+    ]
+  },
+  "pages": [
+    {
+      "slug": "introduction",
+      "group": "getting-started",
+      "title": {
+        "en": "Introduction",
+        "de": "Einführung"
+      },
+      "audience": "everyone",
+      "sources": [
+        "README.md"
+      ],
+      "specs": [],
+      "permissions": [],
+      "env": [],
+      "agents_md": [],
+      "ui": [],
+      "notes": "What OxideChat is (chat UI + model gateway + admin controls), who each docs section is for, links into each section. Short."
+    },
+    {
+      "slug": "getting-started/sign-in",
+      "group": "getting-started",
+      "title": {
+        "en": "Sign in and register",
+        "de": "Anmelden und registrieren"
+      },
+      "audience": "user",
+      "sources": [
+        "frontend/pages/auth/login.vue",
+        "frontend/pages/auth/register.vue",
+        "frontend/pages/auth/error.vue",
+        "src/routes/public/auth.rs",
+        "src/routes/public/oauth.rs"
+      ],
+      "specs": [
+        "auth.spec.ts",
+        "registration.spec.ts"
+      ],
+      "permissions": [],
+      "env": [],
+      "agents_md": [],
+      "ui": [
+        "/auth/login",
+        "/auth/register"
+      ],
+      "notes": "Email/password, sign-in providers, what happens when registration is off."
+    },
+    {
+      "slug": "getting-started/concepts",
+      "group": "getting-started",
+      "title": {
+        "en": "Key concepts",
+        "de": "Grundbegriffe"
+      },
+      "audience": "everyone",
+      "sources": [],
+      "specs": [],
+      "permissions": [],
+      "env": [],
+      "agents_md": [
+        "src/types/teams/",
+        "src/types/roles/",
+        "src/types/budgets/",
+        "src/types/assignments.rs"
+      ],
+      "ui": [],
+      "notes": "Glossary-style: providers, models, presets, arenas, teams, roles, budgets, knowledge bases, tools, gateway, API keys. One short paragraph each with a link."
+    },
+    {
+      "slug": "chat/conversations",
+      "group": "chat",
+      "title": {
+        "en": "Chats and messages",
+        "de": "Chats und Nachrichten"
+      },
+      "audience": "user",
+      "sources": [
+        "frontend/pages/index.vue",
+        "frontend/pages/chats/[id].vue",
+        "src/routes/public/chats.rs",
+        "src/routes/public/messages.rs",
+        "src/routes/public/streaming.rs",
+        "src/routes/public/workspaces.rs",
+        "src/types/chat/runner/title.rs"
+      ],
+      "specs": [
+        "chat.spec.ts",
+        "chat-message-actions.spec.ts"
+      ],
+      "permissions": [],
+      "env": [],
+      "agents_md": [
+        "src/types/chat/runner/"
+      ],
+      "ui": [],
+      "notes": "New chat, streaming, stop, edit, regenerate, branches/forks and switching versions, titles, workspaces (folders), deleting. Blocked messages from guardrails (user view)."
+    },
+    {
+      "slug": "chat/composer",
+      "group": "chat",
+      "title": {
+        "en": "Choosing a model and chat settings",
+        "de": "Modell und Chat-Einstellungen wählen"
+      },
+      "audience": "user",
+      "sources": [
+        "frontend/components/chat/ChatComposer.vue",
+        "frontend/components/chat/ChatSettingsMenu.vue",
+        "frontend/components/ModelPickerPopover.vue",
+        "src/routes/public/models.rs",
+        "src/routes/public/providers.rs"
+      ],
+      "specs": [
+        "chat-composer.spec.ts",
+        "model-picker.spec.ts",
+        "chat-sampling.spec.ts",
+        "model-description.spec.ts",
+        "title-model-warning.spec.ts"
+      ],
+      "permissions": [],
+      "env": [],
+      "agents_md": [
+        "The chat composer bar",
+        "Model pickers share one popover",
+        "/api/v1/models"
+      ],
+      "ui": [],
+      "notes": "Model picker (search, favourites, default model), settings popover: reasoning, sampling, custom parameters, provider selection (prefer/lock), context ring."
+    },
+    {
+      "slug": "chat/files-and-images",
+      "group": "chat",
+      "title": {
+        "en": "Files and images",
+        "de": "Dateien und Bilder"
+      },
+      "audience": "user",
+      "sources": [
+        "src/routes/public/files.rs",
+        "src/types/chat/attachments.rs",
+        "src/types/files.rs"
+      ],
+      "specs": [
+        "chat-attachments.spec.ts"
+      ],
+      "permissions": [],
+      "env": [],
+      "agents_md": [
+        "Files",
+        "Chat file attachments",
+        "Images"
+      ],
+      "ui": [],
+      "notes": "Image upload, file attachments (text, code, HTML, PDF), limits (25 MiB, uploads per hour, storage quota), scanned PDFs, native PDF."
+    },
+    {
+      "slug": "chat/tools",
+      "group": "chat",
+      "title": {
+        "en": "Using tools",
+        "de": "Werkzeuge nutzen"
+      },
+      "audience": "user",
+      "sources": [
+        "src/routes/public/tools.rs",
+        "frontend/components/chat/ToolSelector.vue"
+      ],
+      "specs": [],
+      "permissions": [],
+      "env": [],
+      "agents_md": [],
+      "ui": [],
+      "notes": "Selecting tools in the composer, how tool calls show in a reply, image generation tool, tools that admins force on."
+    },
+    {
+      "slug": "chat/mcp-servers",
+      "group": "chat",
+      "title": {
+        "en": "Your own MCP servers",
+        "de": "Eigene MCP-Server"
+      },
+      "audience": "user",
+      "sources": [
+        "src/routes/public/mcp.rs",
+        "frontend/components/mcp/McpManagerDialog.vue",
+        "frontend/components/mcp/McpAccounts.vue",
+        "frontend/utils/localMcp.ts"
+      ],
+      "specs": [
+        "local-mcp.spec.ts",
+        "mcp-oauth.spec.ts"
+      ],
+      "permissions": [],
+      "env": [],
+      "agents_md": [],
+      "ui": [],
+      "notes": "Add a server, servers on your own machine (run in the browser), signing in with OAuth, several accounts per server, choosing accounts per chat, reconnect."
+    },
+    {
+      "slug": "chat/knowledge",
+      "group": "chat",
+      "title": {
+        "en": "Searching knowledge in chat",
+        "de": "Wissen im Chat durchsuchen"
+      },
+      "audience": "user",
+      "sources": [
+        "src/types/rag/retrieval.rs",
+        "frontend/components/chat/ChatSettingsMenu.vue"
+      ],
+      "specs": [
+        "knowledge.spec.ts"
+      ],
+      "permissions": [],
+      "env": [],
+      "agents_md": [],
+      "ui": [],
+      "notes": "Attach knowledge bases to a chat, how sources/citations show, why some models are disabled (model access restriction)."
+    },
+    {
+      "slug": "chat/subagents",
+      "group": "chat",
+      "title": {
+        "en": "Subagents",
+        "de": "Subagenten"
+      },
+      "audience": "user",
+      "sources": [
+        "src/types/chat/subagents.rs",
+        "src/types/chat/runner/subagents.rs"
+      ],
+      "specs": [
+        "subagents.spec.ts"
+      ],
+      "permissions": [],
+      "env": [],
+      "agents_md": [],
+      "ui": [],
+      "notes": "What subagents are, how the model starts them, watching and chatting with one, stopping, choosing the subagent model."
+    },
+    {
+      "slug": "chat/presets",
+      "group": "chat",
+      "title": {
+        "en": "Presets and levels",
+        "de": "Presets und Stufen"
+      },
+      "audience": "user",
+      "sources": [
+        "frontend/components/chat/PresetLevelSelector.vue"
+      ],
+      "specs": [
+        "preset-levels.spec.ts"
+      ],
+      "permissions": [],
+      "env": [],
+      "agents_md": [],
+      "ui": [],
+      "notes": "Picking a preset, starters, level slider. Creating presets is in workspace/presets."
+    },
+    {
+      "slug": "chat/arenas",
+      "group": "chat",
+      "title": {
+        "en": "Arenas: compare models blind",
+        "de": "Arenen: Modelle blind vergleichen"
+      },
+      "audience": "user",
+      "sources": [
+        "src/routes/public/arena.rs"
+      ],
+      "specs": [
+        "arena.spec.ts"
+      ],
+      "permissions": [],
+      "env": [],
+      "agents_md": [],
+      "ui": [],
+      "notes": "Run a round, pick the better answer, reveal, compare dialog."
+    },
+    {
+      "slug": "account/profile",
+      "group": "account",
+      "title": {
+        "en": "Profile, sessions and appearance",
+        "de": "Profil, Sitzungen und Darstellung"
+      },
+      "audience": "user",
+      "sources": [
+        "frontend/pages/settings/profile.vue",
+        "frontend/pages/settings/sessions.vue",
+        "frontend/pages/settings/appearance.vue",
+        "src/routes/public/users.rs",
+        "src/routes/public/preferences.rs"
+      ],
+      "specs": [
+        "settings.spec.ts",
+        "chat-appearance.spec.ts"
+      ],
+      "permissions": [
+        "settings.appearance.edit",
+        "settings.sessions.view",
+        "settings.sessions.revoke"
+      ],
+      "env": [],
+      "agents_md": [
+        "Themes live in",
+        "Streaming replies are rendered by"
+      ],
+      "ui": [],
+      "notes": "Profile, language, themes, streaming animation, Markdown healing, sessions and signing out elsewhere."
+    },
+    {
+      "slug": "account/usage",
+      "group": "account",
+      "title": {
+        "en": "Your usage and budget",
+        "de": "Ihre Nutzung und Ihr Budget"
+      },
+      "audience": "user",
+      "sources": [
+        "frontend/pages/settings/usage.vue"
+      ],
+      "specs": [
+        "sidebar-budget.spec.ts"
+      ],
+      "permissions": [],
+      "env": [],
+      "agents_md": [],
+      "ui": [],
+      "notes": "Own usage page, budget indicator in the sidebar, what happens when the budget is used up."
+    },
+    {
+      "slug": "workspace/presets",
+      "group": "workspace",
+      "title": {
+        "en": "Create and share presets",
+        "de": "Presets erstellen und teilen"
+      },
+      "audience": "user",
+      "sources": [
+        "frontend/pages/settings/presets/index.vue",
+        "frontend/pages/settings/presets/[id].vue",
+        "src/routes/public/presets.rs"
+      ],
+      "specs": [
+        "presets.spec.ts",
+        "preset-levels.spec.ts"
+      ],
+      "permissions": [
+        "settings.presets.edit"
+      ],
+      "env": [],
+      "agents_md": [
+        "src/types/presets/",
+        "Presets load once into"
+      ],
+      "ui": [],
+      "notes": "Scopes (personal, team, installation), sharing as viewer/editor, instructions, sampling, tools (locked), starters, levels, knowledge tab, subagent flag. Shared with me tab."
+    },
+    {
+      "slug": "workspace/knowledge-bases",
+      "group": "workspace",
+      "title": {
+        "en": "Knowledge bases",
+        "de": "Wissensdatenbanken"
+      },
+      "audience": "user",
+      "sources": [
+        "frontend/pages/settings/knowledge/index.vue",
+        "frontend/pages/settings/knowledge/[id].vue",
+        "src/routes/public/knowledge.rs",
+        "src/types/rag/documents.rs"
+      ],
+      "specs": [
+        "managed-knowledge.spec.ts",
+        "knowledge.spec.ts"
+      ],
+      "permissions": [
+        "settings.knowledge.edit"
+      ],
+      "env": [],
+      "agents_md": [
+        "src/types/rag/"
+      ],
+      "ui": [],
+      "notes": "Create a knowledge base (scopes, search language), upload documents and their status, retry, view text, limit access per document, share, test search. Mine / Shared with me / All tabs."
+    },
+    {
+      "slug": "admin/first-setup",
+      "group": "admin",
+      "title": {
+        "en": "First setup",
+        "de": "Ersteinrichtung"
+      },
+      "audience": "admin",
+      "sources": [
+        "frontend/pages/auth/setup.vue"
+      ],
+      "specs": [],
+      "permissions": [],
+      "env": [],
+      "agents_md": [],
+      "ui": [],
+      "notes": "Creating the first admin account, then a checklist linking: add provider, enable models, teams, configuration."
+    },
+    {
+      "slug": "admin/configuration",
+      "group": "admin",
+      "title": {
+        "en": "Configuration",
+        "de": "Konfiguration"
+      },
+      "audience": "admin",
+      "sources": [
+        "frontend/pages/settings/admin-config.vue",
+        "src/routes/admin/config.rs",
+        "src/config.rs"
+      ],
+      "specs": [
+        "admin.spec.ts",
+        "settings-save-bar.spec.ts"
+      ],
+      "permissions": [
+        "admin.config.view",
+        "admin.config.edit"
+      ],
+      "env": [],
+      "agents_md": [
+        "src/config.rs"
+      ],
+      "ui": [],
+      "notes": "Tabs General (name, icon, language, default theme, registration), Chat (default model, title generation, subagents limits, native PDF, storage quota). Provider routing and Sign-in tabs link to their pages."
+    },
+    {
+      "slug": "admin/sign-in-providers",
+      "group": "admin",
+      "title": {
+        "en": "Sign-in providers (OAuth/OIDC)",
+        "de": "Anmeldeanbieter (OAuth/OIDC)"
+      },
+      "audience": "admin",
+      "sources": [
+        "src/routes/admin/oauth_providers.rs",
+        "src/types/oauth/"
+      ],
+      "specs": [
+        "oauth-providers.spec.ts"
+      ],
+      "permissions": [],
+      "env": [],
+      "agents_md": [
+        "src/types/oauth/",
+        "src/utils/oauth.rs",
+        "src/routes/admin/oauth_providers.rs"
+      ],
+      "ui": [],
+      "notes": "Google/Discord presets, generic OIDC, claim mapping, trust email, allow registration, private hosts (OIDC_ALLOW_PRIVATE_HOSTS)."
+    },
+    {
+      "slug": "admin/providers",
+      "group": "admin",
+      "title": {
+        "en": "Providers",
+        "de": "Anbieter"
+      },
+      "audience": "admin",
+      "sources": [
+        "frontend/pages/settings/providers.vue",
+        "src/routes/admin/providers.rs",
+        "src/routes/admin/provider_billing.rs"
+      ],
+      "specs": [
+        "native-endpoints.spec.ts",
+        "reported-cost.spec.ts"
+      ],
+      "permissions": [
+        "admin.providers.view",
+        "admin.providers.edit"
+      ],
+      "env": [],
+      "agents_md": [
+        "Native protocols",
+        "Provider kinds without their own Omniference adapter pass",
+        "Provider-reported cost",
+        "Stored secrets never follow an address to another host"
+      ],
+      "ui": [],
+      "notes": "Adding a provider, kinds, connection test, model sync, native endpoints (protocols), own chat protocol, custom paths, provider-reported cost, secrets and changed addresses."
+    },
+    {
+      "slug": "admin/models",
+      "group": "admin",
+      "title": {
+        "en": "Models",
+        "de": "Modelle"
+      },
+      "audience": "admin",
+      "sources": [
+        "frontend/pages/settings/models/index.vue",
+        "frontend/pages/settings/models/[id].vue",
+        "src/routes/admin/models.rs",
+        "src/routes/admin/catalog.rs"
+      ],
+      "specs": [
+        "model-description.spec.ts"
+      ],
+      "permissions": [],
+      "env": [],
+      "agents_md": [
+        "Markdown text that admins or users write for others"
+      ],
+      "ui": [],
+      "notes": "Enable models, model settings (description, icon, system prompt, enabled tools, modalities, sampling defaults), team access, catalog tab."
+    },
+    {
+      "slug": "admin/model-pricing",
+      "group": "admin",
+      "title": {
+        "en": "Model pricing",
+        "de": "Modellpreise"
+      },
+      "audience": "admin",
+      "sources": [
+        "src/types/models/pricing.rs"
+      ],
+      "specs": [
+        "model-pricing.spec.ts"
+      ],
+      "permissions": [],
+      "env": [],
+      "agents_md": [
+        "Model prices"
+      ],
+      "ui": [],
+      "notes": "Catalog vs override prices, context tiers, service tiers, time windows, promotions with dates, multipliers, unit rates."
+    },
+    {
+      "slug": "admin/provider-routing",
+      "group": "admin",
+      "title": {
+        "en": "Upstream provider routing",
+        "de": "Routing zu Upstream-Anbietern"
+      },
+      "audience": "admin",
+      "sources": [
+        "src/routes/admin/upstream_providers.rs",
+        "src/types/provider_routing/"
+      ],
+      "specs": [
+        "provider-routing.spec.ts"
+      ],
+      "permissions": [],
+      "env": [],
+      "agents_md": [
+        "src/types/provider_routing/"
+      ],
+      "ui": [],
+      "notes": "OpenRouter and Cortecs: provider selector for users, installation and team allowlists, how they combine, syncing the provider list."
+    },
+    {
+      "slug": "admin/users",
+      "group": "admin",
+      "title": {
+        "en": "Users",
+        "de": "Benutzer"
+      },
+      "audience": "admin",
+      "sources": [
+        "frontend/pages/settings/users/index.vue",
+        "frontend/pages/settings/users/[id].vue",
+        "src/routes/admin/users.rs"
+      ],
+      "specs": [
+        "user-page.spec.ts"
+      ],
+      "permissions": [
+        "admin.users.view",
+        "admin.users.edit"
+      ],
+      "env": [],
+      "agents_md": [
+        "src/types/user/overview.rs",
+        "src/types/user/sessions.rs",
+        "The per-user admin page"
+      ],
+      "ui": [],
+      "notes": "User list, per-user page tabs, roles and teams, effective permissions, signing a user out of a session."
+    },
+    {
+      "slug": "admin/teams",
+      "group": "admin",
+      "title": {
+        "en": "Teams",
+        "de": "Teams"
+      },
+      "audience": "admin",
+      "sources": [
+        "frontend/pages/settings/teams.vue",
+        "src/routes/admin/teams.rs"
+      ],
+      "specs": [
+        "assignments.spec.ts"
+      ],
+      "permissions": [
+        "admin.teams.view",
+        "admin.teams.edit"
+      ],
+      "env": [],
+      "agents_md": [
+        "Anything assigned to users, teams, roles or keys is picked w"
+      ],
+      "ui": [],
+      "notes": "Teams, team admins vs members, model access per team, gateway on/off per team, team provider routing. How the assignment picker works."
+    },
+    {
+      "slug": "admin/roles",
+      "group": "admin",
+      "title": {
+        "en": "Roles and permissions",
+        "de": "Rollen und Berechtigungen"
+      },
+      "audience": "admin",
+      "sources": [
+        "frontend/pages/settings/roles.vue",
+        "src/routes/admin/roles.rs"
+      ],
+      "specs": [
+        "roles.spec.ts"
+      ],
+      "permissions": [
+        "admin.roles.view",
+        "admin.roles.edit"
+      ],
+      "env": [],
+      "agents_md": [],
+      "ui": [],
+      "notes": "Built-in roles, custom roles, you can only grant what you hold, lock-out protection. Link to reference/permissions."
+    },
+    {
+      "slug": "admin/budgets",
+      "group": "admin",
+      "title": {
+        "en": "Budgets",
+        "de": "Budgets"
+      },
+      "audience": "admin",
+      "sources": [
+        "frontend/pages/settings/budgets.vue",
+        "src/routes/admin/budgets.rs"
+      ],
+      "specs": [],
+      "permissions": [
+        "admin.budgets.view",
+        "admin.budgets.edit"
+      ],
+      "env": [],
+      "agents_md": [
+        "src/types/budgets/",
+        "Service-account keys have no user"
+      ],
+      "ui": [],
+      "notes": "User, team and key budgets, pooled team budgets, what counts (chat, titles, tools, knowledge, guardrails), what users see when exhausted."
+    },
+    {
+      "slug": "admin/analytics",
+      "group": "admin",
+      "title": {
+        "en": "Analytics and usage",
+        "de": "Analysen und Nutzung"
+      },
+      "audience": "admin",
+      "sources": [
+        "frontend/pages/settings/analytics.vue",
+        "src/routes/admin/analytics.rs"
+      ],
+      "specs": [],
+      "permissions": [
+        "admin.analytics.view"
+      ],
+      "env": [],
+      "agents_md": [
+        "src/types/usage/"
+      ],
+      "ui": [],
+      "notes": "Analytics page, what request types exist (chat, title, guard, rag_query, ...)."
+    },
+    {
+      "slug": "admin/tools",
+      "group": "admin",
+      "title": {
+        "en": "Tools",
+        "de": "Werkzeuge"
+      },
+      "audience": "admin",
+      "sources": [
+        "frontend/pages/settings/tools/index.vue",
+        "src/routes/admin/tools.rs"
+      ],
+      "specs": [
+        "settings-admin-tools.spec.ts"
+      ],
+      "permissions": [
+        "admin.tools.view",
+        "admin.tools.edit"
+      ],
+      "env": [],
+      "agents_md": [
+        "src/types/tools/"
+      ],
+      "ui": [],
+      "notes": "Built-in tools (knowledge search, agents, image generation, ...), HTTP tools, testing a tool, enabling tools per model."
+    },
+    {
+      "slug": "admin/mcp-servers",
+      "group": "admin",
+      "title": {
+        "en": "MCP servers",
+        "de": "MCP-Server"
+      },
+      "audience": "admin",
+      "sources": [
+        "src/routes/admin/mcp.rs",
+        "frontend/components/mcp/McpServerEditDialog.vue",
+        "frontend/components/mcp/McpOAuthFields.vue"
+      ],
+      "specs": [],
+      "permissions": [],
+      "env": [],
+      "agents_md": [],
+      "ui": [],
+      "notes": "Installation-wide MCP servers, Streamable HTTP only, OAuth settings (client ID, scopes, secret), how users sign in."
+    },
+    {
+      "slug": "admin/knowledge-setup",
+      "group": "admin",
+      "title": {
+        "en": "Knowledge setup",
+        "de": "Wissen einrichten"
+      },
+      "audience": "admin",
+      "sources": [
+        "frontend/pages/settings/tools/knowledge.vue",
+        "frontend/pages/settings/knowledge-setup.vue",
+        "src/routes/admin/rag.rs"
+      ],
+      "specs": [
+        "knowledge-setup.spec.ts"
+      ],
+      "permissions": [
+        "admin.rag.view",
+        "admin.rag.edit"
+      ],
+      "env": [
+        "RAG_PGVECTOR_URL"
+      ],
+      "agents_md": [],
+      "ui": [],
+      "notes": "Turning knowledge on (Knowledge Search tool), connections (own database, other PostgreSQL, Qdrant), embedding model, reranker and min score, chunking, document reading (OCR modes), re-indexing."
+    },
+    {
+      "slug": "admin/external-knowledge",
+      "group": "admin",
+      "title": {
+        "en": "Connect existing vector collections",
+        "de": "Bestehende Vektor-Sammlungen anbinden"
+      },
+      "audience": "admin",
+      "sources": [
+        "src/types/rag/knowledge_bases.rs",
+        "src/types/rag/access.rs",
+        "src/types/rag/model_access.rs"
+      ],
+      "specs": [
+        "knowledge.spec.ts"
+      ],
+      "permissions": [],
+      "env": [],
+      "agents_md": [],
+      "ui": [],
+      "notes": "Read-only Qdrant/pgvector collections: field mapping, fixed filter, embedding model, per-record access labels, model access restriction, sharing, search as another user."
+    },
+    {
+      "slug": "admin/presets-and-arenas",
+      "group": "admin",
+      "title": {
+        "en": "Managing presets and arenas",
+        "de": "Presets und Arenen verwalten"
+      },
+      "audience": "admin",
+      "sources": [
+        "frontend/pages/settings/admin-presets.vue",
+        "frontend/pages/settings/arenas/index.vue",
+        "frontend/pages/settings/arenas/[id].vue",
+        "src/routes/admin/presets.rs"
+      ],
+      "specs": [
+        "arena.spec.ts"
+      ],
+      "permissions": [
+        "admin.presets.view",
+        "admin.presets.edit"
+      ],
+      "env": [],
+      "agents_md": [],
+      "ui": [],
+      "notes": "All presets tab (rename, turn off), creating arenas (models, options), arena results."
+    },
+    {
+      "slug": "admin/guardrails",
+      "group": "admin",
+      "title": {
+        "en": "Guardrails",
+        "de": "Guardrails"
+      },
+      "audience": "admin",
+      "sources": [
+        "frontend/pages/settings/guardrails/index.vue",
+        "frontend/pages/settings/guardrails/[id].vue",
+        "src/routes/admin/guard.rs"
+      ],
+      "specs": [
+        "guardrails.spec.ts"
+      ],
+      "permissions": [
+        "admin.guard.view",
+        "admin.guard.edit",
+        "admin.guard.test",
+        "admin.guard.events.view"
+      ],
+      "env": [],
+      "agents_md": [
+        "src/types/guard/",
+        "src/types/flow/",
+        "src/types/conversation.rs"
+      ],
+      "ui": [],
+      "notes": "Rules, monitor vs enforce, check models (decision, System One, chat), templates, sensitivity, block/log/reroute, on error, who it applies to, testing, events and retention. What users and API clients see."
+    },
+    {
+      "slug": "admin/translations",
+      "group": "admin",
+      "title": {
+        "en": "Translations",
+        "de": "Übersetzungen"
+      },
+      "audience": "admin",
+      "sources": [
+        "frontend/pages/settings/translations.vue",
+        "src/routes/admin/i18n.rs"
+      ],
+      "specs": [],
+      "permissions": [
+        "admin.i18n.view",
+        "admin.i18n.edit"
+      ],
+      "env": [],
+      "agents_md": [
+        "src/i18n.rs"
+      ],
+      "ui": [],
+      "notes": "Editing UI texts per language, default language, user language."
+    },
+    {
+      "slug": "gateway/overview",
+      "group": "gateway",
+      "title": {
+        "en": "Gateway overview",
+        "de": "Gateway-Überblick"
+      },
+      "audience": "developer",
+      "sources": [
+        "frontend/pages/developer.vue",
+        "frontend/pages/developer/endpoints.vue",
+        "frontend/utils/developer.ts",
+        "src/routes/public/openai.rs",
+        "src/routes/gateway/mod.rs"
+      ],
+      "specs": [],
+      "permissions": [],
+      "env": [],
+      "agents_md": [
+        "src/routes/gateway/",
+        "The Developer area"
+      ],
+      "ui": [],
+      "notes": "What the gateway is, base URLs (/openai/v1, /anthropic), endpoint list with model types, how requests are admitted (access, budget, limits)."
+    },
+    {
+      "slug": "gateway/api-keys",
+      "group": "gateway",
+      "title": {
+        "en": "API keys",
+        "de": "API-Schlüssel"
+      },
+      "audience": "developer",
+      "sources": [
+        "frontend/pages/developer/keys.vue",
+        "src/routes/public/developer.rs",
+        "src/types/gateway/keys.rs"
+      ],
+      "specs": [
+        "developer.spec.ts"
+      ],
+      "permissions": [],
+      "env": [],
+      "agents_md": [
+        "src/types/gateway/"
+      ],
+      "ui": [],
+      "notes": "Create, rotate, revoke keys, key team, per-key limits and budget, service-account keys, team admins managing keys."
+    },
+    {
+      "slug": "gateway/connect-clients",
+      "group": "gateway",
+      "title": {
+        "en": "Connect your tools",
+        "de": "Eigene Tools verbinden"
+      },
+      "audience": "developer",
+      "sources": [
+        "frontend/utils/developer.ts"
+      ],
+      "specs": [],
+      "permissions": [],
+      "env": [],
+      "agents_md": [],
+      "ui": [],
+      "notes": "OpenAI SDK (Python/JS), curl, Claude Code (ANTHROPIC_BASE_URL), Codex and other OpenAI-compatible clients. Code examples in CodeGroup."
+    },
+    {
+      "slug": "gateway/chat-api",
+      "group": "gateway",
+      "title": {
+        "en": "Chat API (OpenAI-compatible)",
+        "de": "Chat-API (OpenAI-kompatibel)"
+      },
+      "audience": "developer",
+      "sources": [
+        "src/routes/public/openai.rs",
+        "src/types/gateway/admission.rs"
+      ],
+      "specs": [
+        "gateway.spec.ts"
+      ],
+      "permissions": [],
+      "env": [
+        "GATEWAY_PRE_AUTH_IP_LIMIT_PER_MINUTE",
+        "GATEWAY_PRE_AUTH_KEY_LIMIT_PER_MINUTE",
+        "GATEWAY_CACHE_TTL_MS"
+      ],
+      "agents_md": [
+        "src/types/request_logs/",
+        "src/utils/gateway_limits.rs"
+      ],
+      "ui": [],
+      "notes": "/chat/completions, /responses, /models (types, ?type=), presets as models (presets/<slug>:<level>), response headers (x-request-id, x-oxide-model, x-oxide-guard, rate-limit headers), errors."
+    },
+    {
+      "slug": "gateway/anthropic-api",
+      "group": "gateway",
+      "title": {
+        "en": "Anthropic Messages API",
+        "de": "Anthropic-Messages-API"
+      },
+      "audience": "developer",
+      "sources": [
+        "src/routes/public/anthropic.rs",
+        "src/routes/gateway/anthropic.rs"
+      ],
+      "specs": [],
+      "permissions": [],
+      "env": [],
+      "agents_md": [],
+      "ui": [],
+      "notes": "/anthropic/v1/messages and /models, x-api-key, versions/betas forwarded, presets not applied, error shape."
+    },
+    {
+      "slug": "gateway/media-api",
+      "group": "gateway",
+      "title": {
+        "en": "Embeddings, images, audio and more",
+        "de": "Embeddings, Bilder, Audio und mehr"
+      },
+      "audience": "developer",
+      "sources": [
+        "src/routes/gateway/media.rs"
+      ],
+      "specs": [
+        "gateway-media.spec.ts"
+      ],
+      "permissions": [],
+      "env": [],
+      "agents_md": [],
+      "ui": [],
+      "notes": "/embeddings, /rerank, /decisions, /systemone, /images/generations, /images/edits, /audio/transcriptions, /audio/translations, /audio/speech; body limits; fallback behaviour."
+    },
+    {
+      "slug": "gateway/gateway-models",
+      "group": "gateway",
+      "title": {
+        "en": "Gateway models and fallback",
+        "de": "Gateway-Modelle und Fallback"
+      },
+      "audience": "admin",
+      "sources": [
+        "frontend/pages/developer/gateway-models/index.vue",
+        "frontend/pages/developer/gateway-models/[id].vue",
+        "src/routes/admin/gateway_models.rs"
+      ],
+      "specs": [
+        "gateway-models.spec.ts"
+      ],
+      "permissions": [
+        "admin.developer.models.edit"
+      ],
+      "env": [],
+      "agents_md": [
+        "src/types/gateway_models/"
+      ],
+      "ui": [],
+      "notes": "Public model names, targets with priority and weight, retries, first-chunk timeout, cooldown, conversation pins, aliases."
+    },
+    {
+      "slug": "gateway/playground-and-logs",
+      "group": "gateway",
+      "title": {
+        "en": "Playground, models and logs",
+        "de": "Playground, Modelle und Logs"
+      },
+      "audience": "developer",
+      "sources": [
+        "frontend/pages/developer/playground.vue",
+        "frontend/pages/developer/models.vue",
+        "frontend/pages/developer/logs.vue",
+        "frontend/pages/developer/usage.vue"
+      ],
+      "specs": [],
+      "permissions": [],
+      "env": [],
+      "agents_md": [],
+      "ui": [],
+      "notes": "Playground, models table and its filters/routes column, request logs (Served by), usage."
+    },
+    {
+      "slug": "gateway/admin-controls",
+      "group": "gateway",
+      "title": {
+        "en": "Gateway controls",
+        "de": "Gateway-Steuerung"
+      },
+      "audience": "admin",
+      "sources": [
+        "frontend/pages/developer/gateway-admin.vue",
+        "src/routes/admin/gateway.rs"
+      ],
+      "specs": [],
+      "permissions": [
+        "admin.developer.view",
+        "admin.developer.keys.edit",
+        "admin.developer.limits.edit",
+        "admin.developer.access.edit",
+        "admin.developer.audit.view"
+      ],
+      "env": [],
+      "agents_md": [],
+      "ui": [],
+      "notes": "All keys, disable/enable/revoke, team rate rules, concurrency cap, gateway per team, audit trail."
+    },
+    {
+      "slug": "self-hosting/docker",
+      "group": "self-hosting",
+      "title": {
+        "en": "Install with Docker",
+        "de": "Installation mit Docker"
+      },
+      "audience": "self-hoster",
+      "sources": [
+        "docker-compose.yml",
+        "Dockerfile",
+        "README.md",
+        ".env.example"
+      ],
+      "specs": [],
+      "permissions": [],
+      "env": [],
+      "agents_md": [
+        "The Docker image sets"
+      ],
+      "ui": [],
+      "notes": "docker compose setup, volumes, first start, updating the image."
+    },
+    {
+      "slug": "self-hosting/configuration",
+      "group": "self-hosting",
+      "title": {
+        "en": "Environment variables",
+        "de": "Umgebungsvariablen"
+      },
+      "audience": "self-hoster",
+      "sources": [
+        ".env.example",
+        "src/main.rs",
+        "src/config.rs"
+      ],
+      "specs": [],
+      "permissions": [],
+      "env": [
+        "*"
+      ],
+      "agents_md": [],
+      "ui": [],
+      "notes": "Every env var in a table: name, default, what it does. Must list every variable from coverage.mjs --env."
+    },
+    {
+      "slug": "self-hosting/reverse-proxy",
+      "group": "self-hosting",
+      "title": {
+        "en": "Reverse proxy and TLS",
+        "de": "Reverse Proxy und TLS"
+      },
+      "audience": "self-hoster",
+      "sources": [
+        "nginx.conf",
+        "Dockerfile",
+        ".env.example"
+      ],
+      "specs": [],
+      "permissions": [],
+      "env": [
+        "TRUSTED_PROXIES",
+        "TRUST_PROXY",
+        "BASE_URL"
+      ],
+      "agents_md": [
+        "The Docker image trusts",
+        "A local reverse proxy must forward"
+      ],
+      "ui": [],
+      "notes": "Paths /api, /openai, /anthropic, TRUSTED_PROXIES, Secure cookies and BASE_URL, local MCP hosts in CSP."
+    },
+    {
+      "slug": "self-hosting/backups",
+      "group": "self-hosting",
+      "title": {
+        "en": "Backups and upgrades",
+        "de": "Backups und Updates"
+      },
+      "audience": "self-hoster",
+      "sources": [
+        ".env.example",
+        "docker-compose.yml"
+      ],
+      "specs": [],
+      "permissions": [],
+      "env": [
+        "ENCRYPTION_KEY",
+        "OXIDECHAT_DATA_DIR"
+      ],
+      "agents_md": [
+        "migrations/"
+      ],
+      "ui": [],
+      "notes": "What to back up (database, encryption key/data dir, uploads), migrations run on start, losing the key."
+    },
+    {
+      "slug": "reference/permissions",
+      "group": "reference",
+      "title": {
+        "en": "Permissions",
+        "de": "Berechtigungen"
+      },
+      "audience": "admin",
+      "sources": [
+        "src/types/permissions/mod.rs"
+      ],
+      "specs": [],
+      "permissions": [
+        "*"
+      ],
+      "env": [],
+      "agents_md": [],
+      "ui": [],
+      "notes": "GENERATED by scripts/permissions-table.mjs from the permissions list and glossary (roles.permission.*). Do not write by hand."
+    }
+  ],
+  "tabs": [
+    {
+      "tab": {
+        "en": "Guides",
+        "de": "Anleitungen"
+      },
+      "groups": [
+        "getting-started",
+        "chat",
+        "account",
+        "workspace"
+      ]
+    },
+    {
+      "tab": {
+        "en": "Administration",
+        "de": "Administration"
+      },
+      "groups": [
+        "admin",
+        "reference"
+      ]
+    },
+    {
+      "tab": {
+        "en": "API and gateway",
+        "de": "API und Gateway"
+      },
+      "groups": [
+        "gateway"
+      ]
+    },
+    {
+      "tab": {
+        "en": "Self-hosting",
+        "de": "Selbst hosten"
+      },
+      "groups": [
+        "self-hosting"
+      ]
+    }
+  ]
+}

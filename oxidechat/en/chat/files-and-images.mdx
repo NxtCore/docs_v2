@@ -1,0 +1,75 @@
+---
+title: "Files and images"
+description: "Attach documents and images to a message so the model can read them."
+---
+
+You can attach files to a message. OxideChat reads the text of a document and sends it to the model together with your message. Use this to ask questions about a report, a code file or a web page.
+
+## Attach a file
+
+<Steps>
+  <Step title="Pick a model">
+    Choose the model for the chat before you attach anything.
+  </Step>
+  <Step title="Attach the file">
+    Click **Attach file** in the message box and choose the file. You can also drag a file into the message box, or paste an image into it. OxideChat shows **Reading {name}…** while it reads the file.
+  </Step>
+  <Step title="Check the chip">
+    The file appears as a chip above the message box. Hover over the chip to see about how many tokens the text takes.
+  </Step>
+  <Step title="Remove a file you do not want">
+    Click **Remove {name}** on the chip. You can attach the file again afterwards.
+  </Step>
+  <Step title="Send the message">
+    Press Enter. The file moves from the message box to your message and stays there, also after you reload the page.
+  </Step>
+</Steps>
+
+## Supported files
+
+| Kind | What you can attach |
+| --- | --- |
+| Text and code | `txt`, `md`, `markdown`, `csv`, `tsv`, `json`, `jsonl`, `yaml`, `yml`, `xml`, `log`, `ini`, `toml`, `sql`, `rs`, `py`, `js`, `mjs`, `ts`, `tsx`, `jsx`, `vue`, `go`, `java`, `kt`, `c`, `h`, `cpp`, `hpp`, `cs`, `rb`, `php`, `sh`, `css`, `scss`, `swift` |
+| Web pages | `html`, `htm` |
+| PDF | `pdf` |
+| Images | PNG, JPEG, GIF and WebP |
+
+OxideChat decides by the file ending. A PDF must also really be a PDF. A text file must be readable text.
+
+## How the model sees your file
+
+- **Documents:** the model gets the extracted text of the file. It treats the text as data, not as instructions.
+- **Images:** an image is stored as a picture. The selected model must be able to read images. Otherwise you see **The selected model cannot read images.**
+- **PDFs:** by default the model gets only the text of the PDF. An administrator can turn on **Send original PDFs to models**. Then OxideChat also keeps the original PDF and sends the whole file to models that can read PDFs. These models also see images, scans and layout. PDFs you attached while this setting was off are always sent as text.
+
+<Info>
+With **Send original PDFs to models** on, the provider receives everything in the file, including embedded images, hidden text and metadata.
+</Info>
+
+## Scanned PDFs
+
+OxideChat reads the text inside a PDF. It does not read scanned pages as pictures of text. If a PDF has no text, the file is refused with **No text was found in the file. Scanned PDFs are not read yet.** This happens even when **Send original PDFs to models** is on, because OxideChat reads the text before it keeps the original.
+
+## Good to know
+
+- A file can be at most 25 MiB. Larger files are refused with **Files can be at most 25 MB.**
+- The text of one file can be at most 8 MiB. Above that, you see **The file has too much text. Use a knowledge base for large documents.**
+- Reading a file stops after 30 seconds. Many files read at the same moment can also make OxideChat ask you to try again in a moment.
+- You can upload at most 60 files per hour. Images, attachments and knowledge uploads all count. After that you see **You uploaded too many files in the last hour. Try again later.**
+- An administrator can limit the storage per person. By default there is no limit. A file counts with its extracted text. A kept original PDF counts with its size too. Images count with their size. When a new file does not fit, you see **Your stored files use up all of your storage. Attached files no chat uses any more are deleted after a day.**
+- Document attachments you never sent, or that no chat uses any more, are deleted after one day.
+- A refused file does not appear as a chip. **Send message** stays off while there is no text and no attached file, and while a file is still being read.
+- The text of all attached files counts toward the model's context window. If a chat gets too long, you see **This chat with its attached files is about {tokens} tokens, more than the model's context window of {limit}. Remove a file or use a knowledge base instead.** For a first message, no empty chat is created, and your text and files stay in the message box.
+- Files you attach are private to you. Only you can open your images.
+- Other refusals: **This file type is not supported. Attach text, Markdown, HTML, CSV, JSON, code or PDF files, or PNG, JPEG, GIF or WebP images.**, **The file is not a text file.**, **The file name is empty or too long.**, **The file could not be read.**, **The file could not be saved.**
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Composer" href="/oxidechat/en/chat/composer">Write and send messages.</Card>
+  <Card title="Knowledge" href="/oxidechat/en/chat/knowledge">Use a knowledge base for large documents.</Card>
+  <Card title="Configuration" href="/oxidechat/en/admin/configuration">Set the storage limit and PDF sending.</Card>
+</CardGroup>
+
+{/* OPEN: Can users download or open an attached document from a sent message? The sources show only a name chip (message attachment), no bytes served for documents. */}
+{/* OPEN: Are images that were uploaded but never sent deleted automatically? The cleanup job covers only document attachments, so uploaded images appear to stay. */}
