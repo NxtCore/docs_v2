@@ -1172,7 +1172,7 @@
         "The Docker image sets"
       ],
       "ui": [],
-      "notes": "docker compose setup, volumes, first start, updating the image. Verifying the image: keyless cosign signature (certificate identity of the release workflow on a v* tag, GitHub OIDC issuer), SLSA provenance and SPDX SBOM per platform, looking up a version's digest and pinning tag@digest; advise against latest and other moving tags in production."
+      "notes": "docker compose setup, volumes, first start, updating the image. Verifying the image: keyless cosign signature (certificate identity of the release workflow on a v* tag, GitHub OIDC issuer), SLSA provenance and SPDX SBOM per platform, looking up a version's digest and pinning tag@digest; there is no latest tag: OXIDECHAT_VERSION in .env picks the release (or release@digest) and Compose refuses to start without it; a tag can be moved, a digest cannot. Keep the README's warning about images older than 0.4.2 or an .env setting OXIDECHAT_DATA_DIR=./.data (copy /app/.data/master.key out before updating) and that downgrading after a migration is not supported."
     },
     {
       "slug": "self-hosting/configuration",
@@ -1233,7 +1233,8 @@
       "audience": "self-hoster",
       "sources": [
         ".env.example",
-        "docker-compose.yml"
+        "docker-compose.yml",
+        "README.md"
       ],
       "specs": [],
       "permissions": [],
@@ -1245,7 +1246,7 @@
         "migrations/"
       ],
       "ui": [],
-      "notes": "What to back up (database, encryption key/data dir, uploads), migrations run on start, losing the key."
+      "notes": "What to back up (database, encryption key/data dir, uploads), migrations run on start, losing the key. Upgrades: set OXIDECHAT_VERSION in .env to the new release (with its digest when pinned), then docker compose pull and up -d."
     },
     {
       "slug": "reference/permissions",
