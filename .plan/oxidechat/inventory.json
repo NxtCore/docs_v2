@@ -1162,7 +1162,8 @@
         "docker-compose.yml",
         "Dockerfile",
         "README.md",
-        ".env.example"
+        ".env.example",
+        ".github/workflows/docker-build.yml"
       ],
       "specs": [],
       "permissions": [],
@@ -1171,7 +1172,7 @@
         "The Docker image sets"
       ],
       "ui": [],
-      "notes": "docker compose setup, volumes, first start, updating the image."
+      "notes": "docker compose setup, volumes, first start, updating the image. Verifying the image: keyless cosign signature (certificate identity of the release workflow on a v* tag, GitHub OIDC issuer), SLSA provenance and SPDX SBOM per platform, looking up a version's digest and pinning tag@digest; advise against latest and other moving tags in production."
     },
     {
       "slug": "self-hosting/configuration",
