@@ -105,13 +105,13 @@ Enter the **Resource host**, for example `my-resource.openai.azure.com`. You can
 | **Foundry models without Responses (Chat)** | **OpenAI-compatible (Chat Completions)** | `/openai` |
 | **Claude on Foundry (Messages)** | **Anthropic (Messages)** | `/anthropic` |
 
-The model IDs are the names of your deployments. Turn on **Fixed model list** and enter them, as in the next section.
+The model IDs are the names of your deployments. The template turns on **Fixed model list**, because the resource's own model list shows models, not deployments. Enter your deployment names as in the next section.
 
 ### Claude on Amazon Bedrock
 
-The template uses a Bedrock API key on Bedrock Mantle. Requests are not SigV4-signed. Allow the key to list models and to invoke Claude in the chosen region.
+The template uses a Bedrock API key on Bedrock Mantle. Requests are not SigV4-signed. Allow the key to invoke Claude in the chosen region.
 
-It sets the API type to **OpenAI-compatible (Chat Completions)**, the chat protocol to **Anthropic Messages**, the Messages path to `/anthropic/v1/messages` and the vendor to `amazon-bedrock`, so that catalog prices are found. Models are discovered from Bedrock.
+It sets the API type to **OpenAI-compatible (Chat Completions)**, the chat protocol to **Anthropic Messages**, the Messages path to `/anthropic/v1/messages` and the vendor to `amazon-bedrock`, so that catalog prices are found. It also turns on **Fixed model list**: enter the Claude model IDs, such as `anthropic.claude-sonnet-4-5`. Mantle's own model list also holds models that do not speak the Messages API.
 
 ### Google Cloud and Vertex AI
 
@@ -125,7 +125,7 @@ All of these sign in with the server's Google credentials, so there is no API ke
 
 ## Fixed model list
 
-Turn on **Fixed model list** to enter the models yourself. OxideChat then no longer asks the provider for its models, neither when you sync nor when you test. Vertex AI and dedicated deployments need this, because they have no model list.
+Turn on **Fixed model list** to enter the models yourself. OxideChat then no longer asks the provider for its models, neither when you sync nor when you test. Vertex AI and dedicated deployments need this, because they have no model list. With a fixed list, **Test connection** only checks the settings and does not contact the endpoint; send a request in the Playground to check the connection.
 
 For each model:
 
