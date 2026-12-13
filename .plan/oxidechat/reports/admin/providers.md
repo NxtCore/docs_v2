@@ -1,37 +1,42 @@
-# Fact-check report: admin/providers
+# Fact-check: admin/providers (EN)
 
-Page: `oxidechat/en/admin/providers.mdx`
-Sources checked: `frontend/pages/settings/providers.vue`, `src/routes/admin/providers.rs`, `src/routes/admin/provider_billing.rs`, `src/types/providers/*`, `src/routes/admin/catalog.rs`, `src/types/catalog/repository.rs`, `frontend/types/generated/protocols.ts`, specs `native-endpoints.spec.ts` and `reported-cost.spec.ts`, glossary, permissions reference, and the error message in the initial schema migration.
+Checked against: `frontend/pages/settings/providers.vue`, `frontend/utils/cloudProviders.ts`, `frontend/components/settings/ProviderModelsEditor.vue` (not reopened in full), `src/routes/admin/providers.rs`, `src/routes/admin/provider_billing.rs`, `src/utils/providers.rs`, `src/types/providers/{mod,patch,repository,requests}.rs`, `e2e/tests/{cloud-providers,native-endpoints,reported-cost}.spec.ts`, labels from `glossary.tsv`, slugs from `inventory.json`.
 
 ## Changes
 
-1. **Provider kinds intro**: "Each has a fixed base URL, so you only enter the API key" was wrong for Mistral. Added that Mistral also asks for a region (`providers.vue`, Mistral has three base URLs).
-2. **Native endpoints, own protocol**: "locked" was too absolute. On a custom provider, the own protocol is unlocked when another chat protocol is ticked (`locked()` in `providers.vue`). Added that exception.
-3. **Native endpoints, ready-made defaults**: OpenRouter and Cortecs start with Chat Completions and Anthropic Messages, not only Anthropic Messages (`defaultProtocols` in `providers.vue`). Corrected.
-4. **Native endpoints menu**: added that the menu appears for every provider (`v-if="ownProtocol !== undefined"`, and every kind has an entry in `KIND_CHAT_PROTOCOL`, including Google and custom). This answers a former open question.
-5. **Billing tab**: "Saved OpenRouter providers have a Billing tab" was wrong. Every saved provider has the tab; only OpenRouter gets the billing connection, others see the "local only" text. Corrected.
-6. **Billing section heading**: the section at the top of the page is headed **Billing** (`settings.providers.billing.tab`), not "Billing overview". Corrected.
-7. **Catalog search**: search matches model ID as well as display name (`ILIKE` on `gateway_model_id` and `display_name`). Changed "Search by name" to "Search by name or model ID".
-8. **Resolved open questions removed**:
-   - *Value scale*: the `ProviderReportedCost.scale` doc comment says it multiplies the reported value, and the cortecs example matches.
-   - *Native endpoints menu*: answered as in change 4.
+1. **Cloud templates, API type**: the page said the API type is no longer shown for a template. The UI still shows it (`providers.vue` line 212; the Azure spec reads `provider-kind`). Now it says the field shows the value the template sets, and that changing a template field updates it.
+2. **API type hint**: removed the internal term "adapter" and described the effect in plain words.
+3. **Native endpoints, step 2**: the trigger is the protocol field under the **Native endpoints** label, not a button labelled that way.
+4. **Billing, Refresh**: the button saves the key first, then reads the account (`testBillingAccess` calls `saveBilling` before `refreshBilling`).
+5. **Fixed models**: removed "Prices for a fixed model are looked up under its model ID, not its name." No source I read confirms it; the spec stores the Name as the model's ID. Moved to an OPEN comment.
+6. **Good to know**: removed "at the top" from the message sentence. The toasts' position is not in the sources.
 
-## Checked and correct (no change)
+## Confirmed, no change
 
-- Page title "BYOK AI Providers" and route `/settings/providers`.
-- Permissions: list, get, exchange rates, saved-provider test, billing view need `admin.providers.view`; create, update, delete, inline test, sync, billing save/delete/refresh need `admin.providers.edit`.
-- Reserved name "presets" (create and update), trailing `/` removed on save, error text for a changed host (matches the `settings.errors.secret_required_for_new_host` text in the migration), and the 400 status for that error.
-- Save syncs models when the provider is enabled (create and update).
-- Test connection messages and sync toasts (glossary).
-- Reported cost: four units, labels, currency rate text (ECB, daily), `header:` and dotted sources, credits and scale must be above zero, fallback to token prices when the field is missing (spec).
-- Route refused with 400 when not served (spec), developer models native/converted markers (spec).
-- Billing: management key is optional, refresh saves then fetches, encryption required to store a billing key, "local only" text.
-- Catalog labels "Available" and "Disabled for this key".
-- Related-page slugs all exist in `inventory.json`.
-- No internal code names in the page.
+- Labels: all UI labels on the page match the `en` column of the glossary (`settings.providers.*`, `developer.protocol.*`, `common.*`, `roles.permission.admin.providers.*`).
+- Permissions: `admin.providers.view` covers list, get, exchange rates, models and saved-provider tests; `admin.providers.edit` covers create, update, delete, sync and inline tests.
+- Ready-made cards and their defaults: OpenRouter and Cortecs start with Chat Completions and Anthropic Messages, OpenAI and Mistral with Chat Completions, Anthropic and Google with none. Cortecs starts with Another currency, EUR, `usage.cost`, scale `0.000001`.
+- Mistral region list (Global, EU, USA). Preset name `presets` refused (`is_reserved_provider_name`).
+- Trailing slash removed on create and update.
+- Create syncs only when enabled; a failed sync still saves the provider.
+- Test button rules (`canTestConnection`, saved-provider test uses the stored key when no key is entered).
+- Custom paths and the Google/API-key switch hidden for ready-made providers. Reported cost and Fixed model list shown for them.
+- Make own protocol only for OpenAI-compatible; the own-protocol lock rule matches `locked()`.
+- Own API rows (`images`, `image_edits` on OpenRouter) and own protocol rows are locked (spec).
+- Fixed model fields: capability, input and output lists match `FIXED_MODEL_*`; at least one model; unique IDs and names ignoring case; `presets/` IDs refused.
+- Google credentials: only `https` to `*.googleapis.com` and `*.vertexai.goog`; no API key; host change refused (`google_auth_allowed`, spec).
+- Base URL change to another origin without a new key is refused (`redirects_secrets`). Extra headers follow the same rule in `patch.rs`.
+- Reported cost: credits must be greater than 0; scale must be greater than 0; empty scale means 1; currency needs an ISO code; missing rate falls back to token prices; missing cost field falls back to token prices (spec).
+- Cortecs `x-cortecs-cost-unit: USD` and 1 EUR = 1,000,000 credits: confirmed in the Omniference comments (`omniference/src/reported_cost.rs`), not in OxideChat code.
+- Billing: only OpenRouter gets the management key (`supportsUpstreamBilling`); other providers see the local-only text; encryption required before storing a key (`provider_billing.rs`).
+- Catalog tab only for OpenRouter; **Disabled for this key** and **Available** labels.
+- Cloud template fields and hints, Azure route labels, Vertex and Bedrock values (`cloudProviders.ts`).
+- Settings path: **Settings → Providers** (`settings.tabs.providers`).
+- Related links: `admin/models`, `admin/model-pricing`, `admin/provider-routing` exist in `inventory.json`.
 
 ## Open questions
 
-- What is the sidebar label for this page under **Settings**? The page title is "BYOK AI Providers", but the nav label is not in the sources. (Left as an OPEN comment in the page.)
-
-Changes: 8. Open questions: 1.
+- (Added) For a fixed model with a **Name**, are catalog prices looked up under the **Model ID** or the **Name**? The page now says nothing about this.
+- (Existing) Does the Settings page hide Providers without `admin.providers.view`, and does a view-only user see Save, Delete and the sync button? The sources show only that the API refuses the calls.
+- (Existing) Exact message for a changed Base URL saved without a new key. The UI path shows "Failed to save provider configuration" plus the server message. The server's translation key `settings.errors.secret_required_for_new_host` has the text "The address points to a different host. Enter the key, secret or header values again so they are not sent there unnoticed." Whether the UI shows that text was not traced.
+- (Existing) Extra headers: `patch.rs` applies the host rule to stored headers, but the admin dialog has no header field. Confirm whether the sentence should stay in the docs.

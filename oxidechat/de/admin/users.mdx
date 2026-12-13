@@ -1,159 +1,156 @@
 ---
 title: "Benutzer"
-description: "Benutzer finden, Konten anlegen und das Profil, die Rollen, Teams und Sitzungen einer Person verwalten."
+description: "Benutzerkonten suchen, anlegen, bearbeiten, deaktivieren und löschen und sehen, was jede Person darf."
 ---
 
-Die Seite Benutzer listet jedes Konto auf Ihrer OxideChat-Instanz auf. Öffnen Sie einen Benutzer, um alles, was für ihn gilt, an einer Stelle zu sehen: sein Profil, seine Sitzungen, seine Rollen, seine effektiven Berechtigungen, seine Teams und was er über diese Teams nutzen kann.
+Die Seite **Benutzer** listet alle Konten auf. Öffnen Sie ein Konto, um Profil, Anmeldesitzungen, Rollen, effektive Berechtigungen, Teams, Modellzugriff, Presets, Budgets und API-Schlüssel an einer Stelle zu sehen. Nutzen Sie die Seite, um die Frage „Was darf diese Person und warum?“ zu beantworten.
 
-## Wer kann es verwenden
+## Wer es nutzen kann
 
 - **Alle Benutzer ansehen** (`admin.users.view`): Sie sehen die Liste und die Seite jedes Benutzers.
-- **Benutzer anlegen, bearbeiten und löschen und ihre Rollen und Teams festlegen** (`admin.users.edit`): Sie legen Benutzer an und löschen sie, ändern E-Mail und Benutzernamen, setzen Passwörter zurück, ändern Rollen und Teams und melden einen Benutzer aus einer Sitzung ab.
+- **Benutzer anlegen, bearbeiten und löschen und ihre Rollen und Teams festlegen** (`admin.users.edit`): Sie legen Benutzer an, bearbeiten, deaktivieren, aktivieren und löschen sie, setzen Passwörter zurück, ändern Rollen und Teams und melden Benutzer ab.
 
-Sie können nur Konten ändern, deren Berechtigungen Sie selbst besitzen. Andernfalls ist die Seite schreibgeschützt und zeigt einen entsprechenden Hinweis.
+Sie können nur Konten ändern, deren Berechtigungen Sie selbst besitzen. Bei anderen Konten sind die Bearbeitungsfunktionen deaktiviert, und die Seite weist darauf hin.
 
-## Benutzer finden
+Einige Tabs auf der Seite eines Benutzers hängen von weiteren Berechtigungen ab. Ein Tab ist ausgeblendet, wenn Ihnen die passende Ansichtsberechtigung fehlt:
+
+| Tab | Benötigt |
+| --- | --- |
+| **Modelle** | **Teams ansehen** (`admin.teams.view`) |
+| **Presets** | **Alle Presets der Installation ansehen** (`admin.presets.view`) |
+| **Budgets** | **Budgets und Ausgaben ansehen** (`admin.budgets.view`) |
+| **API-Schlüssel** | **Alle API-Schlüssel, Gateway-Einstellungen der Teams, Anfrage-Metadaten und Gateway-Ereignisse ansehen** (`admin.developer.view`) |
+
+Auf der Seite eines Benutzers benötigt die Schaltfläche **Analysen anzeigen** die Berechtigung **Nutzungsanalysen aller ansehen** (`admin.analytics.view`).
+
+## Einen Benutzer finden
+
+Öffnen Sie **Einstellungen → Benutzer**.
 
 <Steps>
-  <Step title="Liste öffnen">
-    Gehen Sie zu **Einstellungen → Benutzer**.
+  <Step title="Suchen">
+    Geben Sie in **Benutzer suchen...** einen Begriff ein. Die Liste aktualisiert sich kurz nachdem Sie aufgehört haben zu tippen.
   </Step>
-  <Step title="Suchen oder filtern">
-    Geben Sie in **Benutzer suchen...** einen Suchbegriff ein. Verwenden Sie **Nach Rolle filtern** und **Nach Team filtern**, um die Liste einzugrenzen. Jeder Filter lässt sich wieder entfernen.
+  <Step title="Filtern">
+    Wählen Sie unter **Nach Rolle filtern** eine Rolle oder unter **Nach Team filtern** ein Team. Um einen Filter zu entfernen, leeren Sie ihn.
   </Step>
   <Step title="Benutzer öffnen">
-    Klicken Sie auf eine Zeile. Jede Zeile zeigt den Benutzernamen, die Rollen, die Teams, die E-Mail-Adresse, die Anmeldemethode und das Erstellungsdatum.
+    Klicken Sie auf eine Zeile. Jede Zeile zeigt den Benutzernamen, ein Abzeichen **Deaktiviert**, falls das Konto deaktiviert ist, Rollen, Teams, E-Mail-Adresse, Anmeldemethode und Erstellungsdatum.
   </Step>
 </Steps>
 
-Die Liste ist seitenweise aufgeteilt. Die Suche startet kurz, nachdem Sie aufgehört haben zu tippen.
+Die Liste ist seitenweise aufgeteilt. In jeder Zeile öffnet die Diagramm-Schaltfläche die Analysen des Benutzers, und die Papierkorb-Schaltfläche löscht den Benutzer.
 
-## Benutzer erstellen
+## Einen Benutzer anlegen
 
 <Steps>
   <Step title="Dialog öffnen">
-    Klicken Sie auf **Benutzer erstellen**. Die Schaltfläche erscheint nur, wenn Sie `admin.users.edit` besitzen.
+    Klicken Sie auf **Benutzer erstellen**.
   </Step>
   <Step title="Konto ausfüllen">
     Geben Sie **E-Mail**, **Benutzername** und **Passwort** ein.
   </Step>
   <Step title="Rollen und Teams auswählen">
-    Wählen Sie **Rollen** und **Teams**. Die Rolle **user** ist vorausgewählt. Standard-Teams sind vorausgewählt und lassen sich nicht entfernen.
+    Wählen Sie unter **Rollen** (die Rolle `user` ist vorausgewählt) und unter **Teams** die gewünschten Einträge. Das Standard-Team ist immer enthalten. Teams, die ein Identity Provider über SCIM verwaltet, können hier nicht ausgewählt werden.
   </Step>
   <Step title="Erstellen">
-    Klicken Sie auf **Erstellen**. Die Liste wird neu geladen und zeigt **Benutzer erstellt** an.
+    Klicken Sie auf **Erstellen**.
   </Step>
 </Steps>
 
-Die E-Mail-Adresse und der Benutzername müssen gültig sein und dürfen nicht bei einem anderen Konto verwendet werden. Die Rolle, die Sie zuweisen, muss eine sein, die Sie vergeben dürfen.
+E-Mail-Adresse und Benutzername müssen gültig sein und dürfen nicht von einem anderen Konto verwendet werden. Sie können nur Rollen vergeben, die Sie selbst vergeben dürfen.
 
-## Profil bearbeiten
+## Einen Benutzer bearbeiten
 
-<Steps>
-  <Step title="Benutzer öffnen">
-    Klicken Sie in der Liste auf eine Zeile.
-  </Step>
-  <Step title="Konto ändern">
-    Bearbeiten Sie auf dem Tab **Profil** **E-Mail** oder **Benutzername**.
-  </Step>
-  <Step title="Speichern">
-    Verwenden Sie die Speicherleiste. Sie sehen **Benutzer aktualisiert**.
-  </Step>
-</Steps>
+Öffnen Sie den Benutzer aus der Liste. Die Seite hat folgende Tabs: **Profil**, **Rollen & Berechtigungen**, **Teams**, **Modelle**, **Presets**, **Budgets** und **API-Schlüssel**. Der aktuell geöffnete Tab bleibt in der Adresse der Seite erhalten, sodass Sie einen Link direkt darauf teilen können.
 
-Der Tab **Profil** zeigt außerdem die **Anmeldemethode**, das Erstellungsdatum des Kontos und die **Benutzer-ID** mit einer Schaltfläche zum Kopieren.
+### Profil
 
-## Passwort zurücksetzen
+- **E-Mail** und **Benutzername**: Ändern Sie die Werte und speichern Sie mit der Speicherleiste.
+- **Anmeldemethode**: **E-Mail und Passwort** oder der Name des externen Anmeldeanbieters.
+- **Status**: **Aktiv** oder **Deaktiviert seit** dem angegebenen Datum.
+- **Erstellt** und die Benutzer-ID, die Sie kopieren können.
+- **Passwort zurücksetzen**: Setzt ein neues Passwort für Konten, die sich mit E-Mail-Adresse und Passwort anmelden. Der Benutzer wird überall abgemeldet, alle Sitzungen enden. Konten, die sich über einen externen Anbieter anmelden, haben hier kein Passwort.
 
-<Steps>
-  <Step title="Tab Profil öffnen">
-    Suchen Sie den Block **Passwort**.
-  </Step>
-  <Step title="Zurücksetzen">
-    Klicken Sie auf **Passwort zurücksetzen**, geben Sie unter **Neues Passwort** ein neues Passwort ein und klicken Sie auf **Speichern**.
-  </Step>
-</Steps>
+### Einen Benutzer von einer Sitzung abmelden
 
-Bereits angemeldete Sitzungen bleiben aktiv. Die Schaltfläche erscheint nur für Konten, die sich mit E-Mail-Adresse und Passwort anmelden, und nur, wenn Sie das Konto bearbeiten dürfen. Bei Konten, die sich über einen anderen Anbieter anmelden, zeigt die Seite an, dass das Konto hier kein Passwort hat.
-
-## Benutzer aus einer Sitzung abmelden
-
-Der Block **Sitzungen** auf dem Tab **Profil** listet auf, wo das Konto angemeldet ist. Angezeigt werden der Zeitpunkt, zu dem jede Sitzung begann (**Angemeldet**), und der Zeitpunkt, an dem sie endet (**Läuft ab**).
+Im Abschnitt **Sitzungen** sehen Sie, wo das Konto jetzt angemeldet ist, mit Erstellungs- und Ablaufzeit jeder Sitzung. Ihre eigene Sitzung ist mit **Deine aktuelle Sitzung** markiert.
 
 <Steps>
   <Step title="Tab Profil öffnen">
     Scrollen Sie zu **Sitzungen**.
   </Step>
-  <Step title="Abmelden">
-    Klicken Sie bei der Sitzung auf **Abmelden**. Sie sehen **Sitzung abgemeldet**.
+  <Step title="Sitzung abmelden">
+    Klicken Sie bei der Sitzung auf **Abmelden**. Ihre eigene Sitzung hat keine Schaltfläche dafür.
   </Step>
 </Steps>
 
-Ihre eigene Sitzung ist mit **Deine aktuelle Sitzung** gekennzeichnet und hat keine Schaltfläche. Hat das Konto keine Sitzungen, zeigt die Seite **Nirgends angemeldet** an.
+Wenn das Konto keine aktiven Sitzungen hat, zeigt die Seite **Nirgends angemeldet**.
 
-## Rollen ändern
+### Rollen und effektive Berechtigungen
+
+Im Tab **Rollen & Berechtigungen** sehen Sie die Rollen des Benutzers und darunter **Effektive Berechtigungen**: jede Berechtigung, die der Benutzer besitzt, nach Gruppen sortiert, mit der Rolle, die sie gewährt. Gewährt eine Rolle eine Berechtigung über einen Platzhalter, lautet die Quelle zum Beispiel „über `admin.*`“.
+
+Um Rollen zu ändern, klicken Sie auf die Hinzufügen-Schaltfläche, wählen eine Rolle aus oder entfernen eine Rolle. Speichern Sie anschließend mit der Speicherleiste. Eine Änderung gilt ab der nächsten Anfrage des Benutzers. Ein Link öffnet **Rollen verwalten**, wenn Sie Rollen ansehen dürfen.
+
+Ihre eigenen Rollen können Sie nicht ändern.
+
+### Teams
+
+Der Tab **Teams** listet die Teams des Benutzers mit seiner Teamrolle auf: **Mitglied** oder **Team-Admin: verwaltet Presets und Schlüssel des Teams**. Fügen Sie Teams hinzu oder entfernen Sie sie und speichern Sie mit der Speicherleiste. Teamrollen ändern Sie auf der Seite Teams. Siehe [Teams](/oxidechat/de/admin/teams). Um Teams hinzuzufügen oder zu entfernen, benötigen Sie außerdem **Teams ansehen** (`admin.teams.view`).
+
+- Das Standard-Team gilt für jeden Benutzer und ist als geerbt markiert.
+- Ein Team, dessen Mitglieder ein Identity Provider über SCIM verwaltet, ist als von diesem Anbieter verwaltet markiert. Sie können es hier nicht hinzufügen. Siehe [SCIM](/oxidechat/de/admin/scim).
+
+### Modelle, Presets, Budgets und API-Schlüssel
+
+Diese Tabs sind reine Ansichten dessen, was für den Benutzer gilt. Jeder enthält einen Link zu der Seite, auf der Sie es ändern.
+
+- **Modelle**: Wie viele der aktivierten Modelle der Benutzer nutzen kann. Der Zugriff kommt nur über Teams, und jede Freigabe zeigt das Team, über das sie läuft.
+- **Presets**: Presets, die der Benutzer im Chat auswählen und über das Gateway aufrufen kann.
+- **Budgets**: Geltende Limits, ob dem Benutzer direkt oder über ein Team zugewiesen, mit dem Betrag, der im aktuellen Zeitraum verbraucht wurde.
+- **API-Schlüssel**: Gateway-Schlüssel, die dem Benutzer gehören, mit Status, Team und letzter Nutzung.
+
+## Einen Benutzer deaktivieren oder aktivieren
 
 <Steps>
-  <Step title="Tab Rollen & Berechtigungen öffnen">
-    Der Block **Rollen** listet die Rollen auf, die der Benutzer hat, mit der Anzahl der Berechtigungen, die jede Rolle gewährt.
+  <Step title="Benutzer öffnen">
+    Öffnen Sie die Seite des Benutzers.
   </Step>
-  <Step title="Rollen hinzufügen oder entfernen">
-    Fügen Sie eine Rolle über die Auswahl hinzu oder entfernen Sie eine Rolle über ihre Zeile.
-  </Step>
-  <Step title="Speichern">
-    Verwenden Sie die Speicherleiste. Die Berechtigungsliste darunter wird aktualisiert.
+  <Step title="Deaktivieren">
+    Klicken Sie auf **Benutzer deaktivieren** und bestätigen Sie.
   </Step>
 </Steps>
 
-Eine Änderung gilt ab der nächsten Anfrage der Person. Ohne Rolle kann sich eine Person anmelden, aber unter Umständen nichts tun.
+Der Benutzer wird überall abgemeldet, und seine persönlichen API-Schlüssel werden widerrufen. In der Liste erscheint das Abzeichen **Deaktiviert**, und der Tab Profil zeigt **Deaktiviert seit** das Datum.
 
-**Effektive Berechtigungen** listet alles auf, was die Person tun darf, gruppiert nach Bereich. Jeder Eintrag zeigt die Rolle, die ihn gewährt. Gewährt eine Rolle die Berechtigung über einen Platzhalter, zeigt der Eintrag zusätzlich diesen Platzhalter, zum Beispiel **via admin.\***. Wenn Sie **Rollen und ihre Berechtigungen ansehen** (`admin.roles.view`) besitzen, verlinkt der Abschnitt auf die Seite Rollen.
+Um das rückgängig zu machen, öffnen Sie den Benutzer und klicken Sie auf **Benutzer aktivieren**.
 
-<Note>Sie können Ihre eigenen Rollen nicht ändern. Die Seite zeigt **Du kannst deine eigenen Rollen nicht ändern.** an.</Note>
+- Ein deaktivierter Benutzer kann sich nicht anmelden. Die Anmeldung mit Passwort antwortet mit dem Fehlercode `account_disabled` (HTTP 403).
+- API-Schlüssel eines deaktivierten Benutzers funktionieren nicht mehr.
+- Wenn Sie das Konto wieder aktivieren, werden die widerrufenen Schlüssel nicht wiederhergestellt. Der Benutzer muss neue Schlüssel erstellen.
+- Schlüssel von Service-Accounts sind nicht betroffen.
+- Ihr eigenes Konto können Sie nicht deaktivieren.
+- Sie können einen Benutzer nicht deaktivieren, wenn danach niemand mehr Rollen verwalten könnte.
 
-## Teams ändern
+## Einen Benutzer löschen
 
-<Steps>
-  <Step title="Tab Teams öffnen">
-    Die Liste zeigt jedes Team und die Rolle der Person darin: **Mitglied** oder Team-Admin, der die Presets und Schlüssel des Teams verwaltet.
-  </Step>
-  <Step title="Teams hinzufügen oder entfernen">
-    Verwenden Sie die Auswahl und speichern Sie anschließend mit der Speicherleiste.
-  </Step>
-</Steps>
-
-Jeder Benutzer gehört zum Standard-Team, das entsprechend gekennzeichnet ist. Team-Rollen ändern Sie auf der Seite Teams, nicht hier. Um die Teamzugehörigkeit auf dieser Seite zu ändern, benötigen Sie **Teams ansehen** (`admin.teams.view`).
-
-## Weitere Tabs
-
-Diese Tabs erscheinen nur, wenn Sie die passende Leseberechtigung besitzen, und sind schreibgeschützt. Jeder Tab verlinkt auf die Seite, auf der Sie das jeweilige Element ändern.
-
-| Tab | Zeigt | Benötigt |
-| --- | --- | --- |
-| **Modelle** | Wie viele der aktivierten Modelle die Person nutzen kann und welches Team jedes Modell gewährt. Der Zugriff auf Modelle erfolgt nur über Teams. | `admin.teams.view` |
-| **Presets** | Presets, die die Person im Chat auswählen und über das Gateway aufrufen kann, mit Herkunft. Ausgeschaltete Presets sind mit **Ausgeschaltet** markiert. | `admin.presets.view` |
-| **Budgets** | Geltende Ausgabenlimits, der im aktuellen Zeitraum verbrauchte Betrag, die Quelle (dem Benutzer zugewiesen oder über ein Team), das Rücksetzdatum und **Aufgebraucht**, wenn das Budget ausgeschöpft ist. | `admin.budgets.view` |
-| **API-Schlüssel** | Gateway-Schlüssel, die die Person besitzt, mit Status, Team und letzter Nutzung. Die Auge-Schaltfläche öffnet die Details des Schlüssels. | `admin.developer.view` |
-
-## Benutzer löschen
-
-Klicken Sie in der Zeile der Liste (Papierkorb-Symbol) oder auf der Seite des Benutzers auf **Benutzer löschen** und bestätigen Sie mit **Löschen**. Dies kann nicht rückgängig gemacht werden.
+Klicken Sie in der Liste auf die Papierkorb-Schaltfläche oder auf der Seite des Benutzers auf **Benutzer löschen**, und bestätigen Sie. Dies lässt sich nicht rückgängig machen. Ihr eigenes Konto können Sie nicht löschen. Auch einen Benutzer können Sie nicht löschen, wenn danach niemand mehr Rollen verwalten könnte.
 
 ## Gut zu wissen
 
-- Sie können Ihr eigenes Konto nicht löschen. Die Schaltfläche zum Löschen ist in der Liste deaktiviert und zeigt **Sie können Ihr eigenes Konto nicht bearbeiten** an. Auf Ihrer eigenen Seite fehlt sie.
-- Die Benutzerseite hat außerdem **Analysen anzeigen**, das die Analysen auf diesen Benutzer gefiltert öffnet. Dafür benötigen Sie `admin.analytics.view`.
-- Wenn ein Benutzer nicht existiert oder gelöscht wurde, zeigt die Seite **Benutzer nicht gefunden** an.
-- Rollen und Teams speichern Sie gemeinsam mit der Speicherleiste. Danach lädt die Seite die Daten des Benutzers erneut.
-- Der aktive Tab wird in der Seitenadresse gespeichert, sodass Sie direkt auf einen Tab verlinken können.
+- Sie müssen einem Benutzer gegenüber mehr Rechte haben, um ihn zu bearbeiten, zu deaktivieren, zu löschen, sein Passwort zurückzusetzen oder ihn abzumelden. Die Seite deaktiviert diese Aktionen für Konten, die Sie nicht ändern dürfen.
+- Änderungen an E-Mail-Adresse, Benutzername, Rollen und Teams speichern Sie gemeinsam mit der Speicherleiste. Deaktivieren, aktivieren, abmelden, Passwort zurücksetzen und löschen wirken sofort.
+- Ein Benutzer, der nicht existiert oder gelöscht wurde, zeigt **Benutzer nicht gefunden**.
 
 ## Verwandte Seiten
 
 <CardGroup cols={2}>
-  <Card title="Rollen" href="/oxidechat/de/admin/roles">Rollen anlegen und ihre Berechtigungen auswählen.</Card>
-  <Card title="Teams" href="/oxidechat/de/admin/teams">Teams, Team-Rollen und Modellzugriff verwalten.</Card>
-  <Card title="Budgets" href="/oxidechat/de/admin/budgets">Ausgabenlimits für Benutzer und Teams festlegen.</Card>
-  <Card title="Analysen" href="/oxidechat/de/admin/analytics">Nutzung pro Benutzer ansehen.</Card>
+  <Card title="Rollen" href="/oxidechat/de/admin/roles">Legen Sie fest, was eine Rolle darf.</Card>
+  <Card title="Teams" href="/oxidechat/de/admin/teams">Verwalten Sie Teams, Modelle und Teamrollen.</Card>
+  <Card title="SCIM" href="/oxidechat/de/admin/scim">Lassen Sie einen Identity Provider Benutzer und Teams verwalten.</Card>
+  <Card title="Budgets" href="/oxidechat/de/admin/budgets">Legen Sie Ausgabenlimits fest.</Card>
 </CardGroup>
 
-{/* OPEN: Do changes to email, username or deletion by an admin who does not outrank the target (their permissions are not a superset) show a specific error in the UI? The sources only show the read-only note. */}
+{/* OPEN: Do users that SCIM provisions get any marker or restriction on the Users page (for example read-only email or username)? The sources only show SCIM-managed teams. */}
+{/* OPEN: The password dialog hint says "Sessions that are already signed in stay active", but the server ends all of the user's sessions on a password reset. The docs follow the server; confirm the hint text is wrong and should be fixed. */}

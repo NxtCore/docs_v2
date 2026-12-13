@@ -1,16 +1,30 @@
 # Fact-check: self-hosting/docker (en)
 
-Sources checked: `docker-compose.yml`, `Dockerfile`, `README.md`, `.env.example` (OxideChat repo). No `specs` or `permissions` for this page.
+Sources checked: `docker-compose.yml`, `Dockerfile`, `README.md`, `.env.example`, `.github/workflows/docker-build.yml`, `src/main.rs` (migration timeout), `src/routes/public/mod.rs` (health route), `src/utils/encryption.rs` (key format and `master.key`).
 
 ## Changes
 
-No changes to page content. Every claim I checked matches the sources: services, `env_file` and `POSTGRES_HOST`/`POSTGRES_PORT` override, volumes and mount paths, port binding `127.0.0.1:8080`, healthcheck timing, `restart: unless-stopped`, `start.sh` exit behaviour, non-root `USER app`, `MIMALLOC_PURGE_DELAY=0`, digest-pinned base images, and the links (all three slugs exist in `inventory.json`). No internal code names found.
+1. `oxidechat/en/self-hosting/docker.mdx`, "Verify the image": removed "only" from "Release images are built only from `v*` tags". The release workflow also runs on `workflow_dispatch`.
+2. `oxidechat/en/self-hosting/docker.mdx`, end of page: added an `OPEN` comment (see below).
 
-Added one `{/* OPEN: … */}` comment (see below). The page text itself was not changed.
+## Verified, no change needed
+
+- Platforms `linux/amd64` and `linux/arm64`; port 8080; `ghcr.io/nxtcore/oxidechat` image name.
+- Tag rule: `vX.Y.Z` gives `X.Y.Z`, pre-releases keep their own tag, no `latest` (`docker-build.yml`).
+- `OXIDECHAT_VERSION` is required (`${OXIDECHAT_VERSION:?…}` in Compose).
+- `ENCRYPTION_KEY` is 64 hex characters; `master.key` content is hex that the same decoder accepts.
+- The `pgvector/pgvector:pg16` image; the `oxidechat` service waits for PostgreSQL health; `restart: unless-stopped`; `127.0.0.1:8080`.
+- Volume table: mount points and contents match the Compose file and Dockerfile.
+- The `master.key` warning (images older than 0.4.2, `OXIDECHAT_DATA_DIR=./.data`), which matches the README.
+- Migration timeout of 30 seconds and exit on failure (`src/main.rs`).
+- Health check at `/api/v1/health`, 30 s interval, 60 s start period (Dockerfile; route in `src/routes/public/mod.rs`).
+- Container exits when a process stops (`start.sh`, `wait -n`).
+- The `OXIDECHAT_DATA_DIR=/app/data` image default.
+- Compose sets `POSTGRES_HOST` and `POSTGRES_PORT` itself, which overrides the `.env` value.
+- The cosign command and the `--certificate-identity-regexp` match `docker-build.yml` (`.github/workflows/docker-build.yml` at `refs/tags/v`) and the README.
+- The provenance and SBOM commands match the README; the workflow attaches SLSA provenance and SBOM.
+- Internal names: none on the page. Links `configuration`, `reverse-proxy`, `backups` exist in `inventory.json`.
 
 ## Open questions
 
-1. **Data directory mismatch (likely bug in `.env.example`).** `.env.example` line 17 sets `OXIDECHAT_DATA_DIR=./.data` as an active line. The Dockerfile sets `OXIDECHAT_DATA_DIR=/app/data`, but `env_file` values override image `ENV`. So with the default `.env`, the generated `master.key` goes to `/app/.data/master.key`, outside the `oxidechat-data` volume. The page's volume table and the Warning ("`/app/data/master.key`") assume the volume path. Needs a maintainer decision: change the example to `/app/data`, or document the current behaviour. Also check whether this is why the README warns about `/app/.data/master.key` for images older than 0.4.2.
-2. **Raw URLs use `master`.** The README downloads from the `master` branch. This was already an OPEN comment on the page. Still unconfirmed.
-
-Not verified from these sources: the 30-second migration timeout and "migrations run on start" are from `README.md` only, not from the code. The `/app/.data/master.key` history for images older than 0.4.2 is also from `README.md` only.
+1. The release workflow also runs on manual dispatch and pushes an image under a non-release tag (`VERSION-TIMESTAMP`). Should the page say that such images exist? The cosign command rejects them because it requires a `v*` tag.

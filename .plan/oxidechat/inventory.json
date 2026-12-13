@@ -47,7 +47,8 @@
       "src/routes/mod.rs": "router",
       "src/routes/admin/mod.rs": "router",
       "src/routes/public/mod.rs": "router",
-      "src/routes/public/base.rs": "internal bootstrap endpoint"
+      "src/routes/public/base.rs": "internal bootstrap endpoint",
+      "src/routes/public/assignments.rs": "shared assignment picker search used by the notices, budgets and guardrails editors"
     },
     "specs": {
       "seed.setup.ts": "test setup",
@@ -538,7 +539,7 @@
         "src/routes/admin/oauth_providers.rs"
       ],
       "ui": [],
-      "notes": "Google/Discord presets, generic OIDC, claim mapping, trust email, allow registration, private hosts (OIDC_ALLOW_PRIVATE_HOSTS)."
+      "notes": "Google/Discord presets, generic OIDC, claim mapping, trust email, allow registration, private hosts (OIDC_ALLOW_PRIVATE_HOSTS). Link to the SCIM provisioning page: SCIM tokens belong to one sign-in provider."
     },
     {
       "slug": "admin/providers",
@@ -551,11 +552,14 @@
       "sources": [
         "frontend/pages/settings/providers.vue",
         "src/routes/admin/providers.rs",
-        "src/routes/admin/provider_billing.rs"
+        "src/routes/admin/provider_billing.rs",
+        "frontend/utils/cloudProviders.ts",
+        "frontend/components/settings/ProviderModelsEditor.vue"
       ],
       "specs": [
         "native-endpoints.spec.ts",
-        "reported-cost.spec.ts"
+        "reported-cost.spec.ts",
+        "cloud-providers.spec.ts"
       ],
       "permissions": [
         "admin.providers.view",
@@ -566,10 +570,43 @@
         "Native protocols",
         "Provider kinds without their own Omniference adapter pass",
         "Provider-reported cost",
-        "Stored secrets never follow an address to another host"
+        "An update that changes the origin of a provider's",
+        "Cloud providers (HEN-168"
       ],
       "ui": [],
-      "notes": "Adding a provider, kinds, connection test, model sync, native endpoints (protocols), own chat protocol, custom paths, provider-reported cost, secrets and changed addresses."
+      "notes": "Adding a provider, kinds, connection test, model sync, native endpoints (protocols), own chat protocol, custom paths, provider-reported cost, secrets and changed addresses. Cloud providers (Omniference 0.16): the Add provider menu and its templates; Azure OpenAI and Microsoft Foundry (which API type for which deployment: OpenAI/Responses, OpenAI-compatible/Chat, Anthropic/Messages; base URL ends in /openai or /anthropic); Claude on Amazon Bedrock Mantle (Bedrock API key, Messages as chat protocol, the /anthropic path, vendor amazon-bedrock for catalog prices); Google Cloud / Vertex AI (Claude on Vertex with vendor google-vertex, Anthropic-managed Claude workspace, Gemini on Vertex as preview, managed open models such as GLM, dedicated vLLM/TGI deployments). The API type, Vendor field, Fixed model list (IDs, names, capabilities; replaces discovery) and Google Cloud credentials switch (server ADC, only Google Cloud hosts, no API key)."
+    },
+    {
+      "slug": "admin/notices",
+      "group": "admin",
+      "title": {
+        "en": "Notices",
+        "de": "Hinweise"
+      },
+      "audience": "admin",
+      "sources": [
+        "frontend/pages/settings/notices.vue",
+        "src/routes/admin/notices.rs",
+        "src/routes/public/notices.rs",
+        "src/types/notices/",
+        "src/types/provider_status/"
+      ],
+      "specs": [
+        "notices.spec.ts"
+      ],
+      "permissions": [
+        "admin.notices.view",
+        "admin.notices.edit"
+      ],
+      "env": [],
+      "agents_md": [
+        "src/types/provider_status/",
+        "src/types/notices/"
+      ],
+      "ui": [
+        "/settings/notices"
+      ],
+      "notes": "Notices above the chat composer: manual notices (severity, content, schedule, audience and model/preset/provider scope, dismissal and when it comes back) and provider status notices read from public status pages every 2 minutes (muting a notice or a provider, stale status after 15 minutes). List every supported status page with its link and which providers it covers: OpenAI, Anthropic, Mistral, OpenRouter, Cortecs, Azure OpenAI / Foundry (Azure status feed), Claude on Foundry (status.claude.com component), Claude on Amazon Bedrock (regional AWS Bedrock feed), Google Cloud / Vertex AI (Google Cloud incidents, filtered by location), Anthropic-managed Claude on Google Cloud (status.claude.com component). Gaps: no feed for the direct Gemini API (AI Studio), Bedrock outages posted only to the AWS multi-service feed, only bedrock-mantle hosts, Azure incidents are not filtered by region, Gemini incidents also show on Claude-on-Vertex providers on shared hosts."
     },
     {
       "slug": "admin/models",
@@ -665,10 +702,43 @@
       "agents_md": [
         "src/types/user/overview.rs",
         "src/types/user/sessions.rs",
-        "The per-user admin page"
+        "The per-user admin page",
+        "Disabled users (HEN-134"
       ],
       "ui": [],
-      "notes": "User list, per-user page tabs, roles and teams, effective permissions, signing a user out of a session."
+      "notes": "User list, per-user page tabs, roles and teams, effective permissions, signing a user out of a session. Disabling and enabling a user (signs them out, revokes personal API keys), and users that SCIM manages (link to the SCIM page)."
+    },
+    {
+      "slug": "admin/scim",
+      "group": "admin",
+      "title": {
+        "en": "Provisioning (SCIM)",
+        "de": "Bereitstellung (SCIM)"
+      },
+      "audience": "admin",
+      "sources": [
+        "frontend/pages/settings/scim.vue",
+        "src/routes/admin/scim.rs",
+        "src/routes/public/scim.rs",
+        "src/types/scim/"
+      ],
+      "specs": [
+        "scim.spec.ts"
+      ],
+      "permissions": [
+        "admin.scim.edit"
+      ],
+      "env": [
+        "BASE_URL"
+      ],
+      "agents_md": [
+        "SCIM provisioning (HEN-135",
+        "SCIM groups (HEN-136"
+      ],
+      "ui": [
+        "/settings/scim"
+      ],
+      "notes": "Creating and revoking SCIM tokens per sign-in provider, base URL for the identity provider (/api/v1/scim/v2), which accounts a token sees, how users are created, linked and disabled (never deleted), groups mapped to teams (managed teams: name and members locked, DELETE only unlinks), filters and rate limits, setup hints for Entra ID, Okta, authentik."
     },
     {
       "slug": "admin/teams",
@@ -1171,7 +1241,7 @@
         "The Docker image sets"
       ],
       "ui": [],
-      "notes": "docker compose setup, volumes, first start, updating the image."
+      "notes": "docker compose setup, volumes, first start, updating the image. Releases no longer publish a latest tag: Compose takes OXIDECHAT_VERSION. Images carry provenance attestations and an SBOM; give the full cosign verify command from the README."
     },
     {
       "slug": "self-hosting/configuration",
@@ -1193,7 +1263,7 @@
       ],
       "agents_md": [],
       "ui": [],
-      "notes": "Every env var in a table: name, default, what it does. Must list every variable from coverage.mjs --env."
+      "notes": "Every env var in a table: name, default, what it does. Must list every variable from coverage.mjs --env. GOOGLE_APPLICATION_CREDENTIALS and Application Default Credentials: how the server gets Google credentials for providers with Google Cloud credentials (attached service account, or a mounted key file)."
     },
     {
       "slug": "self-hosting/reverse-proxy",
@@ -1244,7 +1314,7 @@
         "migrations/"
       ],
       "ui": [],
-      "notes": "What to back up (database, encryption key/data dir, uploads), migrations run on start, losing the key."
+      "notes": "What to back up (database, encryption key/data dir, uploads), migrations run on start, losing the key. Answer the open questions: pin a version with OXIDECHAT_VERSION and roll back by setting the previous version (migrations are not undone, so restore the database backup taken before the upgrade)."
     },
     {
       "slug": "reference/permissions",

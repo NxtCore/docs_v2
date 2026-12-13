@@ -1,91 +1,160 @@
 ---
 title: "Providers"
-description: "Connect AI providers with their API keys, test the connection, sync models and control how requests and costs are handled."
+description: "Connect AI providers to OxideChat, test the connection, sync their models and choose how requests reach them."
 ---
 
-A provider is an AI service that OxideChat sends requests to, such as OpenRouter, OpenAI or your own OpenAI-compatible server. You add each provider once with its API key. OxideChat then loads the provider's models, and everyone on the instance can use them.
-
-The page is titled **BYOK AI Providers** and is available at `/settings/providers`.
+A provider is an AI service that OxideChat sends requests to, such as OpenRouter, OpenAI, Anthropic, a cloud platform or your own server. Here you add providers, store their API keys and decide which endpoints each one serves. Models that a provider offers show up on the models page after a sync.
 
 ## Who can use it
 
-- **View AI providers and models** (`admin.providers.view`): see the list, open a provider, run **Test connection** on a saved provider and read exchange rates and billing overviews.
-- **Configure AI providers and models** (`admin.providers.edit`): add, change, delete, enable, disable and sync providers, and manage the billing connection. Testing a new, unsaved configuration also needs this permission.
+- **View AI providers and models** (`admin.providers.view`) lists providers, models, billing overviews and exchange rates, and tests a saved provider.
+- **Configure AI providers and models** (`admin.providers.edit`) adds, changes, syncs, deletes and tests unsaved provider settings.
 
-## Provider kinds
+Open **Settings → Providers**. The page is titled **BYOK AI Providers**.
 
-The page lists these ready-made providers. Each has a fixed base URL, so you only enter the API key. Mistral also asks you for a region.
+## Add a ready-made provider
 
-| Provider | Notes |
-| --- | --- |
-| OpenRouter | Also has a **Billing** and a **Catalog** tab. |
-| Cortecs | Starts with reported cost set to euros. |
-| OpenAI | |
-| Anthropic | |
-| Google | |
-| Mistral | Choose a **Region**: **Global**, **EU** or **US**. |
-
-For any other service, click **Add Custom Provider**. A custom provider is an OpenAI-compatible server: you set its name and base URL yourself.
-
-A provider you have configured shows a **Configured** badge.
-
-## Add a provider
+OpenRouter, Cortecs, OpenAI, Anthropic, Google and Mistral are always listed as cards. A card without a **Configured** badge is not set up yet.
 
 <Steps>
-  <Step title="Open the dialog">
-    Click **Configure** on a ready-made provider, or **Add Custom Provider** at the top of the page.
-  </Step>
-  <Step title="Name it (custom only)">
-    Enter a **Display Name**. The name `presets` is reserved and is refused.
+  <Step title="Open the provider">
+    Click **Configure** on the card.
   </Step>
   <Step title="Enter the API key">
-    Paste the key into **API Key**. If encryption is configured on the server, the key is also encrypted at rest.
+    Paste the key into **API Key**. Mistral also has a **Region** list (**Global**, **EU**, **USA**).
   </Step>
-  <Step title="Set the address">
-    For a custom provider, enter the **Base URL**, for example `https://api.example.com`. A trailing `/` is removed when you save. For Mistral, pick a **Region** instead.
-  </Step>
-  <Step title="Test the connection">
-    Click **Test connection**. A success message shows how many models were found. Otherwise you see **Connection failed** with the reason. The button is available once you have entered an API key and an address.
+  <Step title="Test it (optional)">
+    Click **Test connection**. A green message shows how many models were found. A red **Connection failed** message shows the reason.
   </Step>
   <Step title="Save">
-    Click **Save**. The provider is created and, when it is enabled, its models are loaded.
+    Click **Save**. OxideChat stores the provider, turns it on and syncs its models.
   </Step>
 </Steps>
 
-## Turn a provider on or off
+On a configured card, use the switch to turn the provider on or off. The refresh button next to **Configure** syncs the provider's models again. A sync adds, updates and removes models to match what the provider lists. If it fails, the message says why.
 
-Use the switch on the provider's card. It stays off until the provider is configured.
+To change a provider, click its settings button. To remove it, open the provider and click **Delete**.
 
-## Sync models
+## Add your own provider
 
-Click the refresh icon on a configured provider's card. OxideChat reloads that provider's model list. A toast reports **Models successfully synced** or **Could not sync models** with the reason. Saving a change to an enabled provider also syncs its models.
-
-Manage the models themselves on the [Models](/oxidechat/en/admin/models) page.
-
-## Test a saved provider
-
-Open the provider and click **Test connection**. If you leave **API Key** empty, the saved key is used. If you type a new key, the test runs with the values currently in the dialog, so you can check a change before you save it.
-
-## Change the key or address
-
-Leave **API Key** empty to keep the stored key. Enter a key only to replace it.
-
-<Warning>
-  If you change the **Base URL** to a different host, you must enter the API key again. This stops a stored key from being sent to another server without you noticing. Without a new key, the save is refused with: "The address points to a different host. Enter the key, secret or header values again so they are not sent there unnoticed." Changing only the path of the same host does not need the key again.
-</Warning>
-
-## Native endpoints
-
-Besides its normal chat API, a provider may offer other routes. The **Native endpoints** menu lists the routes OxideChat can pass to this provider unchanged. The menu appears for every provider.
-
-Routes are grouped as **Chat**, **Decisions** and **Other routes**. Chat includes Chat Completions, Responses and Anthropic Messages. Other routes include Embeddings, Rerank, Image generation, Image editing, Transcriptions, Translations, Text to speech and Document reading (OCR).
+Use this for any OpenAI-, Anthropic- or Gemini-compatible server, including gateways and self-hosted servers.
 
 <Steps>
   <Step title="Open the menu">
-    In the provider dialog, open **Native endpoints**. Each route shows the address it will be sent to.
+    Click **Add provider**, then **Add Custom Provider**.
   </Step>
-  <Step title="Tick the routes the provider serves">
-    Check each route the provider really offers. Only tick routes you know the provider supports.
+  <Step title="Name it">
+    Enter a **Display Name**. The name `presets` is reserved and is refused.
+  </Step>
+  <Step title="Pick the API type">
+    Choose **API type**. It sets the protocol the provider speaks, which decides how requests are sent, how models are found and what the native endpoint is.
+
+    | API type | Use for |
+    | --- | --- |
+    | **OpenAI-compatible (Chat Completions)** | Most gateways and self-hosted servers. This is the default. |
+    | **OpenAI (Responses)** | Servers that speak the OpenAI Responses API. |
+    | **Anthropic (Messages)** | Servers that speak the Anthropic Messages API. |
+    | **Google Gemini** | Google's Gemini API. |
+  </Step>
+  <Step title="Enter the address and key">
+    Fill in **Base URL** and **API Key**. A trailing slash on the base URL is removed when you save.
+  </Step>
+  <Step title="Test and save">
+    Click **Test connection**, then **Save**.
+  </Step>
+</Steps>
+
+**Test connection** is available once you have entered a key (or turned on **Google Cloud credentials**) and a base URL. For a saved provider it is always available. If you leave **API Key** empty on a saved provider, the test uses the stored key.
+
+### Optional fields
+
+| Field | What it does |
+| --- | --- |
+| **Vendor** | The vendor name OxideChat uses for catalog prices and vendor-specific behaviour, such as `amazon-bedrock` or `google-vertex`. Leave it empty (**Automatic**) to use the one of the API type. |
+| **Fixed model list** | Lists the models yourself instead of asking the provider. See [Fixed model list](#fixed-model-list). |
+| **Google Cloud credentials** | Signs in with Google instead of an API key. See [Google Cloud credentials](#google-cloud-credentials). |
+| **Native endpoints** | Which protocols the provider serves as they are. See [Native endpoints](#native-endpoints). |
+| **Custom paths** | Different paths for routes that the provider serves elsewhere. See [Custom paths](#custom-paths). |
+| **Reported cost** | Use the cost the provider reports. See [Reported cost](#reported-cost). |
+
+The ready-made providers only show the fields that make sense for them: the API key, the **Region** (Mistral), **Fixed model list**, **Native endpoints** and **Reported cost**.
+
+## Start from a cloud template
+
+**Add provider** also lists **Cloud providers**. A template asks for a few values and fills in the API type, base URL, paths, vendor and the other settings below it. You can change every filled-in value afterwards.
+
+| Template | Fields to fill in | What it sets up |
+| --- | --- | --- |
+| **Azure OpenAI / Microsoft Foundry** | **Resource host**, **Deployment** | See [Azure OpenAI and Microsoft Foundry](#azure-openai-and-microsoft-foundry). |
+| **Claude on Amazon Bedrock** | **Region** (starts as `eu-west-1`) | See [Claude on Amazon Bedrock](#claude-on-amazon-bedrock). |
+| **Claude on Vertex AI** | **Project ID**, **Location** (starts as `global`) | **Anthropic (Messages)**, vendor `google-vertex`, Google Cloud credentials on, fixed model list on. |
+| **Claude on Google Cloud (Anthropic-managed)** | **Project ID**, **Claude workspace ID** | **Anthropic (Messages)**, vendor `anthropic`, Google Cloud credentials on. Models are discovered. |
+| **Gemini on Vertex AI** (**Preview**) | **Project ID** | **Google Gemini** on the global endpoint, Google Cloud credentials on, fixed model list on. |
+| **Open models on Vertex AI** | **Project ID**, **Location** (starts as `global`) | **OpenAI-compatible (Chat Completions)** with Google Cloud credentials and a fixed model list. |
+| **Dedicated Vertex AI deployment** | **Project ID**, **Region**, **Endpoint ID**, **Dedicated endpoint DNS** | **OpenAI-compatible (Chat Completions)** with Google Cloud credentials and a fixed model list. |
+
+**API type** still shows for a template, with the value the template sets. Changing a template field updates it.
+
+### Azure OpenAI and Microsoft Foundry
+
+Enter the **Resource host**, for example `my-resource.openai.azure.com`. You can paste it with `https://`. Use the API key of the resource. Pick the **Deployment** by the API your deployment uses:
+
+| **Deployment** | API type | Base URL ends in |
+| --- | --- | --- |
+| **Azure OpenAI or Foundry (Responses)** | **OpenAI (Responses)** | `/openai` |
+| **Foundry models without Responses (Chat)** | **OpenAI-compatible (Chat Completions)** | `/openai` |
+| **Claude on Foundry (Messages)** | **Anthropic (Messages)** | `/anthropic` |
+
+The model IDs are the names of your deployments. Turn on **Fixed model list** and enter them, as in the next section.
+
+### Claude on Amazon Bedrock
+
+The template uses a Bedrock API key on Bedrock Mantle. Requests are not SigV4-signed. Allow the key to list models and to invoke Claude in the chosen region.
+
+It sets the API type to **OpenAI-compatible (Chat Completions)**, the chat protocol to **Anthropic Messages**, the Messages path to `/anthropic/v1/messages` and the vendor to `amazon-bedrock`, so that catalog prices are found. Models are discovered from Bedrock.
+
+### Google Cloud and Vertex AI
+
+- **Claude on Vertex AI**: Google runs Claude. Add the exact model IDs enabled in Model Garden, such as `claude-sonnet-4-6@default`.
+- **Claude on Google Cloud (Anthropic-managed)**: Anthropic runs inference for your Claude workspace. Inference can leave Google Cloud.
+- **Gemini on Vertex AI**: uses the Interactions API on the global endpoint. It is a preview and has not been validated live. Add the model IDs available in the project.
+- **Open models on Vertex AI**: managed open models such as GLM, through Chat Completions. Copy the full model ID from Model Garden, such as `zai-org/glm-5.2-maas`.
+- **Dedicated Vertex AI deployment**: a Model Garden dedicated endpoint that serves Chat Completions, such as vLLM or TGI. Copy the endpoint ID and the `dedicatedEndpointDns` of the deployment. The model ID is the model name the container serves.
+
+All of these sign in with the server's Google credentials, so there is no API key field.
+
+## Fixed model list
+
+Turn on **Fixed model list** to enter the models yourself. OxideChat then no longer asks the provider for its models, neither when you sync nor when you test. Vertex AI and dedicated deployments need this, because they have no model list.
+
+For each model:
+
+- **Model ID**: the ID the provider expects.
+- **Name (optional)**: the name OxideChat shows and uses for the model instead of the ID. The provider still receives the model ID.
+- **Capabilities and modalities**: choose from **Capabilities** (`TOOLS`, `REASONING`, `EMBEDDINGS`, `RERANK`, `IMAGE_GENERATION`, `SPEECH_TO_TEXT`, `TEXT_TO_SPEECH`, `OCR`, `DECISION`), **Input** (`TEXT`, `IMAGE`, `FILE`, `AUDIO`, `VIDEO`) and **Output** (`TEXT`, `IMAGE`, `AUDIO`, `EMBEDDINGS`).
+
+Catalog prices and manual price overrides use the **Model ID**, not the name, so a renamed model keeps its price.
+
+Click **Add model** for more rows and **Remove model** to delete one. Saving or testing needs at least one model. Every model needs an ID, and IDs and names must be unique (names are compared without regard to upper and lower case). Otherwise you get an error message and nothing is saved.
+
+## Google Cloud credentials
+
+Turn on **Google Cloud credentials** to sign in with the server's Google Application Default Credentials, such as an attached service account or `GOOGLE_APPLICATION_CREDENTIALS`, instead of an API key. The **API Key** field disappears.
+
+- Only Google Cloud hosts (`*.googleapis.com`, `*.vertexai.goog`) over `https` can use them.
+- A provider with Google credentials cannot have an API key, and it cannot be pointed at another host. Such requests are refused.
+- The credentials belong to the server, not to the provider. Whoever runs the server must give it access to the project.
+
+## Native endpoints
+
+**Native endpoints** lists the protocols a provider serves as they are. OxideChat passes a request in such a protocol through to the provider unchanged. Everything else is converted to the provider's own protocol or refused.
+
+<Steps>
+  <Step title="Open the list">
+    In the provider dialog, click the protocol field under **Native endpoints**.
+  </Step>
+  <Step title="Tick the protocols">
+    Tick every protocol the provider really serves. The list is grouped into **Chat**, **Decisions** and **Other routes**. Each row shows the address OxideChat will call, made of the base URL and the path.
   </Step>
   <Step title="Save">
     Click **Save**.
@@ -94,109 +163,78 @@ Routes are grouped as **Chat**, **Decisions** and **Other routes**. Chat include
 
 Good to know:
 
-- Routes marked **own protocol** are the provider's main chat API and are locked, except on a custom provider with another chat protocol ticked (see below).
-- Routes marked **own API** are served through a separate API of the provider and are locked.
-- With none ticked, the field reads **Only the provider's own API**.
-- Ready-made providers start with the extra routes their vendor offers. For example, OpenRouter and Cortecs start with Chat Completions and Anthropic Messages.
-- A request for a route the provider does not serve in any way is refused with a 400 error before anything is sent.
-- On the Developer models page, each model shows which routes are passed through unchanged and which are converted.
+- Rows marked **own protocol** (the protocol of the API type) are checked and cannot be changed. Rows marked **own API** are routes the provider serves through its own API, such as image generation on OpenRouter. They are checked and cannot be changed either.
+- Without extra entries, the field shows **Only the provider's own API**.
+- Chat requests in a ticked protocol go to the provider unchanged. Other chat requests are converted. Decisions and other routes, such as embeddings, only go to providers that serve them here or through an API of their own. A request for a route that the provider does not serve is refused with a `400` error before anything is sent.
+- New ready-made providers start with the protocols their vendor serves besides its own. OpenRouter and Cortecs start with **Chat Completions** and **Anthropic Messages**, OpenAI and Mistral with **Chat Completions**. Anthropic and Google start with none.
+- An OpenAI-compatible provider serves only Chat Completions by itself. Tick every other route, such as **Embeddings**, **Rerank** or **System One**, that your server serves.
+- The Developer models page shows for each model which endpoints are passed through and which are converted.
 
-### An OpenAI-compatible server with its own chat protocol
+### Own chat protocol
 
-A custom provider speaks Chat Completions by default. If your server uses Responses or Anthropic Messages instead, make that its own protocol:
+Some OpenAI-compatible servers have no Chat Completions route. For these, click **Make own protocol** next to a ticked chat protocol (**Chat Completions**, **Responses** or **Anthropic Messages**). It becomes the provider's own protocol, and chat requests in the other protocols are converted to it. The previous one stays in the list as a native endpoint. This is available only for **OpenAI-compatible (Chat Completions)**. On the other API types the chat protocol is fixed.
 
-<Steps>
-  <Step title="Tick the protocol">
-    In **Native endpoints**, tick the chat protocol your server serves.
-  </Step>
-  <Step title="Make it the own protocol">
-    Click **Make own protocol** next to it. The earlier own protocol becomes an ordinary entry you can untick.
-  </Step>
-  <Step title="Save">
-    Click **Save**. Chat requests in other protocols are converted to the own one.
-  </Step>
-</Steps>
+You cannot untick the own protocol while it is the only chat protocol. Tick another chat protocol first, then untick it.
 
-An own protocol can't be unticked unless another chat protocol is ticked to take its place.
+## Custom paths
 
-### Custom paths
+Open **Custom paths** if a provider serves a route somewhere other than the usual path. The dialog shows one field per served protocol plus **Model list**, with the usual path as placeholder. Fill in a path only where it differs, for example `/openai/v1/responses`. Empty fields keep the usual path. Cloud templates fill these in for you. Paths must be plain paths, not full URLs.
 
-If the provider serves a route at another path, click **Custom paths** in the dialog of a custom provider. It lists every route you ticked plus **Model list** (`/v1/models`), each with its usual path as the placeholder. Fill in a path only where the provider differs. Paths must be plain paths, not full URLs. The address shown in the **Native endpoints** menu updates to match.
-
-For example, a server that serves the model list at `/systemone/v1/models` gets that value in the **Model list** field.
+The address shown in **Native endpoints** updates as you type. **Custom paths** is hidden for the ready-made providers.
 
 ## Reported cost
 
-By default OxideChat calculates the cost of a request from token prices. Some providers put the cost they charged in their responses. Set **Reported cost** to use that figure instead.
+Some providers put the cost of a request in their response. With **Reported cost**, OxideChat uses that cost instead of token prices.
 
-| Option | Meaning |
+| Setting | Meaning |
 | --- | --- |
-| **Off (use token prices)** | Default. The cost comes from token prices. |
-| **US dollars** | The provider reports dollars. |
-| **Another currency** | The provider reports another currency. Pick the **Currency**. |
-| **Credits** | The provider reports credits. Enter **US dollars per credit**. |
-
-When the unit is not off, two more fields appear:
-
-- **Cost field**: where the cost is in the response. Use a path such as `usage.cost`, or `header:name` to read a response header. Leave it empty to detect the common fields.
-- **Value scale**: a number the reported value is multiplied by. For example, a provider that reports millionths of a unit needs `0.000001`. Cortecs starts with the euro, `usage.cost` and a scale of `0.000001`.
+| **Reported cost** | **Off (use token prices)**, **US dollars**, **Another currency** or **Credits**. |
+| **Currency** | For **Another currency**. The line below shows the exchange rate to US dollars and its date. |
+| **US dollars per credit** | For **Credits**. Must be greater than 0. |
+| **Cost field** | A path in the response such as `usage.cost`, or `header:name` for a response header. Leave it empty (**Detect automatically**) to look at the common fields. |
+| **Value scale** | Multiplies the reported value before the unit applies. Must be greater than 0. Leave it empty for 1. |
 
 Good to know:
 
-- For another currency, the dialog shows the exchange rate it will use, from the ECB, with its date. If no rate has been fetched yet, it says so, and token prices are used until the daily rates arrive.
-- If the cost field isn't found in a response, token prices are used for that request.
-- **Credits** needs a value above zero. A scale, if given, must also be above zero. Otherwise saving fails with an error.
+- Exchange rates come from the European Central Bank and are fetched daily. If a currency has no rate yet, the line says so and token prices are used until it has one.
+- If the response has no cost in the chosen field, token prices are used for that request.
+- Cortecs reports credits (1 EUR = 1,000,000). The Cortecs card starts with **Another currency**, EUR, `usage.cost` and a scale of `0.000001`. Alternatively, send the header `x-cortecs-cost-unit: USD` and pick **US dollars**.
+- If you pick **Credits** without a value, or enter an invalid scale, saving fails with a message and nothing is saved.
 
-## Billing tab (OpenRouter)
+## Billing and catalog tabs
 
-Every saved provider has a **Billing** tab. For OpenRouter, it shows spend and credits from OpenRouter itself.
+A saved provider's dialog has the tabs **Settings**, **Billing** and, for OpenRouter, **Catalog**.
 
-<Steps>
-  <Step title="Open the tab">
-    Open the OpenRouter provider and go to **Billing**.
-  </Step>
-  <Step title="Add a management key (optional)">
-    Enter an **OpenRouter management key (optional)**. With one, you see account-wide credits and spend. Without one, you see usage of the inference key only.
-  </Step>
-  <Step title="Refresh">
-    Click **Refresh**. This saves the key and then fetches the figures.
-  </Step>
-</Steps>
+- **Billing**: for OpenRouter you can store an **OpenRouter management key (optional)** to read account-wide credits and spend. Without it, the inference key reports usage of that key. Click **Refresh** to save the key and read the account, or **Remove billing connection** to delete the key. For the other providers the tab says that OxideChat only tracks local spend. Storing a billing key needs server-side encryption to be set up.
+- **Catalog**: lists the OpenRouter models, with a search field. Models the configured key cannot run are marked **Disabled for this key**, others **Available**.
 
-To disconnect, click **Remove billing connection**. Storing a billing key needs encryption to be configured on the server; otherwise it is refused.
+If at least one provider has billing data, a section above the cards shows each provider's status, what the provider reports, and **Tracked by OxideChat** spend. Click **Refresh** to update one or all. A provider whose last update is old is marked **Stale**.
 
-Other providers show: "OxideChat tracks local spend. This provider does not have a supported upstream billing integration."
+## Keys, secrets and changed addresses
 
-At the top of the page, a **Billing** section shows one card per provider with billing data. Each card shows the status, the figures from the provider, **Tracked by OxideChat** spend, when it was last updated, and a **Stale** badge if the last update is out of date. **Refresh** updates one card or all of them.
-
-## Catalog tab (OpenRouter)
-
-The **Catalog** tab lists the models in OpenRouter's catalog. Search by name or model ID. Models that your key can't run are marked **Disabled for this key**; the rest are marked **Available**.
-
-## Delete a provider
-
-On the **Settings** tab of a saved provider, click **Delete**.
+- API keys are stored securely, and encrypted at rest when encryption is set up on the server. The saved key is never shown. The field shows dots, and an empty field keeps the stored key.
+- If you change the **Base URL** to a different host, enter the API key again. OxideChat refuses to send a stored key to a new host. This protects the key from being redirected. The same rule applies to a provider's extra headers.
 
 ## Good to know
 
-- The **Base URL**, **Native endpoints** and **Custom paths** fields appear only where they apply. Ready-made providers have a fixed address.
-- Failed saves show **Failed to save provider configuration** with the reason.
+- Saving a new, enabled provider syncs its models. If the sync fails, the provider is still saved. Click the refresh button to try again.
+- Deleting a provider removes it from the list. Use the switch instead if you only want to pause it.
+- Each toggle, save and sync shows a message.
 
 ## Related
 
 <CardGroup cols={2}>
   <Card title="Models" href="/oxidechat/en/admin/models">
-    Manage the models a provider supplies.
+    Choose which synced models users can see.
   </Card>
   <Card title="Model pricing" href="/oxidechat/en/admin/model-pricing">
-    Token prices used when no cost is reported.
+    Check or override the prices that costs are based on.
   </Card>
   <Card title="Provider routing" href="/oxidechat/en/admin/provider-routing">
-    Control which upstream providers a router may use.
-  </Card>
-  <Card title="Budgets" href="/oxidechat/en/admin/budgets">
-    Limit spend per user or team.
+    Limit which upstream providers a routing provider may use.
   </Card>
 </CardGroup>
 
-{/* OPEN: What is the sidebar label for this page under Settings (the page title is "BYOK AI Providers")? */}
+{/* OPEN: Does the Settings page hide Providers without admin.providers.view, and does a user with only view see Save, Delete and the sync button? The sources only show that the API refuses the calls. */}
+{/* OPEN: What exact message appears when a changed Base URL is saved without re-entering the API key? The page code shows only the generic "Failed to save provider configuration" plus the server's message. */}
+{/* OPEN: Does the extra-headers rule belong in the docs? The admin dialog has no field for headers, so it may only apply to the API. */}

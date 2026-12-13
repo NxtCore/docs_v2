@@ -1,0 +1,166 @@
+---
+title: "Notices"
+description: "Show messages above the chat input, write your own notices and control the automatic provider status notices."
+---
+
+Notices are short messages that appear above the chat input. You write **manual notices** yourself, for example to announce planned downtime. OxideChat also creates **provider status notices** on its own when the public status page of a provider reports an incident.
+
+## Who can use it
+
+- **View notices and provider status** (`admin.notices.view`) lets you open **Settings → Notices**, browse the history and see the provider list.
+- **Manage notices** (`admin.notices.edit`) lets you create, edit and delete manual notices and mute provider status notices.
+
+Without the edit permission you see the page, but not the **Create notice**, **Edit**, **Delete**, **Mute** buttons or the provider switches.
+
+## Create a notice
+
+<Steps>
+  <Step title="Open the notices page">
+    Go to **Settings → Notices** and stay on the **All notices** tab.
+  </Step>
+  <Step title="Start a new notice">
+    Click **Create notice**.
+  </Step>
+  <Step title="Write the content">
+    Enter a **Title** (up to 160 characters). Optionally add a **Message (optional)** (up to 4000 characters, Markdown is supported) and a **Details link (optional)**. The link must start with `http://` or `https://`.
+  </Step>
+  <Step title="Pick a severity">
+    Choose **Info**, **Warning** or **Critical** under **Severity**. Critical notices cannot be hidden by users, so the switch **Allow people to dismiss this notice** is locked while **Critical** is selected.
+  </Step>
+  <Step title="Set a schedule (optional)">
+    Fill in **Starts** and **Ends**. Leave both empty to show the notice right away with no end date. The times use your browser's time zone. The end must be after the start. If a time falls in a repeated hour when the clocks change, a UTC offset menu appears so you can choose which one you mean. A time that does not exist (the hour skipped when clocks go forward) is rejected.
+  </Step>
+  <Step title="Choose the audience">
+    In the audience picker, select **Everyone**, one or more teams, or one or more users. You must pick at least one of these.
+  </Step>
+  <Step title="Limit where it appears (optional)">
+    Add models, presets or providers to show the notice only when a person has one of them selected in the chat. Without any of these, the notice shows everywhere.
+  </Step>
+  <Step title="Save">
+    Click **Create notice**. The notice appears in the list with a success message.
+  </Step>
+</Steps>
+
+To change a notice, click **Edit** on its row, adjust the fields and click **Save changes**. To remove one, click the trash button on its row and confirm with **Delete** under **Delete this notice?**. Only manual notices can be edited or deleted.
+
+## What people see in chat
+
+- A notice shows above the chat input to people who match its audience and, if you limited it, who have a matching model, preset or provider selected. People only match a model, preset or provider they are allowed to use.
+- Arena presets never show notices about their underlying models or providers, because those models stay hidden.
+- With several notices, the most severe one comes first and a **+N more** button expands the rest. **Show less** collapses them again.
+- A **Details** link opens your link in a new tab.
+- Each notice has a **Hide notice** button unless it is critical or you turned off dismissing.
+- Chat refreshes notices about once a minute.
+
+### When a hidden notice comes back
+
+A dismissal is saved in the browser the person used, and applies only to that version of the notice. It does not carry over to other browsers or devices. The notice returns if you change the content (title, message, link, severity, dismissible setting) or the schedule. Changing the audience or the assignments does not bring it back. A provider status notice returns when the incident's severity, text or link changes.
+
+## Browse the notice history
+
+The **All notices** tab lists manual and provider status notices. Notices that are not resolved come first, then the most recently changed. Each page shows 25 notices, with **Previous** and **Next** to move between pages. Each row shows the title, message, schedule or last update, a **Details** link, the **Source**, the **Severity** and the **Status**. The **Source** is **Admin** or **Provider status**.
+
+Use the filters for source, severity and status, and **Clear filters** to reset them. Click **Refresh** to reload.
+
+| Status | Meaning |
+| --- | --- |
+| **Active** | Visible in chat now. |
+| **Scheduled** | The start time is still in the future. |
+| **Expired** | The end time has passed. |
+| **Muted** | An admin muted it, or its provider is muted. |
+| **Resolved** | The provider's status page no longer lists the incident. |
+| **Out of date** | The provider's status has not been checked successfully for 15 minutes. |
+| **Disabled** | The provider is disabled. |
+
+## Mute a provider status notice
+
+<Steps>
+  <Step title="Open the notices page">
+    Go to **Settings → Notices**.
+  </Step>
+  <Step title="Mute the incident">
+    On the incident's row, click **Mute**. Click **Unmute** to bring it back.
+  </Step>
+</Steps>
+
+Muting one incident leaves other notices of that provider alone. Resolved incidents cannot be muted. Muting is not available for manual notices.
+
+## Turn automatic notices off for a provider
+
+<Steps>
+  <Step title="Open the provider list">
+    Go to **Settings → Notices** and open the **Provider status** tab.
+  </Step>
+  <Step title="Switch the provider off">
+    Turn off the switch in the **Automatic notices** column of the provider. The column shows **On** or **Off** next to the switch.
+  </Step>
+</Steps>
+
+The provider's status is still checked, but its automatic notices stop showing in chat. On the **All notices** tab they appear as **Provider muted**. Manual notices are not affected, and while a provider is muted you cannot mute its single incidents.
+
+The **Provider status** tab lists every system provider with a link to its status page, its current state (**Operational**, **Maintenance**, **Degraded**, **Partial outage**, **Major outage**, **Awaiting first check**, **Check failed**, **Out of date**, **Disabled** or **Unsupported**) and **Last successful check**. Providers without a supported status page show **Unsupported** and no switch.
+
+## How provider status notices work
+
+- OxideChat reads the public status pages of your enabled system providers every 2 minutes. A page counts for a provider based on the provider's type and the host of its base URL.
+- Each open incident or running maintenance becomes a notice named like "*Provider* reports a partial outage". The incident's name is the message, and the notice links to the incident or the status page.
+- Severity follows the status page: maintenance is **Info**, degraded performance and partial outage are **Warning**, a major outage is **Critical**. Critical notices cannot be dismissed.
+- When the page reports a component problem without a matching incident, the provider gets a notice of its own.
+- When an incident disappears from the page, its notice becomes **Resolved** and leaves chat.
+- If a check fails, the last known status stays for up to 15 minutes. After that, its notices show **Out of date** and no longer appear in chat until a check succeeds.
+- Only the API components count. An outage of a consumer app on the same status page does not mark the API.
+- Provider notices appear only in chat for people who have that provider's models selected.
+
+### Supported status pages
+
+| Provider | Status page | Covers |
+| --- | --- | --- |
+| OpenAI | [status.openai.com](https://status.openai.com) | `api.openai.com` |
+| Anthropic | [status.claude.com](https://status.claude.com) | `api.anthropic.com` |
+| Mistral | [status.mistral.ai](https://status.mistral.ai) | `api.mistral.ai`, `api.eu.mistral.ai`, `api.us.mistral.ai` |
+| OpenRouter | [status.openrouter.ai](https://status.openrouter.ai) | `openrouter.ai` |
+| Cortecs | [status.cortecs.ai](https://status.cortecs.ai) | `api.cortecs.ai` (chat completions and model list) |
+| Azure OpenAI / Foundry | [Azure status](https://azure.status.microsoft/en-us/status) feed | `openai.azure.com`, `services.ai.azure.com` (Azure OpenAI, Foundry Models and Azure AI services) |
+| Claude on Foundry | [status.claude.com](https://status.claude.com), component "Claude in Microsoft Foundry" | Anthropic providers on `services.ai.azure.com`, in addition to the Azure feed |
+| Claude on Amazon Bedrock | [AWS Health Dashboard](https://status.aws.amazon.com), the Bedrock feed of the provider's region | `bedrock-mantle.<region>.api.aws` |
+| Google Cloud / Vertex AI | [status.cloud.google.com](https://status.cloud.google.com) incidents, filtered by location | `<region>-aiplatform.googleapis.com`, `aiplatform.<region>.rep.googleapis.com`, `aiplatform.googleapis.com`, `prediction.vertexai.goog` |
+| Anthropic-managed Claude on Google Cloud | [status.claude.com](https://status.claude.com), component "Claude Models on Google Cloud (Anthropic managed)" | `claude.googleapis.com` |
+
+For Google Cloud, a provider's location comes from its host, or from the `/locations/<location>/` part of its base URL or custom paths. Only open incidents whose locations cover the provider's location count. A global or unknown location counts every open incident. Dedicated `prediction.vertexai.goog` endpoints leave out Gemini incidents.
+
+### Limits
+
+- The direct Gemini API (Google AI Studio, `generativelanguage.googleapis.com`) has no public incident feed and is not covered.
+- Bedrock outages that AWS posts only to its multi-service feed are not picked up. Only `bedrock-mantle` hosts are covered.
+- Azure incidents are not filtered by region.
+- Gemini incidents also show on Claude-on-Vertex providers that share a host with Gemini.
+- Claude Platform on AWS is not covered.
+- Only system providers are checked.
+
+## Good to know
+
+- Notices are written once and shown to everyone in the audience as typed. The editor's hint says a notice appears in the language you write it in. Automatic notice titles follow each person's language.
+- Deleting a provider keeps its name and resolved notices in the history and closes its open notices.
+- Pointing a provider at a different status page, or at a host without one, closes its old incidents.
+- If the models, presets or providers you picked are deleted later, the notice never widens to everyone. The editor asks you to assign a model, preset or provider before you can save again.
+- Creating, editing, deleting and muting are recorded in the audit log.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Providers" href="/oxidechat/en/admin/providers">
+    Add the providers whose status is checked.
+  </Card>
+  <Card title="Chat composer" href="/oxidechat/en/chat/composer">
+    Where people see notices.
+  </Card>
+  <Card title="Teams" href="/oxidechat/en/admin/teams">
+    Teams you can target with a notice.
+  </Card>
+  <Card title="Roles" href="/oxidechat/en/admin/roles">
+    Grant the notices permissions.
+  </Card>
+</CardGroup>
+
+{/* OPEN: Notices say "appears in the language you write it in" in the editor hint, but AGENTS.md says automatic titles are localized per request; confirm that manual notices are not translated. */}
+{/* OPEN: Is the **Settings → Notices** menu path correct (tab label settings.tabs.notices = "Notices")? */}

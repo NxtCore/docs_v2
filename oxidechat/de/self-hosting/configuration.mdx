@@ -1,93 +1,109 @@
 ---
 title: "Umgebungsvariablen"
-description: "Schlagen Sie jede Umgebungsvariable nach, mit der sich ein OxideChat-Server konfigurieren lässt, inklusive Standardwert."
+description: "Schlagen Sie jede Umgebungsvariable nach, die der OxideChat-Server liest, mit ihrem Standardwert und ihrer Wirkung."
 ---
 
-Sie konfigurieren die Verbindung des Servers zu PostgreSQL, seine öffentliche URL, Verschlüsselung, Speicher, Ratenlimits und die Behandlung von Proxys über Umgebungsvariablen. Setzen Sie sie in einer `.env`-Datei neben dem Server oder in Ihrer Container-Umgebung. Alles Übrige stellen Sie in der App unter **Einstellungen** ein.
+Sie konfigurieren den OxideChat-Server über Umgebungsvariablen. Tragen Sie sie in die `.env`-Datei neben Ihrer Docker-Compose-Datei ein oder setzen Sie sie in der Umgebung des Binärprogramms. Diese Seite listet jede Variable auf.
+
+## Pflichtangaben
+
+| Name | Standard | Wirkung |
+| --- | --- | --- |
+| `POSTGRES_DB` | keiner | Name der PostgreSQL-Datenbank. Ohne diesen Wert startet der Server nicht. |
+| `POSTGRES_USER` | keiner | PostgreSQL-Benutzer. Ohne diesen Wert startet der Server nicht. |
+| `POSTGRES_PASSWORD` | keiner | PostgreSQL-Passwort. Ohne diesen Wert startet der Server nicht. |
+| `OXIDECHAT_VERSION` | keiner | Nur Docker Compose. Die Version, die läuft, etwa `1.2.3`, oder `1.2.3@sha256:<digest>`, um ihren Digest festzulegen. Es gibt kein `latest`-Tag. Compose startet nicht, wenn der Wert leer ist. |
 
 ## Datenbank
 
-| Variable | Standard | Funktion |
+| Name | Standard | Wirkung |
 | --- | --- | --- |
-| `POSTGRES_HOST` | `localhost` | Hostname des PostgreSQL-Servers. |
-| `POSTGRES_PORT` | `5432` | Port des PostgreSQL-Servers. |
-| `POSTGRES_DB` | keiner (erforderlich) | Name der Datenbank. Ohne diesen Wert startet der Server nicht. |
-| `POSTGRES_USER` | keiner (erforderlich) | Datenbankbenutzer. Ohne diesen Wert startet der Server nicht. |
-| `POSTGRES_PASSWORD` | keiner (erforderlich) | Passwort der Datenbank. Ohne diesen Wert startet der Server nicht. |
-| `DB_MAX_CONNECTIONS` | `50` | Maximale Anzahl an Datenbankverbindungen. Werte, die keine Zahl größer als 0 sind, fallen auf `50` zurück. |
+| `POSTGRES_HOST` | `localhost` | PostgreSQL-Host. Die Docker-Compose-Datei setzt ihn auf `postgres`, dort gilt der Wert aus `.env` also nicht. |
+| `POSTGRES_PORT` | `5432` | PostgreSQL-Port. |
+| `DB_MAX_CONNECTIONS` | `50` | Maximale Anzahl an Datenbankverbindungen. Ein Wert, der keine positive ganze Zahl ist, wird ignoriert und der Standardwert gilt. |
 
-## Adresse und Sitzungen
+Beim Start wendet der Server ausstehende Datenbankmigrationen an. Er bricht ab, wenn sie fehlschlagen oder länger als 30 Sekunden dauern.
 
-| Variable | Standard | Funktion |
+## Adresse und Anmeldung
+
+| Name | Standard | Wirkung |
 | --- | --- | --- |
-| `BASE_URL` | `http://localhost:8080` in `.env.example` | Die öffentliche URL, die Benutzer öffnen. Sie wird für OAuth-Weiterleitungen verwendet. Sitzungs-Cookies sind als Secure markiert, sofern die URL nicht mit `http://` beginnt. Verwenden Sie daher in Produktion `https://`. |
-| `HOST` | `0.0.0.0` | Adresse, auf der der Server lauscht. Setzen Sie sie nur, wenn Sie das Binary ohne das Docker-Image ausführen. |
-| `PORT` | `8080` | Port, auf dem der Server lauscht. Setzen Sie ihn nur, wenn Sie das Binary ohne das Docker-Image ausführen. Das Docker-Image lauscht immer auf 8080. |
+| `BASE_URL` | `http://localhost:8080` in `.env.example` | Die öffentliche URL, die Benutzer öffnen. Sie wird für OAuth-Weiterleitungen und SCIM-URLs verwendet. Sitzungs-Cookies sind als Secure markiert, außer die URL beginnt mit `http://`. Verwenden Sie deshalb in der Produktion `https://`. |
+| `OIDC_ALLOW_PRIVATE_HOSTS` | `false` | Auf `true` setzen, um Anmeldeanbieter und Wissensverbindungen (Qdrant, externes pgvector) in einem privaten Netzwerk zuzulassen, etwa einen selbst gehosteten Keycloak. Nur der exakte Wert `true` aktiviert es. Link-lokale Adressen und Metadaten-Adressen von Cloud-Anbietern werden immer abgelehnt. |
 
-## Verschlüsselung und Daten
+## Verschlüsselung und Speicher
 
-| Variable | Standard | Funktion |
+| Name | Standard | Wirkung |
 | --- | --- | --- |
-| `ENCRYPTION_KEY` | nicht gesetzt | Schlüssel, der gespeicherte API-Schlüssel von Anbietern und OAuth-Geheimnisse verschlüsselt: 64 Hexadezimalzeichen, zum Beispiel aus `openssl rand -hex 32`. Ist er nicht gesetzt, erzeugt der Server einen Schlüssel und speichert ihn in `master.key` innerhalb von `OXIDECHAT_DATA_DIR`. |
-| `OXIDECHAT_DATA_DIR` | `.data` (`./.data` in `.env.example`); `/app/data` im Docker-Image | Verzeichnis für Serverdaten, einschließlich `master.key`. |
+| `ENCRYPTION_KEY` | wird erzeugt | Schlüssel, der gespeicherte API-Schlüssel von Anbietern und OAuth-Geheimnisse verschlüsselt: 64 hexadezimale Zeichen, etwa aus `openssl rand -hex 32`. Ist er nicht gesetzt oder leer, erzeugt der Server einen Schlüssel in `OXIDECHAT_DATA_DIR/master.key`. Ein ungültiger Wert bringt den Server zum Stillstand. |
+| `OXIDECHAT_DATA_DIR` | `./.data`; `/app/data` im Docker-Image | Ordner für die erzeugte Datei `master.key`. |
+| `IMAGE_STORAGE_TYPE` | `database` | `database` speichert Bilder in PostgreSQL. `file` speichert sie in `IMAGE_STORAGE_PATH`. |
+| `IMAGE_STORAGE_PATH` | `./uploads/images`; `/app/uploads/images` im Docker-Image | Ordner für Bilder, wenn `IMAGE_STORAGE_TYPE` den Wert `file` hat. |
 
 <Warning>
-Wenn Sie den Schlüssel verlieren, werden gespeicherte API-Schlüssel von Anbietern und OAuth-Geheimnisse unlesbar. Sichern Sie `ENCRYPTION_KEY` oder `master.key`. In Docker binden Sie `/app/data` als Volume ein.
+Wenn Sie den Verschlüsselungsschlüssel verlieren, werden gespeicherte API-Schlüssel von Anbietern und OAuth-Geheimnisse unlesbar. Sichern Sie ihn, egal ob Sie `ENCRYPTION_KEY` setzen oder den Server `master.key` erzeugen lassen. In Docker geht ein Schlüssel außerhalb des Volumes `/app/data` verloren, wenn der Container neu erstellt wird. Setzen Sie `OXIDECHAT_DATA_DIR` deshalb nicht auf einen anderen Ort.
 </Warning>
 
-## Bildspeicher
+## Wissen
 
-| Variable | Standard | Funktion |
+| Name | Standard | Wirkung |
 | --- | --- | --- |
-| `IMAGE_STORAGE_TYPE` | `database` | Wo Bilder gespeichert werden: `database` oder `file`. |
-| `IMAGE_STORAGE_PATH` | `./uploads/images` (`/app/uploads/images` im Docker-Image) | Verzeichnis für Bilder, wenn `IMAGE_STORAGE_TYPE` auf `file` steht. In Docker binden Sie `/app/uploads` als Volume ein. |
+| `RAG_PGVECTOR_URL` | keiner | Adresse und Passwort der standardmäßigen verwalteten pgvector-Verbindung, etwa `postgres://oxidechat:secret@vectors:5432/knowledge`. Der Wert ersetzt, was die Seite zur Einrichtung für diese Verbindung speichert. Sie benötigen pgvector 0.8 oder neuer. Die Compose-Datei verwendet `pgvector/pgvector:pg16`. Ein leerer Wert gilt als nicht gesetzt. |
 
-## Wissen und Anmeldung
+Die Einrichtungsseite finden Sie unter [Wissen einrichten](/oxidechat/de/admin/knowledge-setup).
 
-| Variable | Standard | Funktion |
+## Google-Cloud-Anmeldedaten
+
+| Name | Standard | Wirkung |
 | --- | --- | --- |
-| `RAG_PGVECTOR_URL` | nicht gesetzt | Adresse und Passwort der standardmäßigen verwalteten pgvector-Verbindung, zum Beispiel `postgres://user:password@host:5432/knowledge`. Sie ersetzt, was die Einrichtungsseite für diese Verbindung speichert. Erforderlich ist pgvector 0.8 oder neuer. |
-| `OIDC_ALLOW_PRIVATE_HOSTS` | `false` | Anmeldeanbieter und wissensbezogene Verbindungen (Qdrant, externes pgvector), die auf eine private oder Loopback-Adresse zeigen, etwa ein selbst gehostetes Keycloak, werden abgelehnt, solange dieser Wert nicht `true` ist. Link-Local-Adressen und Metadaten-Adressen von Cloud-Anbietern werden immer abgelehnt. |
+| `GOOGLE_APPLICATION_CREDENTIALS` | keiner | Pfad zu einer Dienstkontoschlüsseldatei von Google im Container. |
+
+Anbieter in Google Cloud (Vertex AI, Claude on Google Cloud), die **Google-Cloud-Anmeldedaten** verwenden, melden sich mit den Application Default Credentials des Servers an. Sie können sie auf zwei Arten bereitstellen:
+
+- **Angehängtes Dienstkonto.** Betreiben Sie den Server in Google Cloud mit einem angehängten Dienstkonto. Setzen Sie nichts.
+- **Schlüsseldatei.** Binden Sie eine Schlüsseldatei des Dienstkontos in den Container ein und setzen Sie `GOOGLE_APPLICATION_CREDENTIALS` auf ihren Pfad, etwa `/run/secrets/google-service-account.json`.
+
+Anbieter mit API-Schlüssel benötigen beides nicht. Siehe [Anbieter](/oxidechat/de/admin/providers).
 
 ## Ratenlimits
 
-Die Limits gelten in Anfragen pro Minute. `0` deaktiviert ein Limit.
+Alle Limits zählen Anfragen pro Minute. `0` deaktiviert ein Limit. Ein Wert, der keine ganze Zahl ist, fällt auf den Standardwert zurück.
 
-| Variable | Standard | Funktion |
+| Name | Standard | Wirkung |
 | --- | --- | --- |
-| `AUTH_RATE_LIMIT_PER_MINUTE` | `20` | Pro Client-IP, für Anmeldung, Registrierung, Einrichtung und die OAuth-Routen. |
-| `GATEWAY_PRE_AUTH_IP_LIMIT_PER_MINUTE` | `120` | Pro Client-IP, für jede Gateway-Anfrage, bevor der API-Schlüssel geprüft wird. |
+| `AUTH_RATE_LIMIT_PER_MINUTE` | `20` | Pro Client-IP für Anmeldung, Registrierung, Einrichtung und die OAuth-Routen. |
+| `GATEWAY_PRE_AUTH_IP_LIMIT_PER_MINUTE` | `120` | Pro Client-IP für jede Gateway-Anfrage, bevor der API-Schlüssel geprüft wird. |
 | `GATEWAY_PRE_AUTH_KEY_LIMIT_PER_MINUTE` | `60` | Erlaubte fehlgeschlagene Authentifizierungen pro API-Schlüssel-ID. Ist der Wert erreicht, werden Anfragen mit diesem Schlüssel abgelehnt, bis die Minute vorbei ist. Anfragen mit dem richtigen Geheimnis zählen nicht. |
-| `GATEWAY_CACHE_TTL_MS` | `5000` | Wie lange das Gateway Nachschlagen zwischenspeichert (Zugangsdaten, Modelle und ob Guardrails oder Budgets greifen), in Millisekunden. `0` schaltet den Cache aus. |
+
+## Gateway-Cache
+
+| Name | Standard | Wirkung |
+| --- | --- | --- |
+| `GATEWAY_CACHE_TTL_MS` | `5000` | Wie lange das Gateway Abfragen zu Zugangsdaten, Modellen, Guardrails und Budgets zwischenspeichert, in Millisekunden. `0` deaktiviert den Cache. Ein Wert, der keine ganze Zahl ist, fällt auf den Standardwert zurück. |
 
 ## Reverse Proxy
 
-| Variable | Standard | Funktion |
+| Name | Standard | Wirkung |
 | --- | --- | --- |
-| `TRUSTED_PROXIES` | leer | Nur für das Docker-Image. Kommagetrennte Adressen oder Bereiche, von denen Ihr TLS-Proxy verbindet, zum Beispiel `172.18.0.0/16,10.0.0.5`. Nur diese dürfen die Client-IP über `X-Forwarded-For` setzen. Einträge mit ungültigen Zeichen werden ignoriert. |
-| `TRUST_PROXY` | `false` | Nur für das Binary ohne das Docker-Image. Setzen Sie den Wert nur auf `true`, wenn ein vertrauenswürdiger Reverse Proxy davor steht und `X-Forwarded-For` überschreibt. Die Client-IP ist dann dessen erster Wert. Das Docker-Image setzt diesen Wert selbst. |
+| `TRUSTED_PROXIES` | leer | Docker-Image. Adressen oder Bereiche, von denen Ihr TLS-Proxy sich verbindet, durch Kommas getrennt, etwa `172.18.0.0/16,10.0.0.5`. Nur sie dürfen die Client-IP über `X-Forwarded-For` setzen. Einträge mit ungültigen Zeichen werden ignoriert und protokolliert. Ist der Wert leer, wird der Header ignoriert und jede Anfrage zählt als Adresse des Proxys. Dann teilen sich alle Clients die Ratenlimits pro IP. |
+| `TRUST_PROXY` | `false` | Nur Binärprogramm. Setzen Sie den Wert nur auf `true`, wenn ein vertrauenswürdiger Reverse Proxy davorsteht und `X-Forwarded-For` überschreibt. Die Client-IP ist dann der erste Wert. |
+| `HOST` | `0.0.0.0` | Nur Binärprogramm. Adresse, auf der der Server lauscht. |
+| `PORT` | `8080` | Nur Binärprogramm. Port, auf dem der Server lauscht. |
 
-<Note>
-Ist `TRUSTED_PROXIES` leer, ignoriert das Docker-Image `X-Forwarded-For`. Jede Anfrage gilt dann als von der Adresse des Proxys kommend, daher teilen sich alle Clients die Ratenlimits pro IP.
-</Note>
+Das Docker-Image lauscht immer auf Port 8080 und setzt `HOST`, `PORT` und `TRUST_PROXY` selbst. Die Einrichtung des Proxys finden Sie unter [Reverse Proxy und TLS](/oxidechat/de/self-hosting/reverse-proxy).
 
-## Logging und Laufzeit
+## Protokollierung und Laufzeit
 
-| Variable | Standard | Funktion |
+| Name | Standard | Wirkung |
 | --- | --- | --- |
-| `RUST_LOG` | `info` | Log-Filter, zum Beispiel `debug` oder `info,<module>=debug`. |
-| `MIMALLOC_PURGE_DELAY` | `0` im Docker-Image | Einstellung des Speicherverwalters. Das Image setzt sie, damit nach Anmeldungen freigegebener Speicher zurückgegeben wird. Sie müssen sie nicht ändern. |
+| `RUST_LOG` | `info,omniference=debug` in `.env.example` | Filter für das Protokoll. |
+| `MIMALLOC_PURGE_DELAY` | `0` im Docker-Image | Vom Image gesetzt, damit der Server freigegebenen Speicher sofort an das System zurückgibt. Lassen Sie den Wert unverändert. |
 
 ## Gut zu wissen
 
-- Der Server liest `.env` beim Start. Starten Sie ihn neu, nachdem Sie eine Variable geändert haben.
-- Beim Start führt der Server Datenbankmigrationen aus. Schlagen sie fehl oder dauern sie länger als 30 Sekunden, beendet sich der Server.
-- Die meisten API-Anfragen akzeptieren Inhalte bis 8 MiB. Datei- und Wissens-Uploads akzeptieren bis zu 25 MiB, Gateway-Anfragen bis zu 32 MiB.
+- Der Server liest beim Start außerdem eine `.env`-Datei in seinem Arbeitsverzeichnis.
+- Die meisten Anfragen sind auf 8 MiB begrenzt. Datei-Uploads akzeptieren bis zu 25 MiB, der Anthropic-Messages-Endpunkt des Gateways bis zu 32 MiB.
+- Informationen zur Installation mit Docker finden Sie unter [Installation mit Docker](/oxidechat/de/self-hosting/docker).
 
-## Verwandte Seiten
-
-<CardGroup cols={2}>
-  <Card title="Admin-Konfiguration" href="/oxidechat/de/admin/configuration">
-    Einstellungen, die Sie in der App ändern.
-  </Card>
-</CardGroup>
+{/* OPEN: .env.example says RUST_LOG defaults to "info,omniference=debug", but src/main.rs falls back to plain "info" when RUST_LOG is unset. Which is correct? */}
+{/* OPEN: Which upload limit applies to knowledge document uploads? The route uses MAX_UPLOAD_BYTES, and its value was not confirmed. */}

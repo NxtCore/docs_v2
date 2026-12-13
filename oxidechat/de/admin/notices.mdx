@@ -1,0 +1,166 @@
+---
+title: "Hinweise"
+description: "Zeigen Sie Meldungen über dem Chat-Eingabefeld an, schreiben Sie eigene Hinweise und steuern Sie die automatischen Anbieterstatus-Hinweise."
+---
+
+Hinweise sind kurze Meldungen, die über dem Chat-Eingabefeld erscheinen. Sie schreiben **manuelle Hinweise** selbst, zum Beispiel um eine geplante Wartung anzukündigen. OxideChat erstellt außerdem **Anbieterstatus-Hinweise** automatisch, wenn die öffentliche Statusseite eines Anbieters einen Vorfall meldet.
+
+## Wer kann es nutzen
+
+- **Hinweise und Anbieterstatus ansehen** (`admin.notices.view`) lässt Sie **Einstellungen → Hinweise** öffnen, den Verlauf durchsehen und die Anbieterliste einsehen.
+- **Hinweise verwalten** (`admin.notices.edit`) lässt Sie manuelle Hinweise erstellen, bearbeiten und löschen sowie Anbieterstatus-Hinweise stummschalten.
+
+Ohne die Bearbeitungsberechtigung sehen Sie die Seite, aber nicht die Schaltflächen **Hinweis erstellen**, **Bearbeiten**, **Löschen**, **Stummschalten** oder die Anbieter-Schalter.
+
+## Einen Hinweis erstellen
+
+<Steps>
+  <Step title="Die Hinweisseite öffnen">
+    Öffnen Sie **Einstellungen → Hinweise** und bleiben Sie auf dem Tab **Alle Hinweise**.
+  </Step>
+  <Step title="Einen neuen Hinweis anlegen">
+    Klicken Sie auf **Hinweis erstellen**.
+  </Step>
+  <Step title="Den Inhalt eingeben">
+    Geben Sie einen **Titel** ein (bis zu 160 Zeichen). Optional können Sie eine **Nachricht (optional)** (bis zu 4000 Zeichen, Markdown wird unterstützt) und einen **Link zu Details (optional)** hinzufügen. Der Link muss mit `http://` oder `https://` beginnen.
+  </Step>
+  <Step title="Einen Schweregrad wählen">
+    Wählen Sie unter **Schweregrad** entweder **Info**, **Warnung** oder **Kritisch**. Kritische Hinweise können Nutzer nicht ausblenden. Solange **Kritisch** ausgewählt ist, ist der Schalter **Ausblenden erlauben** deshalb gesperrt.
+  </Step>
+  <Step title="Einen Zeitplan festlegen (optional)">
+    Füllen Sie **Beginn** und **Ende** aus. Lassen Sie beide Felder leer, damit der Hinweis sofort und ohne Enddatum angezeigt wird. Die Zeiten verwenden die Zeitzone Ihres Browsers. Das Ende muss nach dem Beginn liegen. Fällt eine Uhrzeit in eine doppelt vorkommende Stunde bei der Umstellung der Uhr, erscheint ein Menü für die UTC-Abweichung, damit Sie wählen können, welche gemeint ist. Eine Uhrzeit, die nicht existiert (die Stunde, die beim Umstellen auf die Sommerzeit übersprungen wird), wird abgelehnt.
+  </Step>
+  <Step title="Die Zielgruppe wählen">
+    Wählen Sie im Zielgruppen-Feld **Alle**, ein oder mehrere Teams oder einen oder mehrere Benutzer. Sie müssen mindestens eines davon wählen.
+  </Step>
+  <Step title="Die Anzeige eingrenzen (optional)">
+    Fügen Sie Modelle, Presets oder Anbieter hinzu, damit der Hinweis nur erscheint, wenn eine Person eines davon im Chat ausgewählt hat. Ohne diese Angaben wird der Hinweis überall angezeigt.
+  </Step>
+  <Step title="Speichern">
+    Klicken Sie auf **Hinweis erstellen**. Der Hinweis erscheint in der Liste, und Sie sehen eine Erfolgsmeldung.
+  </Step>
+</Steps>
+
+Um einen Hinweis zu ändern, klicken Sie in seiner Zeile auf **Bearbeiten**, passen Sie die Felder an und klicken Sie auf **Änderungen speichern**. Um einen Hinweis zu entfernen, klicken Sie in seiner Zeile auf die Papierkorb-Schaltfläche und bestätigen Sie mit **Löschen** unter **Diesen Hinweis löschen?**. Nur manuelle Hinweise lassen sich bearbeiten oder löschen.
+
+## Was Personen im Chat sehen
+
+- Ein Hinweis wird über dem Chat-Eingabefeld angezeigt, und zwar für Personen, die zu seiner Zielgruppe gehören. Wenn Sie ihn eingegrenzt haben, nur für Personen, die ein passendes Modell, Preset oder einen passenden Anbieter ausgewählt haben. Personen gleichen nur Modelle, Presets oder Anbieter ab, die sie verwenden dürfen.
+- Arena-Presets zeigen nie Hinweise zu ihren zugrunde liegenden Modellen oder Anbietern, weil diese Modelle verborgen bleiben.
+- Bei mehreren Hinweisen steht der schwerwiegendste zuerst. Eine Schaltfläche **+N weitere** klappt die übrigen auf. **Weniger anzeigen** klappt sie wieder ein.
+- Ein Link **Details** öffnet Ihren Link in einem neuen Tab.
+- Jeder Hinweis hat eine Schaltfläche **Hinweis ausblenden**, außer er ist kritisch oder Sie haben das Ausblenden deaktiviert.
+- Der Chat aktualisiert Hinweise etwa einmal pro Minute.
+
+### Wann ein ausgeblendeter Hinweis zurückkehrt
+
+Ein Ausblenden wird im Browser der Person gespeichert und gilt nur für diese Version des Hinweises. Es gilt nicht für andere Browser oder Geräte. Der Hinweis kehrt zurück, wenn Sie den Inhalt (Titel, Nachricht, Link, Schweregrad, Einstellung zum Ausblenden) oder den Zeitplan ändern. Eine Änderung der Zielgruppe oder der Zuweisungen bringt ihn nicht zurück. Ein Anbieterstatus-Hinweis kehrt zurück, wenn sich Schweregrad, Text oder Link des Vorfalls ändern.
+
+## Den Hinweisverlauf durchsehen
+
+Der Tab **Alle Hinweise** listet manuelle und Anbieterstatus-Hinweise auf. Ungelöste Hinweise stehen zuerst, danach die zuletzt geänderten. Jede Seite zeigt 25 Hinweise. Mit **Zurück** und **Weiter** wechseln Sie zwischen den Seiten. Jede Zeile zeigt den Titel, die Nachricht, den Zeitplan oder die letzte Änderung, einen Link **Details**, die **Quelle**, den **Schweregrad** und den **Status**. Die **Quelle** ist **Admin** oder **Anbieterstatus**.
+
+Verwenden Sie die Filter für Quelle, Schweregrad und Status. Mit **Filter zurücksetzen** setzen Sie sie zurück. Klicken Sie auf **Aktualisieren**, um die Liste neu zu laden.
+
+| Status | Bedeutung |
+| --- | --- |
+| **Aktiv** | Jetzt im Chat sichtbar. |
+| **Geplant** | Die Startzeit liegt noch in der Zukunft. |
+| **Abgelaufen** | Die Endzeit ist vorbei. |
+| **Stumm** | Ein Admin hat den Hinweis stummgeschaltet oder sein Anbieter ist stummgeschaltet. |
+| **Behoben** | Die Statusseite des Anbieters führt den Vorfall nicht mehr auf. |
+| **Veraltet** | Der Status des Anbieters wurde seit 15 Minuten nicht erfolgreich geprüft. |
+| **Deaktiviert** | Der Anbieter ist deaktiviert. |
+
+## Einen Anbieterstatus-Hinweis stummschalten
+
+<Steps>
+  <Step title="Die Hinweisseite öffnen">
+    Öffnen Sie **Einstellungen → Hinweise**.
+  </Step>
+  <Step title="Den Vorfall stummschalten">
+    Klicken Sie in der Zeile des Vorfalls auf **Stummschalten**. Klicken Sie auf **Stummschaltung aufheben**, um ihn wieder einzublenden.
+  </Step>
+</Steps>
+
+Das Stummschalten eines Vorfalls lässt andere Hinweise dieses Anbieters unberührt. Behobene Vorfälle lassen sich nicht stummschalten. Manuelle Hinweise lassen sich nicht stummschalten.
+
+## Automatische Hinweise für einen Anbieter ausschalten
+
+<Steps>
+  <Step title="Die Anbieterliste öffnen">
+    Öffnen Sie **Einstellungen → Hinweise** und wechseln Sie zum Tab **Anbieterstatus**.
+  </Step>
+  <Step title="Den Anbieter ausschalten">
+    Schalten Sie in der Spalte **Automatische Hinweise** des Anbieters den Schalter aus. Die Spalte zeigt **Ein** oder **Aus** neben dem Schalter an.
+  </Step>
+</Steps>
+
+Der Status des Anbieters wird weiterhin geprüft, aber seine automatischen Hinweise erscheinen nicht mehr im Chat. Auf dem Tab **Alle Hinweise** werden sie als **Anbieter stumm** angezeigt. Manuelle Hinweise sind nicht betroffen. Solange ein Anbieter stummgeschaltet ist, können Sie seine einzelnen Vorfälle nicht stummschalten.
+
+Der Tab **Anbieterstatus** listet jeden Systemanbieter mit einem Link zu seiner Statusseite, seinem aktuellen Zustand (**Verfügbar**, **Wartung**, **Eingeschränkt**, **Teilausfall**, **Größerer Ausfall**, **Erste Prüfung steht aus**, **Prüfung fehlgeschlagen**, **Veraltet**, **Deaktiviert** oder **Nicht unterstützt**) und der **Letzten erfolgreichen Prüfung**. Anbieter ohne unterstützte Statusseite zeigen **Nicht unterstützt** und keinen Schalter.
+
+## So funktionieren Anbieterstatus-Hinweise
+
+- OxideChat liest alle 2 Minuten die öffentlichen Statusseiten Ihrer aktivierten Systemanbieter. Eine Statusseite gilt für einen Anbieter anhand des Anbietertyps und des Hosts seiner Basis-URL.
+- Jeder offene Vorfall und jede laufende Wartung wird zu einem Hinweis mit einem Namen wie „*Anbieter* meldet einen Teilausfall“. Der Name des Vorfalls ist die Nachricht. Der Hinweis verlinkt auf den Vorfall oder die Statusseite.
+- Der Schweregrad richtet sich nach der Statusseite: Wartung ist **Info**, eingeschränkte Leistung und Teilausfall sind **Warnung**, ein größerer Ausfall ist **Kritisch**. Kritische Hinweise lassen sich nicht ausblenden.
+- Meldet die Seite ein Komponentenproblem ohne passenden Vorfall, erhält der Anbieter einen eigenen Hinweis.
+- Verschwindet ein Vorfall von der Seite, wird sein Hinweis **Behoben** und erscheint nicht mehr im Chat.
+- Schlägt eine Prüfung fehl, bleibt der letzte bekannte Status bis zu 15 Minuten gültig. Danach zeigen die Hinweise **Veraltet** und erscheinen nicht mehr im Chat, bis eine Prüfung erfolgreich ist.
+- Nur die API-Komponenten zählen. Ein Ausfall einer Verbraucher-App auf derselben Statusseite markiert die API nicht.
+- Anbieterhinweise erscheinen im Chat nur für Personen, die Modelle dieses Anbieters ausgewählt haben.
+
+### Unterstützte Statusseiten
+
+| Anbieter | Statusseite | Gilt für |
+| --- | --- | --- |
+| OpenAI | [status.openai.com](https://status.openai.com) | `api.openai.com` |
+| Anthropic | [status.claude.com](https://status.claude.com) | `api.anthropic.com` |
+| Mistral | [status.mistral.ai](https://status.mistral.ai) | `api.mistral.ai`, `api.eu.mistral.ai`, `api.us.mistral.ai` |
+| OpenRouter | [status.openrouter.ai](https://status.openrouter.ai) | `openrouter.ai` |
+| Cortecs | [status.cortecs.ai](https://status.cortecs.ai) | `api.cortecs.ai` (Chat Completions und Modellliste) |
+| Azure OpenAI / Foundry | [Azure-Status-Feed](https://azure.status.microsoft/en-us/status) | `openai.azure.com`, `services.ai.azure.com` (Azure OpenAI, Foundry Models und Azure-KI-Dienste) |
+| Claude on Foundry | [status.claude.com](https://status.claude.com), Komponente „Claude in Microsoft Foundry“ | Anthropic-Anbieter auf `services.ai.azure.com`, zusätzlich zum Azure-Feed |
+| Claude on Amazon Bedrock | [AWS Health Dashboard](https://status.aws.amazon.com), der Bedrock-Feed der Region des Anbieters | `bedrock-mantle.<region>.api.aws` |
+| Google Cloud / Vertex AI | [status.cloud.google.com](https://status.cloud.google.com)-Vorfälle, gefiltert nach Standort | `<region>-aiplatform.googleapis.com`, `aiplatform.<region>.rep.googleapis.com`, `aiplatform.googleapis.com`, `prediction.vertexai.goog` |
+| Anthropic-managed Claude on Google Cloud | [status.claude.com](https://status.claude.com), Komponente „Claude Models on Google Cloud (Anthropic managed)“ | `claude.googleapis.com` |
+
+Bei Google Cloud stammt der Standort eines Anbieters aus seinem Host oder aus dem Teil `/locations/<location>/` seiner Basis-URL oder seiner benutzerdefinierten Pfade. Es zählen nur offene Vorfälle, deren Standorte den Standort des Anbieters abdecken. Ein globaler oder unbekannter Standort zählt jeden offenen Vorfall. Dedizierte `prediction.vertexai.goog`-Endpunkte lassen Gemini-Vorfälle aus.
+
+### Einschränkungen
+
+- Die direkte Gemini API (Google AI Studio, `generativelanguage.googleapis.com`) hat keinen öffentlichen Vorfallsfeed und wird nicht abgedeckt.
+- Bedrock-Ausfälle, die AWS nur im Multi-Service-Feed veröffentlicht, werden nicht erfasst. Nur `bedrock-mantle`-Hosts sind abgedeckt.
+- Azure-Vorfälle werden nicht nach Region gefiltert.
+- Gemini-Vorfälle erscheinen auch bei Claude-on-Vertex-Anbietern, die sich einen Host mit Gemini teilen.
+- Claude Platform on AWS wird nicht abgedeckt.
+- Nur Systemanbieter werden geprüft.
+
+## Gut zu wissen
+
+- Hinweise werden einmal geschrieben und allen Personen der Zielgruppe so angezeigt, wie sie eingegeben wurden. Der Hinweis im Editor besagt, dass ein Hinweis in der Sprache erscheint, in der Sie ihn schreiben. Automatische Hinweistitel richten sich nach der Sprache jeder Person.
+- Wenn Sie einen Anbieter löschen, bleiben sein Name und seine behobenen Hinweise im Verlauf erhalten, und seine offenen Hinweise werden geschlossen.
+- Wenn Sie einen Anbieter auf eine andere Statusseite oder auf einen Host ohne Statusseite verweisen, werden seine alten Vorfälle geschlossen.
+- Werden die ausgewählten Modelle, Presets oder Anbieter später gelöscht, wird der Hinweis nie auf alle ausgeweitet. Der Editor bittet Sie, ein Modell, Preset oder einen Anbieter zuzuweisen, bevor Sie erneut speichern können.
+- Erstellen, Bearbeiten, Löschen und Stummschalten werden im Audit-Log erfasst.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Anbieter" href="/oxidechat/de/admin/providers">
+    Fügen Sie die Anbieter hinzu, deren Status geprüft wird.
+  </Card>
+  <Card title="Chat-Eingabefeld" href="/oxidechat/de/chat/composer">
+    Hier sehen Personen die Hinweise.
+  </Card>
+  <Card title="Teams" href="/oxidechat/de/admin/teams">
+    Teams, denen Sie einen Hinweis zuweisen können.
+  </Card>
+  <Card title="Rollen" href="/oxidechat/de/admin/roles">
+    Vergeben Sie Berechtigungen für Hinweise.
+  </Card>
+</CardGroup>
+
+{/* OPEN: Notices say "appears in the language you write it in" in the editor hint, but AGENTS.md says automatic titles are localized per request; confirm that manual notices are not translated. */}
+{/* OPEN: Is the **Settings → Notices** menu path correct (tab label settings.tabs.notices = "Notices")? */}
