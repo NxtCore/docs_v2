@@ -1,159 +1,156 @@
 ---
 title: "Users"
-description: "Find users, create accounts, and manage one person's profile, roles, teams and sessions."
+description: "Find, create, edit, disable and delete user accounts, and see what each person can do."
 ---
 
-The users page lists every account on your OxideChat instance. Open a user to see everything that applies to them in one place: their profile, sessions, roles, effective permissions, teams, and what they can use through those teams.
+The **Users** page lists every account. Open one to see its profile, sign-in sessions, roles, effective permissions, teams, model access, presets, budgets and API keys in one place. Use it to answer "what can this person do, and why?".
 
 ## Who can use it
 
 - **View all users** (`admin.users.view`): see the list and each user's page.
-- **Create, edit and delete users and set their roles and teams** (`admin.users.edit`): create and delete users, change email and username, reset passwords, change roles and teams, and sign a user out of a session.
+- **Create, edit and delete users and set their roles and teams** (`admin.users.edit`): create, edit, disable, enable and delete users, reset passwords, change roles and teams, and sign users out.
 
-You can only change accounts whose permissions you hold yourself. Otherwise the page is read-only and shows a note saying so.
+You can only change accounts whose permissions you hold yourself. For other accounts the edit controls are disabled and the page says so.
+
+Some tabs on a user's page depend on other permissions. A tab is hidden when you lack the matching view permission:
+
+| Tab | Needs |
+| --- | --- |
+| **Models** | **View teams** (`admin.teams.view`) |
+| **Presets** | **View all presets of the installation** (`admin.presets.view`) |
+| **Budgets** | **View budgets and spend** (`admin.budgets.view`) |
+| **API keys** | **View all API keys, team gateway settings, request metadata and gateway events** (`admin.developer.view`) |
+
+On a user's page, the **View analytics** button needs **View usage analytics of everyone** (`admin.analytics.view`).
 
 ## Find a user
 
+Go to **Settings → Users**.
+
 <Steps>
-  <Step title="Open the list">
-    Go to **Settings → Users**.
+  <Step title="Search">
+    Type in **Search users...**. The list updates shortly after you stop typing.
   </Step>
-  <Step title="Search or filter">
-    Type in **Search users...** to search. Use **Filter role** and **Filter team** to narrow the list. Each filter can be cleared.
+  <Step title="Filter">
+    Pick a role in **Filter role** or a team in **Filter team**. Clear a filter to remove it.
   </Step>
-  <Step title="Open a user">
-    Click a row. Each row shows the username, roles, teams, email, sign-in method and creation date.
+  <Step title="Open the user">
+    Click a row. Each row shows the username, a **Disabled** badge if the account is disabled, roles, teams, email, sign-in method and creation date.
   </Step>
 </Steps>
 
-The list is paged. Searching starts a moment after you stop typing.
+The list is paged. In each row, the chart button opens the user's analytics, and the trash button deletes the user.
 
 ## Create a user
 
 <Steps>
   <Step title="Open the dialog">
-    Click **Create User**. The button only shows if you hold `admin.users.edit`.
+    Click **Create User**.
   </Step>
   <Step title="Fill in the account">
     Enter **Email**, **Username** and **Password**.
   </Step>
   <Step title="Pick roles and teams">
-    Choose **Roles** and **Teams**. The role **user** is preselected. Default teams are preselected and cannot be removed.
+    Choose **Roles** (the role `user` is preselected) and **Teams**. The default team is always included. Teams that an identity provider manages through SCIM cannot be picked here.
   </Step>
   <Step title="Create">
-    Click **Create**. The list reloads and shows **User created**.
+    Click **Create**.
   </Step>
 </Steps>
 
-The email and username must be valid and not used by another account. The role you assign must be one you are allowed to hand out.
+The email and username must be valid and not used by another account. You can only give roles that you are allowed to hand out.
 
-## Edit a profile
+## Edit a user
 
-<Steps>
-  <Step title="Open the user">
-    Click a row in the list.
-  </Step>
-  <Step title="Change the account">
-    On the **Profile** tab, edit **Email** or **Username**.
-  </Step>
-  <Step title="Save">
-    Use the save bar. You see **User updated**.
-  </Step>
-</Steps>
+Open the user from the list. The page has these tabs: **Profile**, **Roles & permissions**, **Teams**, **Models**, **Presets**, **Budgets** and **API keys**. The tab you are on is kept in the page address, so you can share a link to it.
 
-The **Profile** tab also shows the **Sign-in method**, when the account was created, and the **User ID** with a button to copy it.
+### Profile
 
-## Reset a password
+- **Email** and **Username**: change them and save with the save bar.
+- **Sign-in method**: **Email and password**, or the name of the external sign-in provider.
+- **Status**: **Active**, or **Disabled since** the date.
+- **Created** and the user ID, which you can copy.
+- **Reset Password**: sets a new password for accounts that sign in with email and password. The user is signed out everywhere, so all sessions end. Accounts that sign in through an external provider have no password here.
 
-<Steps>
-  <Step title="Open the Profile tab">
-    Find the **Password** block.
-  </Step>
-  <Step title="Reset">
-    Click **Reset Password**, enter the **New password**, and click **Save**.
-  </Step>
-</Steps>
+### Sign a user out of a session
 
-Sessions that are already signed in stay active. The button only shows for accounts that sign in with email and password, and only if you can edit the account. For accounts that sign in through another provider, the page tells you the account has no password here.
-
-## Sign a user out of a session
-
-The **Sessions** block on the **Profile** tab lists where the account is signed in, with when each session started (**Signed in**) and when it ends (**Expires**).
+The **Sessions** section lists where the account is signed in now, with the creation and expiry time of each session. Your own session is marked **Your current session**.
 
 <Steps>
   <Step title="Open the Profile tab">
     Scroll to **Sessions**.
   </Step>
-  <Step title="Sign out">
-    Click **Sign Out** on the session. You see **Session signed out**.
+  <Step title="Sign the session out">
+    Click **Sign Out** on the session. Your own session has no button.
   </Step>
 </Steps>
 
-Your own session is labelled **Your current session** and has no button. If the account has no sessions, the page shows **Not signed in anywhere**.
+If the account has no active sessions, the page shows **Not signed in anywhere**.
 
-## Change roles
+### Roles and effective permissions
+
+On **Roles & permissions** you see the user's roles and, below them, **Effective permissions**: every permission the user holds, grouped, with the role that grants it. When a role grants a permission through a wildcard, the source reads, for example, "via `admin.*`".
+
+To change roles, click the add control, pick a role, or remove one, then save with the save bar. A change applies to the user's next request. A link opens **Manage roles** if you can view roles.
+
+You cannot change your own roles.
+
+### Teams
+
+The **Teams** tab lists the user's teams with their team role (**Member**, or **Team admin: manages the team's presets and keys**). Add or remove teams and save with the save bar. Team roles are changed on the Teams page. See [Teams](/oxidechat/en/admin/teams). To add or remove teams, you also need **View teams** (`admin.teams.view`).
+
+- The default team applies to every user and is marked as inherited.
+- A team whose members an identity provider manages through SCIM is marked as managed by that provider. You cannot add it here. See [SCIM](/oxidechat/en/admin/scim).
+
+### Models, presets, budgets and API keys
+
+These tabs are read-only views of what applies to the user, each with a link to the page where you change it.
+
+- **Models**: how many of the enabled models the user can use. Access comes from teams only, and each grant shows the team it comes through.
+- **Presets**: presets the user can pick in chat and call through the gateway.
+- **Budgets**: limits that apply, whether assigned to the person or through a team, with the amount used in the current period.
+- **API keys**: Gateway keys the user owns, with status, team and last use.
+
+## Disable or enable a user
 
 <Steps>
-  <Step title="Open the Roles & permissions tab">
-    The **Roles** block lists the roles the user holds, with how many permissions each gives.
+  <Step title="Open the user">
+    Open the user's page.
   </Step>
-  <Step title="Add or remove roles">
-    Add a role from the picker, or remove one from its row.
-  </Step>
-  <Step title="Save">
-    Use the save bar. The permission list below updates.
+  <Step title="Disable">
+    Click **Disable user** and confirm.
   </Step>
 </Steps>
 
-A change applies to the next request the person makes. Without a role, a person can sign in but may not do anything.
+The user is signed out everywhere and their personal API keys are revoked. The list shows a **Disabled** badge, and the Profile tab shows **Disabled since** the date.
 
-**Effective permissions** lists everything the person may do, grouped by area. Each entry shows the role that grants it. When a role grants it through a wildcard, the entry also shows that wildcard, for example **via admin.\***. If you hold **View roles** (`admin.roles.view`), the section links to the roles page.
+To undo it, open the user and click **Enable user**.
 
-<Note>You cannot change your own roles. The page shows **You cannot change your own roles.**</Note>
-
-## Change teams
-
-<Steps>
-  <Step title="Open the Teams tab">
-    The list shows each team and the person's role in it: **Member**, or team admin, who manages the team's presets and keys.
-  </Step>
-  <Step title="Add or remove teams">
-    Use the picker, then save with the save bar.
-  </Step>
-</Steps>
-
-Every user belongs to the default team, and it is marked as such. Team roles are changed on the Teams page, not here. You need **View teams** (`admin.teams.view`) to change team membership from this page.
-
-## Other tabs
-
-These tabs only show if you hold the matching view permission, and they are read-only. Each links to the page where you change the thing.
-
-| Tab | Shows | Needs |
-| --- | --- | --- |
-| **Models** | How many of the enabled models the person can use, and which team grants each one. Access to models comes from teams only. | `admin.teams.view` |
-| **Presets** | Presets the person can pick in chat and call through the gateway, with where each comes from. Turned-off presets are marked **Turned off**. | `admin.presets.view` |
-| **Budgets** | Spending limits that apply, the amount used in the current period, the source (assigned to the person or through a team), the reset date, and **Used up** when exhausted. | `admin.budgets.view` |
-| **API keys** | Gateway keys the person owns, with status, team and last use. The eye button opens the key's details. | `admin.developer.view` |
+- A disabled user cannot sign in. Password sign-in answers with the error code `account_disabled` (HTTP 403).
+- Gateway keys owned by a disabled user stop working.
+- Enabling the account does not bring the revoked keys back. The user has to create new ones.
+- Keys of service accounts are not affected.
+- You cannot disable your own account.
+- You cannot disable a user if nobody else could manage roles afterwards.
 
 ## Delete a user
 
-Click **Delete User** in the list row (trash icon) or on the user's page, then confirm with **Delete**. This cannot be undone.
+Click the trash button in the list, or **Delete User** on the user's page, then confirm. This cannot be undone. You cannot delete your own account, and you cannot delete a user if nobody else could manage roles afterwards.
 
 ## Good to know
 
-- You cannot delete your own account. The delete button is disabled in the list with **You cannot modify your own account** and missing on your own page.
-- The user page also has **View analytics**, which opens analytics filtered to that user. It needs `admin.analytics.view`.
-- If a user does not exist or was deleted, the page shows **User not found**.
-- Roles and teams are saved together with the save bar. Afterwards the page loads the user's data again.
-- The tab you are on is kept in the page address, so you can link directly to one tab.
+- You need to outrank a user to edit, disable, delete, reset the password of or sign out that user. The page disables these actions for accounts you may not change.
+- Edits to email, username, roles and teams are saved together with the save bar. Disable, enable, sign out, reset password and delete apply at once.
+- A user that does not exist or was deleted shows **User not found**.
 
 ## Related
 
 <CardGroup cols={2}>
-  <Card title="Roles" href="/oxidechat/en/admin/roles">Create roles and choose their permissions.</Card>
-  <Card title="Teams" href="/oxidechat/en/admin/teams">Manage teams, team roles and model access.</Card>
-  <Card title="Budgets" href="/oxidechat/en/admin/budgets">Set spending limits for users and teams.</Card>
-  <Card title="Analytics" href="/oxidechat/en/admin/analytics">See usage per user.</Card>
+  <Card title="Roles" href="/oxidechat/en/admin/roles">Define what a role may do.</Card>
+  <Card title="Teams" href="/oxidechat/en/admin/teams">Manage teams, models and team roles.</Card>
+  <Card title="SCIM" href="/oxidechat/en/admin/scim">Let an identity provider manage users and teams.</Card>
+  <Card title="Budgets" href="/oxidechat/en/admin/budgets">Set spending limits.</Card>
 </CardGroup>
 
-{/* OPEN: Do changes to email, username or deletion by an admin who does not outrank the target (their permissions are not a superset) show a specific error in the UI? The sources only show the read-only note. */}
+{/* OPEN: Do users that SCIM provisions get any marker or restriction on the Users page (for example read-only email or username)? The sources only show SCIM-managed teams. */}
+{/* OPEN: The password dialog hint says "Sessions that are already signed in stay active", but the server ends all of the user's sessions on a password reset. The docs follow the server; confirm the hint text is wrong and should be fixed. */}

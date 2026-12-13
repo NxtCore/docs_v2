@@ -1,0 +1,131 @@
+---
+title: "Provisioning (SCIM)"
+description: "Let your identity provider create, update and disable OxideChat users and teams through SCIM 2.0."
+---
+
+SCIM lets your identity provider (Entra ID, Okta, authentik and others) manage accounts for you. It creates users, updates them, disables them when they leave, and pushes groups that become teams. Each SCIM token belongs to one sign-in provider and manages only that provider's users.
+
+## Who can use it
+
+You need **Create and revoke SCIM provisioning tokens** (`admin.scim.edit`).
+
+<Warning>
+A token can change and disable every account of its sign-in provider, admins included. Treat it like a password.
+</Warning>
+
+## Create a token
+
+You need at least one sign-in provider first. If there is none, the page tells you to add one under **Configuration**. See [Sign-in providers](/oxidechat/en/admin/sign-in-providers).
+
+<Steps>
+  <Step title="Open the page">
+    Go to **Settings → Provisioning (SCIM)**.
+  </Step>
+  <Step title="Name the token">
+    Enter a **Token name** (at most 100 characters), for example the name of your identity provider.
+  </Step>
+  <Step title="Pick the sign-in provider">
+    Choose the **Sign-in provider** this token manages. You can't change it later.
+  </Step>
+  <Step title="Create it">
+    Click **Create token**. The new token appears under **New token**.
+  </Step>
+  <Step title="Copy the token">
+    Copy it right away. It is shown only once. It starts with `oxs_`.
+  </Step>
+</Steps>
+
+Each token in the list shows its name, the last four characters, its sign-in provider, when it was **Created** and when it was **Last used** (or **never**).
+
+## Connect your identity provider
+
+Copy the **SCIM base URL** from the top of the page and enter it in your identity provider together with the token. The token is sent as a bearer token in the `Authorization` header.
+
+```text
+https://your-oxidechat.example.com/api/v1/scim/v2
+```
+
+The page builds the URL from the address you use to open OxideChat. The links in SCIM responses (`meta.location`) are built from the server setting `BASE_URL`, so set it to the public address of your installation.
+
+OxideChat serves `ServiceProviderConfig`, `ResourceTypes` and `Schemas`, so most identity providers can discover what it supports. It supports PATCH and `eq` filters. It doesn't support bulk requests, sorting, ETags or password changes.
+
+### Setup hints
+
+- **Entra ID:** OxideChat accepts what Entra ID sends: `active` as the strings `"True"` and `"False"`, operation names in any letter case, PATCH operations without a `path`, and `emails[type eq "work"].value`. A group PATCH answers `204`, as Entra ID expects.
+- **Okta and authentik:** use the base URL and token as above. Attributes OxideChat doesn't keep, such as names, titles or phone numbers, are ignored, so you can send the full profile.
+
+## Revoke a token
+
+<Steps>
+  <Step title="Open the page">
+    Go to **Settings → Provisioning (SCIM)**.
+  </Step>
+  <Step title="Revoke">
+    Click **Revoke token** next to the token, then confirm with **Revoke token**.
+  </Step>
+</Steps>
+
+Your identity provider can no longer provision with that token, and its requests are answered with `401`. Revoking is permanent. Revoked tokens leave the list. Create a new token if you need access again.
+
+## Which accounts a token sees
+
+A token sees only accounts that have no password and either were created or linked through SCIM for its sign-in provider, or have signed in through that provider.
+
+- Accounts with a password, such as a local admin, are invisible. SCIM answers `404` for them and can never change them. Their email address can't be taken by a provisioned user either.
+- Another token for a different sign-in provider doesn't see these users.
+- A user that SCIM hasn't linked yet shows their email as `userName` and the provider's subject as `externalId`.
+
+## How users are handled
+
+- **Create.** `POST /Users` creates the user. If an account of that sign-in provider already matches the `externalId`, `userName` or email, it is linked instead of duplicated. If those three point to different existing accounts, the request is refused. A created user signs in through the provider. Their first sign-in links to them when the provider's subject equals the `externalId`.
+- **Update.** `PUT` sets the attributes OxideChat keeps that the request includes: `userName`, `externalId`, the email and `active`. An `externalId` you leave out stays as it is. `PATCH` applies all operations or none; one invalid operation refuses the whole request.
+- **Disable.** `DELETE` and `active: false` disable the account. SCIM never deletes an account, so its chats and usage stay. A disabled user who tries to sign in sees an account-disabled error.
+- **Lockout protection.** A request that would disable the last user able to manage roles is refused.
+
+## How groups become teams
+
+- A group pushed through SCIM creates a team. The group's ID is the team's ID and `displayName` is the team name.
+- A token sees only the groups of its own sign-in provider.
+- Members must be users the token sees. A group can't be a member of a group.
+- Members who stay keep their team role. A `PUT` without `members` keeps the current members.
+- A group name that another team already uses is refused with `409`. This covers teams SCIM doesn't manage, such as teams you created in OxideChat. Rename one of them. Names are compared without regard to letter case.
+- `DELETE` only unlinks the group. The team stays as a normal team with its members, budgets, model access and keys.
+
+### Managed teams
+
+A team that SCIM manages shows a **SCIM** badge on the teams page, with a note naming the identity provider. Its name and members are locked and follow the identity provider. A change to them through the admin interface or API is refused with `409`. Roles, models, budgets, routing and the description stay editable. Users can't be added to or removed from a managed team on the user pages either. See [Teams](/oxidechat/en/admin/teams).
+
+## Filters, paging and rate limits
+
+- Lists support the filters `userName eq` and `externalId eq` for users, and `displayName eq` and `externalId eq` for groups. Other filters are refused.
+- `startIndex` starts at 1. `count` is at most 200 and defaults to 100.
+- Group reads accept `excludedAttributes=members` to skip the member list.
+- Each token may send 600 requests per minute. Beyond that, requests are answered with `429` until the next minute.
+- Request bodies are limited to 256 KiB.
+- Responses use the `application/scim+json` type. Request bodies are read as JSON whatever content type you send.
+
+## Good to know
+
+- **Last used** is updated at most once a minute.
+- Errors use the SCIM error format with a readable `detail`. Bad requests and conflicts also carry a `scimType`.
+- Every SCIM write is recorded in the audit log without a user. The entry names the token. Creating and revoking tokens is recorded with your name.
+- If a token can't be created, the page shows **Could not create the token**. If it can't be revoked, it shows **Could not revoke the token**.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Sign-in providers" href="/oxidechat/en/admin/sign-in-providers">
+    Add the provider a token belongs to.
+  </Card>
+  <Card title="Teams" href="/oxidechat/en/admin/teams">
+    See how managed teams behave.
+  </Card>
+  <Card title="Users" href="/oxidechat/en/admin/users">
+    Manage the accounts SCIM creates.
+  </Card>
+  <Card title="Roles" href="/oxidechat/en/admin/roles">
+    Grant the SCIM permission.
+  </Card>
+</CardGroup>
+
+{/* OPEN: Are there Okta- or authentik-specific settings worth documenting? The sources only show Entra ID behaviour. */}

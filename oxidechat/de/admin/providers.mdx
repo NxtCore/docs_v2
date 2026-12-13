@@ -1,91 +1,160 @@
 ---
 title: "Anbieter"
-description: "Verbinden Sie KI-Anbieter mit ihren API-Schlüsseln, testen Sie die Verbindung, synchronisieren Sie Modelle und steuern Sie, wie Anfragen und Kosten behandelt werden."
+description: "Verbinden Sie KI-Anbieter mit OxideChat, testen Sie die Verbindung, synchronisieren Sie ihre Modelle und legen Sie fest, wie Anfragen sie erreichen."
 ---
 
-Ein Anbieter ist ein KI-Dienst, an den OxideChat Anfragen sendet, etwa OpenRouter, OpenAI oder Ihr eigener OpenAI-kompatibler Server. Sie fügen jeden Anbieter einmal mit seinem API-Schlüssel hinzu. OxideChat lädt danach die Modelle des Anbieters, und alle Nutzer der Instanz können sie verwenden.
+Ein Anbieter ist ein KI-Dienst, an den OxideChat Anfragen sendet, etwa OpenRouter, OpenAI, Anthropic, eine Cloud-Plattform oder Ihr eigener Server. Hier fügen Sie Anbieter hinzu, speichern ihre API-Schlüssel und legen fest, welche Endpunkte jeder Anbieter bereitstellt. Modelle, die ein Anbieter anbietet, erscheinen nach einer Synchronisierung auf der Modellseite.
 
-Die Seite trägt den Titel **BYOK AI-Anbieter** und ist unter `/settings/providers` erreichbar.
+## Wer darf das verwenden
 
-## Wer kann die Seite nutzen
+- **KI-Anbieter und Modelle ansehen** (`admin.providers.view`) zeigt Anbieter, Modelle, Abrechnungsübersichten und Wechselkurse an und testet einen gespeicherten Anbieter.
+- **KI-Anbieter und Modelle konfigurieren** (`admin.providers.edit`) fügt Anbieter hinzu, ändert, synchronisiert und löscht sie und testet ungespeicherte Anbietereinstellungen.
 
-- **KI-Anbieter und Modelle ansehen** (`admin.providers.view`): Sie sehen die Liste, öffnen einen Anbieter, führen **Verbindung testen** für einen gespeicherten Anbieter aus und lesen Wechselkurse und Abrechnungsübersichten.
-- **KI-Anbieter und Modelle konfigurieren** (`admin.providers.edit`): Sie fügen Anbieter hinzu, ändern, löschen, aktivieren, deaktivieren und synchronisieren sie und verwalten die Abrechnungsverbindung. Das Testen einer neuen, noch nicht gespeicherten Konfiguration erfordert ebenfalls diese Berechtigung.
+Öffnen Sie **Einstellungen → Anbieter**. Die Seite trägt den Titel **BYOK AI-Anbieter**.
 
-## Anbieterarten
+## Einen fertigen Anbieter hinzufügen
 
-Die Seite listet diese fertig vorbereiteten Anbieter auf. Jeder hat eine feste Basis-URL, Sie geben also nur den API-Schlüssel ein. Mistral fragt zusätzlich nach einer Region.
-
-| Anbieter | Hinweise |
-| --- | --- |
-| OpenRouter | Hat außerdem einen Tab **Abrechnung** und einen Tab **Katalog**. |
-| Cortecs | Startet mit den gemeldeten Kosten in Euro. |
-| OpenAI | |
-| Anthropic | |
-| Google | |
-| Mistral | Wählen Sie eine **Region**: **Global**, **EU** oder **USA**. |
-
-Für jeden anderen Dienst klicken Sie auf **Benutzerdefinierten Anbieter hinzufügen**. Ein benutzerdefinierter Anbieter ist ein OpenAI-kompatibler Server: Sie legen seinen Namen und seine Basis-URL selbst fest.
-
-Ein konfigurierter Anbieter zeigt das Abzeichen **Konfiguriert**.
-
-## Anbieter hinzufügen
+OpenRouter, Cortecs, OpenAI, Anthropic, Google und Mistral werden immer als Karten angezeigt. Eine Karte ohne das Abzeichen **Konfiguriert** ist noch nicht eingerichtet.
 
 <Steps>
-  <Step title="Dialog öffnen">
-    Klicken Sie bei einem fertig vorbereiteten Anbieter auf **Konfigurieren** oder oben auf der Seite auf **Benutzerdefinierten Anbieter hinzufügen**.
+  <Step title="Den Anbieter öffnen">
+    Klicken Sie auf der Karte auf **Konfigurieren**.
   </Step>
-  <Step title="Namen vergeben (nur benutzerdefiniert)">
-    Geben Sie einen **Anzeigename** ein. Der Name `presets` ist reserviert und wird abgelehnt.
+  <Step title="Den API-Schlüssel eingeben">
+    Fügen Sie den Schlüssel in **API-Schlüssel** ein. Mistral hat zusätzlich eine Auswahlliste **Region** (**Global**, **EU**, **USA**).
   </Step>
-  <Step title="API-Schlüssel eingeben">
-    Fügen Sie den Schlüssel in **API-Schlüssel** ein. Ist auf dem Server eine Verschlüsselung eingerichtet, wird der Schlüssel auch im Ruhezustand verschlüsselt.
-  </Step>
-  <Step title="Adresse festlegen">
-    Geben Sie bei einem benutzerdefinierten Anbieter die **Basis-URL** ein, zum Beispiel `https://api.example.com`. Ein abschließendes `/` wird beim Speichern entfernt. Wählen Sie bei Mistral stattdessen eine **Region**.
-  </Step>
-  <Step title="Verbindung testen">
-    Klicken Sie auf **Verbindung testen**. Eine Erfolgsmeldung zeigt, wie viele Modelle gefunden wurden. Andernfalls sehen Sie **Verbindung fehlgeschlagen** mit dem Grund. Die Schaltfläche ist verfügbar, sobald Sie einen API-Schlüssel und eine Adresse eingegeben haben.
+  <Step title="Verbindung testen (optional)">
+    Klicken Sie auf **Verbindung testen**. Eine grüne Meldung zeigt, wie viele Modelle gefunden wurden. Eine rote Meldung **Verbindung fehlgeschlagen** zeigt den Grund.
   </Step>
   <Step title="Speichern">
-    Klicken Sie auf **Speichern**. Der Anbieter wird angelegt, und wenn er aktiviert ist, werden seine Modelle geladen.
+    Klicken Sie auf **Speichern**. OxideChat speichert den Anbieter, schaltet ihn ein und synchronisiert seine Modelle.
   </Step>
 </Steps>
 
-## Anbieter ein- oder ausschalten
+Auf einer eingerichteten Karte schalten Sie den Anbieter mit dem Schalter ein oder aus. Die Schaltfläche zum Aktualisieren neben **Konfigurieren** synchronisiert die Modelle des Anbieters erneut. Eine Synchronisierung fügt Modelle hinzu, aktualisiert sie und entfernt sie, damit sie der Liste des Anbieters entsprechen. Schlägt sie fehl, nennt die Meldung den Grund.
 
-Verwenden Sie den Schalter auf der Karte des Anbieters. Er bleibt aus, bis der Anbieter konfiguriert ist.
+Um einen Anbieter zu ändern, klicken Sie auf seine Einstellungsschaltfläche. Um ihn zu entfernen, öffnen Sie den Anbieter und klicken Sie auf **Löschen**.
 
-## Modelle synchronisieren
+## Einen eigenen Anbieter hinzufügen
 
-Klicken Sie auf der Karte eines konfigurierten Anbieters auf das Aktualisierungssymbol. OxideChat lädt die Modellliste dieses Anbieters neu. Eine Meldung zeigt **Modelle erfolgreich synchronisiert** oder **Modelle konnten nicht synchronisiert werden** mit dem Grund. Wenn Sie eine Änderung an einem aktivierten Anbieter speichern, werden dessen Modelle ebenfalls synchronisiert.
+Verwenden Sie dies für jeden OpenAI-, Anthropic- oder Gemini-kompatiblen Server, einschließlich Gateways und selbst betriebener Server.
 
-Die Modelle selbst verwalten Sie auf der Seite [Modelle](/oxidechat/de/admin/models).
+<Steps>
+  <Step title="Das Menü öffnen">
+    Klicken Sie auf **Anbieter hinzufügen** und dann auf **Benutzerdefinierten Anbieter hinzufügen**.
+  </Step>
+  <Step title="Einen Namen vergeben">
+    Geben Sie einen **Anzeigename** ein. Der Name `presets` ist reserviert und wird abgelehnt.
+  </Step>
+  <Step title="Den API-Typ wählen">
+    Wählen Sie **API-Typ**. Er legt das Protokoll fest, das der Anbieter spricht. Daran hängt, wie Anfragen gesendet werden, wie Modelle gefunden werden und welcher native Endpunkt verwendet wird.
 
-## Gespeicherten Anbieter testen
+    | API-Typ | Verwenden für |
+    | --- | --- |
+    | **OpenAI-kompatibel (Chat Completions)** | Die meisten Gateways und selbst betriebenen Server. Das ist die Vorgabe. |
+    | **OpenAI (Responses)** | Server, die die OpenAI-Responses-API sprechen. |
+    | **Anthropic (Messages)** | Server, die die Anthropic-Messages-API sprechen. |
+    | **Google Gemini** | Die Gemini-API von Google. |
+  </Step>
+  <Step title="Adresse und Schlüssel eingeben">
+    Füllen Sie **Basis-URL** und **API-Schlüssel** aus. Ein nachgestellter Schrägstrich der Basis-URL wird beim Speichern entfernt.
+  </Step>
+  <Step title="Testen und speichern">
+    Klicken Sie auf **Verbindung testen** und dann auf **Speichern**.
+  </Step>
+</Steps>
 
-Öffnen Sie den Anbieter und klicken Sie auf **Verbindung testen**. Lassen Sie **API-Schlüssel** leer, wird der gespeicherte Schlüssel verwendet. Geben Sie einen neuen Schlüssel ein, läuft der Test mit den Werten, die gerade im Dialog stehen. So können Sie eine Änderung prüfen, bevor Sie sie speichern.
+**Verbindung testen** ist verfügbar, sobald Sie einen Schlüssel eingegeben (oder **Google-Cloud-Anmeldedaten** eingeschaltet) und eine Basis-URL angegeben haben. Bei einem gespeicherten Anbieter ist er immer verfügbar. Lassen Sie **API-Schlüssel** bei einem gespeicherten Anbieter leer, verwendet der Test den gespeicherten Schlüssel.
 
-## Schlüssel oder Adresse ändern
+### Optionale Felder
 
-Lassen Sie **API-Schlüssel** leer, um den gespeicherten Schlüssel zu behalten. Geben Sie einen Schlüssel nur ein, um ihn zu ersetzen.
+| Feld | Funktion |
+| --- | --- |
+| **Anbieterprofil** | Der Anbietername, den OxideChat für Katalogpreise und anbieterspezifisches Verhalten verwendet, etwa `amazon-bedrock` oder `google-vertex`. Lassen Sie es leer (**Automatisch**), um den des API-Typs zu verwenden. |
+| **Feste Modellliste** | Tragen Sie die Modelle selbst ein, statt den Anbieter zu fragen. Siehe [Feste Modellliste](#feste-modellliste). |
+| **Google-Cloud-Anmeldedaten** | Meldet sich bei Google statt mit einem API-Schlüssel an. Siehe [Google-Cloud-Anmeldedaten](#google-cloud-anmeldedaten). |
+| **Native Endpunkte** | Welche Protokolle der Anbieter unverändert bereitstellt. Siehe [Native Endpunkte](#native-endpunkte). |
+| **Eigene Pfade** | Abweichende Pfade für Routen, die der Anbieter an anderer Stelle bereitstellt. Siehe [Eigene Pfade](#eigene-pfade). |
+| **Gemeldete Kosten** | Verwendet die Kosten, die der Anbieter meldet. Siehe [Gemeldete Kosten](#gemeldete-kosten). |
 
-<Warning>
-  Wenn Sie die **Basis-URL** auf einen anderen Host ändern, müssen Sie den API-Schlüssel erneut eingeben. So wird ein gespeicherter Schlüssel nicht unbemerkt an einen anderen Server gesendet. Ohne neuen Schlüssel wird das Speichern mit dieser Meldung abgelehnt: „Die Adresse verweist auf einen anderen Host. Geben Sie die Schlüssel-, Secret- oder Header-Werte erneut ein, damit sie nicht unbemerkt dorthin gesendet werden.“ Wenn Sie nur den Pfad desselben Hosts ändern, ist der Schlüssel nicht erneut nötig.
-</Warning>
+Die fertigen Anbieter zeigen nur die Felder, die für sie sinnvoll sind: den API-Schlüssel, die **Region** (Mistral), **Feste Modellliste**, **Native Endpunkte** und **Gemeldete Kosten**.
+
+## Mit einer Cloud-Vorlage beginnen
+
+**Anbieter hinzufügen** listet außerdem **Cloud-Anbieter** auf. Eine Vorlage fragt nach einigen Werten und füllt den API-Typ, die Basis-URL, die Pfade, das Anbieterprofil und die übrigen Einstellungen darunter aus. Sie können jeden ausgefüllten Wert danach ändern.
+
+| Vorlage | Auszufüllende Felder | Was sie einrichtet |
+| --- | --- | --- |
+| **Azure OpenAI / Microsoft Foundry** | **Ressourcen-Host**, **Deployment** | Siehe [Azure OpenAI und Microsoft Foundry](#azure-openai-und-microsoft-foundry). |
+| **Claude auf Amazon Bedrock** | **Region** (beginnt mit `eu-west-1`) | Siehe [Claude auf Amazon Bedrock](#claude-auf-amazon-bedrock). |
+| **Claude auf Vertex AI** | **Projekt-ID**, **Standort** (beginnt mit `global`) | **Anthropic (Messages)**, Anbieterprofil `google-vertex`, **Google-Cloud-Anmeldedaten** eingeschaltet, **Feste Modellliste** eingeschaltet. |
+| **Claude auf Google Cloud (von Anthropic betrieben)** | **Projekt-ID**, **Claude-Workspace-ID** | **Anthropic (Messages)**, Anbieterprofil `anthropic`, **Google-Cloud-Anmeldedaten** eingeschaltet. Modelle werden automatisch erkannt. |
+| **Gemini auf Vertex AI** (**Vorschau**) | **Projekt-ID** | **Google Gemini** am globalen Endpunkt, **Google-Cloud-Anmeldedaten** eingeschaltet, **Feste Modellliste** eingeschaltet. |
+| **Offene Modelle auf Vertex AI** | **Projekt-ID**, **Standort** (beginnt mit `global`) | **OpenAI-kompatibel (Chat Completions)** mit **Google-Cloud-Anmeldedaten** und einer festen Modellliste. |
+| **Dediziertes Vertex-AI-Deployment** | **Projekt-ID**, **Region**, **Endpunkt-ID**, **DNS des dedizierten Endpunkts** | **OpenAI-kompatibel (Chat Completions)** mit **Google-Cloud-Anmeldedaten** und einer festen Modellliste. |
+
+**API-Typ** wird auch für eine Vorlage angezeigt, mit dem Wert, den die Vorlage setzt. Wenn Sie ein Feld der Vorlage ändern, wird er aktualisiert.
+
+### Azure OpenAI und Microsoft Foundry
+
+Geben Sie den **Ressourcen-Host** ein, zum Beispiel `my-resource.openai.azure.com`. Sie können ihn mit `https://` einfügen. Verwenden Sie den API-Schlüssel der Ressource. Wählen Sie das **Deployment** nach der API, die Ihr Deployment verwendet:
+
+| **Deployment** | API-Typ | Basis-URL endet auf |
+| --- | --- | --- |
+| **Azure OpenAI oder Foundry (Responses)** | **OpenAI (Responses)** | `/openai` |
+| **Foundry-Modelle ohne Responses (Chat)** | **OpenAI-kompatibel (Chat Completions)** | `/openai` |
+| **Claude auf Foundry (Messages)** | **Anthropic (Messages)** | `/anthropic` |
+
+Die Modell-IDs sind die Namen Ihrer Deployments. Die Vorlage schaltet **Feste Modellliste** ein, weil die Modellliste der Ressource Modelle zeigt, keine Deployments. Tragen Sie Ihre Deployment-Namen ein, wie im nächsten Abschnitt beschrieben.
+
+### Claude auf Amazon Bedrock
+
+Die Vorlage verwendet einen Bedrock-API-Schlüssel auf Bedrock Mantle. Anfragen werden nicht mit SigV4 signiert. Der Schlüssel muss Claude in der gewählten Region aufrufen dürfen.
+
+Sie setzt den API-Typ auf **OpenAI-kompatibel (Chat Completions)**, das Chat-Protokoll auf **Anthropic Messages**, den Messages-Pfad auf `/anthropic/v1/messages` und das Anbieterprofil auf `amazon-bedrock`, damit Katalogpreise gefunden werden. Außerdem schaltet sie **Feste Modellliste** ein: Tragen Sie die Claude-Modell-IDs ein, etwa `anthropic.claude-sonnet-4-5`. Die Modellliste von Mantle enthält auch Modelle, die die Messages-API nicht sprechen.
+
+### Google Cloud und Vertex AI
+
+- **Claude auf Vertex AI**: Google betreibt Claude. Tragen Sie die genauen Modell-IDs ein, die in Model Garden aktiviert sind, etwa `claude-sonnet-4-6@default`.
+- **Claude auf Google Cloud (von Anthropic betrieben)**: Anthropic führt die Inferenz für Ihren Claude-Workspace aus. Die Inferenz kann Google Cloud verlassen.
+- **Gemini auf Vertex AI**: verwendet die Interactions-API am globalen Endpunkt. Es ist eine Vorschau und wurde nicht live geprüft. Tragen Sie die im Projekt verfügbaren Modell-IDs ein.
+- **Offene Modelle auf Vertex AI**: verwaltete offene Modelle wie GLM, über Chat Completions. Kopieren Sie die vollständige Modell-ID aus Model Garden, etwa `zai-org/glm-5.2-maas`.
+- **Dediziertes Vertex-AI-Deployment**: ein dedizierter Model-Garden-Endpunkt, der Chat Completions bereitstellt, etwa vLLM oder TGI. Kopieren Sie die Endpunkt-ID und den `dedicatedEndpointDns` des Deployments. Die Modell-ID ist der Modellname, den der Container bereitstellt.
+
+Alle diese Varianten melden sich mit den Google-Anmeldedaten des Servers an, deshalb gibt es kein Feld für einen API-Schlüssel.
+
+## Feste Modellliste
+
+Schalten Sie **Feste Modellliste** ein, um die Modelle selbst einzutragen. OxideChat fragt den Anbieter dann nicht mehr nach seinen Modellen, weder bei einer Synchronisierung noch bei einem Test. Vertex AI und dedizierte Deployments brauchen das, weil sie keine Modellliste haben. Mit einer festen Liste prüft **Verbindung testen** nur die Einstellungen und fragt den Endpunkt nicht; senden Sie eine Anfrage im Playground, um die Verbindung zu prüfen.
+
+Für jedes Modell:
+
+- **Modell-ID**: die ID, die der Anbieter erwartet.
+- **Name (optional)**: der Name, den OxideChat statt der ID für das Modell anzeigt und verwendet. Der Anbieter erhält weiterhin die Modell-ID.
+- **Fähigkeiten und Modalitäten**: wählen Sie aus **Fähigkeiten** (`TOOLS`, `REASONING`, `EMBEDDINGS`, `RERANK`, `IMAGE_GENERATION`, `SPEECH_TO_TEXT`, `TEXT_TO_SPEECH`, `OCR`, `DECISION`), **Eingabe** (`TEXT`, `IMAGE`, `FILE`, `AUDIO`, `VIDEO`) und **Ausgabe** (`TEXT`, `IMAGE`, `AUDIO`, `EMBEDDINGS`).
+
+Katalogpreise und manuelle Preise gelten für die **Modell-ID**, nicht für den Namen, sodass ein umbenanntes Modell seinen Preis behält.
+
+Klicken Sie auf **Modell hinzufügen**, um weitere Zeilen anzulegen, und auf **Modell entfernen**, um eine zu löschen. Zum Speichern oder Testen brauchen Sie mindestens ein Modell. Jedes Modell braucht eine ID, und IDs und Namen müssen eindeutig sein (Namen werden ohne Berücksichtigung von Groß- und Kleinschreibung verglichen). Andernfalls erhalten Sie eine Fehlermeldung, und nichts wird gespeichert.
+
+## Google-Cloud-Anmeldedaten
+
+Schalten Sie **Google-Cloud-Anmeldedaten** ein, um sich mit den Application Default Credentials des Servers bei Google anzumelden, etwa einem angehängten Dienstkonto oder `GOOGLE_APPLICATION_CREDENTIALS`, statt mit einem API-Schlüssel. Das Feld **API-Schlüssel** verschwindet.
+
+- Nur Google-Cloud-Hosts (`*.googleapis.com`, `*.vertexai.goog`) über `https` können sie verwenden.
+- Ein Anbieter mit Google-Anmeldedaten kann keinen API-Schlüssel haben und lässt sich nicht auf einen anderen Host richten. Solche Anfragen werden abgelehnt.
+- Die Anmeldedaten gehören dem Server, nicht dem Anbieter. Wer den Server betreibt, muss ihm Zugriff auf das Projekt geben.
 
 ## Native Endpunkte
 
-Neben seiner normalen Chat-API bietet ein Anbieter möglicherweise weitere Routen an. Das Menü **Native Endpunkte** listet die Routen auf, die OxideChat unverändert an diesen Anbieter weitergeben kann. Das Menü erscheint bei jedem Anbieter.
-
-Die Routen sind gruppiert als **Chat**, **Entscheidungen** und **Weitere Endpunkte**. Zu Chat gehören Chat Completions, Responses und Anthropic Messages. Zu den weiteren Routen gehören Embeddings, Rerank, Image generation, Image editing, Transcriptions, Translations, Text to speech und Document reading (OCR).
+**Native Endpunkte** listet die Protokolle auf, die ein Anbieter unverändert bereitstellt. OxideChat leitet eine Anfrage in einem solchen Protokoll unverändert an den Anbieter weiter. Alles andere wird in das eigene Protokoll des Anbieters umgewandelt oder abgelehnt.
 
 <Steps>
-  <Step title="Menü öffnen">
-    Öffnen Sie im Anbieter-Dialog das Menü **Native Endpunkte**. Jede Route zeigt die Adresse, an die sie gesendet wird.
+  <Step title="Die Liste öffnen">
+    Klicken Sie im Anbieterdialog auf das Protokollfeld unter **Native Endpunkte**.
   </Step>
-  <Step title="Routen markieren, die der Anbieter anbietet">
-    Setzen Sie bei jeder Route einen Haken, die der Anbieter tatsächlich anbietet. Markieren Sie nur Routen, von denen Sie wissen, dass der Anbieter sie unterstützt.
+  <Step title="Die Protokolle ankreuzen">
+    Kreuzen Sie jedes Protokoll an, das der Anbieter tatsächlich bereitstellt. Die Liste ist in **Chat**, **Entscheidungen** und **Weitere Endpunkte** gegliedert. Jede Zeile zeigt die Adresse, die OxideChat aufruft. Sie besteht aus der Basis-URL und dem Pfad.
   </Step>
   <Step title="Speichern">
     Klicken Sie auf **Speichern**.
@@ -94,109 +163,79 @@ Die Routen sind gruppiert als **Chat**, **Entscheidungen** und **Weitere Endpunk
 
 Gut zu wissen:
 
-- Routen mit dem Hinweis **eigenes Protokoll** sind die Haupt-Chat-API des Anbieters und gesperrt, außer bei einem benutzerdefinierten Anbieter, bei dem ein anderes Chat-Protokoll markiert ist (siehe unten).
-- Routen mit dem Hinweis **eigene API** werden über eine separate API des Anbieters bedient und sind gesperrt.
-- Ist nichts markiert, lautet das Feld **Nur die eigene API des Anbieters**.
-- Fertig vorbereitete Anbieter starten mit den zusätzlichen Routen, die ihr Hersteller anbietet. OpenRouter und Cortecs starten zum Beispiel mit Chat Completions und Anthropic Messages.
-- Eine Anfrage für eine Route, die der Anbieter auf keine Weise bedient, wird mit einem Fehler 400 abgelehnt, bevor etwas gesendet wird.
-- Auf der Seite Entwickler-Modelle zeigt jedes Modell, welche Routen unverändert weitergegeben und welche umgewandelt werden.
+- Zeilen mit der Markierung **eigenes Protokoll** (das Protokoll des API-Typs) werden geprüft und lassen sich nicht ändern. Zeilen mit der Markierung **eigene API** sind Routen, die der Anbieter über seine eigene API bereitstellt, etwa die Bilderzeugung bei OpenRouter. Auch sie werden geprüft und lassen sich nicht ändern.
+- Ohne zusätzliche Einträge zeigt das Feld **Nur die eigene API des Anbieters**.
+- Chat-Anfragen in einem angekreuzten Protokoll gehen unverändert an den Anbieter. Andere Chat-Anfragen werden umgewandelt. Entscheidungen und weitere Routen, etwa Embeddings, gehen nur an Anbieter, die sie hier oder über eine eigene API bereitstellen. Eine Anfrage für eine Route, die der Anbieter nicht bereitstellt, wird mit einem Fehler `400` abgelehnt, bevor etwas gesendet wird.
+- Neue fertige Anbieter starten mit den Protokollen, die ihr Anbieter neben dem eigenen anbietet. OpenRouter und Cortecs starten mit **Chat Completions** und **Anthropic Messages**, OpenAI und Mistral mit **Chat Completions**. Anthropic und Google starten ohne Protokoll.
+- Ein OpenAI-kompatibler Anbieter stellt von sich aus nur Chat Completions bereit. Kreuzen Sie jede andere Route an, die Ihr Server bereitstellt, etwa **Embeddings**, **Rerank** oder **System One**.
+- Die Seite Entwicklermodelle zeigt für jedes Modell, welche Endpunkte unverändert weitergeleitet und welche umgewandelt werden.
 
-### Ein OpenAI-kompatibler Server mit eigenem Chat-Protokoll
+### Eigenes Chat-Protokoll
 
-Ein benutzerdefinierter Anbieter spricht standardmäßig Chat Completions. Verwendet Ihr Server stattdessen Responses oder Anthropic Messages, machen Sie dieses Protokoll zu seinem eigenen Protokoll:
+Manche OpenAI-kompatiblen Server haben keine Chat-Completions-Route. Klicken Sie dafür neben einem angekreuzten Chat-Protokoll (**Chat Completions**, **Responses** oder **Anthropic Messages**) auf **Als eigenes Protokoll**. Dieses Protokoll wird zum eigenen Protokoll des Anbieters, und Chat-Anfragen in den anderen Protokollen werden in dieses umgewandelt. Das bisherige bleibt als nativer Endpunkt in der Liste. Das ist nur für **OpenAI-kompatibel (Chat Completions)** verfügbar. Bei den anderen API-Typen ist das Chat-Protokoll festgelegt.
 
-<Steps>
-  <Step title="Protokoll markieren">
-    Setzen Sie unter **Native Endpunkte** einen Haken bei dem Chat-Protokoll, das Ihr Server bereitstellt.
-  </Step>
-  <Step title="Als eigenes Protokoll festlegen">
-    Klicken Sie daneben auf **Als eigenes Protokoll**. Das bisherige eigene Protokoll wird zu einem normalen Eintrag, den Sie abwählen können.
-  </Step>
-  <Step title="Speichern">
-    Klicken Sie auf **Speichern**. Chat-Anfragen in anderen Protokollen werden in das eigene umgewandelt.
-  </Step>
-</Steps>
+Sie können das eigene Protokoll nicht abwählen, solange es das einzige Chat-Protokoll ist. Kreuzen Sie zuerst ein anderes Chat-Protokoll an und wählen Sie dann das eigene ab.
 
-Ein eigenes Protokoll kann nicht abgewählt werden, solange kein anderes Chat-Protokoll markiert ist, das seinen Platz übernimmt.
+## Eigene Pfade
 
-### Eigene Pfade
+Öffnen Sie **Eigene Pfade**, wenn ein Anbieter eine Route an einem anderen als dem üblichen Pfad bereitstellt. Der Dialog zeigt ein Feld pro bereitgestelltem Protokoll sowie **Modellliste**, mit dem üblichen Pfad als Platzhalter. Tragen Sie einen Pfad nur dort ein, wo er abweicht, zum Beispiel `/openai/v1/responses`. Leere Felder behalten den üblichen Pfad. Cloud-Vorlagen füllen diese für Sie aus. Pfade müssen einfache Pfade sein, keine vollständigen URLs.
 
-Wenn der Anbieter eine Route unter einem anderen Pfad bereitstellt, klicken Sie im Dialog eines benutzerdefinierten Anbieters auf **Eigene Pfade**. Dort stehen alle markierten Routen sowie **Modellliste** (`/v1/models`), jeweils mit dem üblichen Pfad als Platzhalter. Tragen Sie nur dort einen Pfad ein, wo der Anbieter abweicht. Pfade müssen einfache Pfade sein, keine vollständigen URLs. Die Adresse im Menü **Native Endpunkte** passt sich entsprechend an.
-
-Ein Beispiel: Bietet ein Server die Modellliste unter `/systemone/v1/models` an, tragen Sie diesen Wert im Feld **Modellliste** ein.
+Die Adresse unter **Native Endpunkte** aktualisiert sich, während Sie tippen. **Eigene Pfade** ist bei den fertigen Anbietern ausgeblendet.
 
 ## Gemeldete Kosten
 
-Standardmäßig berechnet OxideChat die Kosten einer Anfrage aus den Tokenpreisen. Manche Anbieter nennen in ihren Antworten die tatsächlich berechneten Kosten. Stellen Sie **Gemeldete Kosten** ein, um diesen Wert stattdessen zu verwenden.
+Manche Anbieter schreiben die Kosten einer Anfrage in ihre Antwort. Mit **Gemeldete Kosten** verwendet OxideChat diese Kosten statt der Tokenpreise.
 
-| Option | Bedeutung |
+| Einstellung | Bedeutung |
 | --- | --- |
-| **Aus (Tokenpreise verwenden)** | Standard. Die Kosten ergeben sich aus den Tokenpreisen. |
-| **US-Dollar** | Der Anbieter meldet US-Dollar. |
-| **Andere Währung** | Der Anbieter meldet eine andere Währung. Wählen Sie die **Währung**. |
-| **Credits** | Der Anbieter meldet Credits. Geben Sie **US-Dollar pro Credit** ein. |
-
-Ist die Einheit nicht auf Aus gestellt, erscheinen zwei weitere Felder:
-
-- **Kostenfeld**: Hier steht der Kostenwert in der Antwort. Verwenden Sie einen Pfad wie `usage.cost` oder `header:name`, um einen Antwort-Header zu lesen. Lassen Sie das Feld leer, um die gängigen Felder automatisch zu erkennen.
-- **Wertfaktor**: Eine Zahl, mit der der gemeldete Wert multipliziert wird. Ein Anbieter, der Millionstel einer Einheit meldet, benötigt zum Beispiel `0.000001`. Cortecs startet mit dem Euro, `usage.cost` und dem Wertfaktor `0.000001`.
+| **Gemeldete Kosten** | **Aus (Tokenpreise verwenden)**, **US-Dollar**, **Andere Währung** oder **Credits**. |
+| **Währung** | Für **Andere Währung**. Die Zeile darunter zeigt den Wechselkurs zu US-Dollar und sein Datum. |
+| **US-Dollar pro Credit** | Für **Credits**. Muss größer als 0 sein. |
+| **Kostenfeld** | Ein Pfad in der Antwort, etwa `usage.cost`, oder `header:name` für einen Antwort-Header. Lassen Sie es leer (**Automatisch erkennen**), um die üblichen Felder zu prüfen. |
+| **Wertfaktor** | Multipliziert den gemeldeten Wert, bevor die Einheit angewendet wird. Muss größer als 0 sein. Leer lassen für 1. |
 
 Gut zu wissen:
 
-- Bei einer anderen Währung zeigt der Dialog den Wechselkurs, den er verwendet, von der EZB, mit Datum. Wurde noch kein Kurs abgerufen, wird das angezeigt, und bis die täglichen Kurse vorliegen, werden die Tokenpreise verwendet.
-- Wird das Kostenfeld in einer Antwort nicht gefunden, werden für diese Anfrage die Tokenpreise verwendet.
-- **Credits** benötigt einen Wert über null. Ein Wertfaktor, falls angegeben, muss ebenfalls über null liegen. Andernfalls schlägt das Speichern mit einem Fehler fehl.
+- Wechselkurse stammen von der Europäischen Zentralbank und werden täglich abgerufen. Hat eine Währung noch keinen Kurs, weist die Zeile darauf hin, und es werden so lange Tokenpreise verwendet, bis ein Kurs vorliegt.
+- Enthält die Antwort im gewählten Feld keine Kosten, werden für diese Anfrage Tokenpreise verwendet.
+- Cortecs meldet Credits (1 EUR = 1.000.000). Die Cortecs-Karte startet mit **Andere Währung**, EUR, `usage.cost` und einem Wertfaktor von `0.000001`. Alternativ senden Sie den Header `x-cortecs-cost-unit: USD` und wählen **US-Dollar**.
+- Wenn Sie **Credits** ohne Wert wählen oder einen ungültigen Wertfaktor eingeben, schlägt das Speichern mit einer Meldung fehl und nichts wird gespeichert.
 
-## Tab Abrechnung (OpenRouter)
+## Abrechnungs- und Katalog-Reiter
 
-Jeder gespeicherte Anbieter hat einen Tab **Abrechnung**. Bei OpenRouter zeigt er Ausgaben und Credits direkt von OpenRouter.
+Der Dialog eines gespeicherten Anbieters hat die Reiter **Einstellungen**, **Abrechnung** und, bei OpenRouter, **Katalog**.
 
-<Steps>
-  <Step title="Tab öffnen">
-    Öffnen Sie den OpenRouter-Anbieter und wechseln Sie zu **Abrechnung**.
-  </Step>
-  <Step title="Management-Schlüssel hinzufügen (optional)">
-    Geben Sie einen **OpenRouter-Management-Schlüssel (optional)** ein. Mit einem Management-Schlüssel sehen Sie kontoweite Credits und Ausgaben. Ohne ihn sehen Sie nur die Nutzung des Inferenzschlüssels.
-  </Step>
-  <Step title="Aktualisieren">
-    Klicken Sie auf **Aktualisieren**. Dabei wird der Schlüssel gespeichert und danach werden die Werte abgerufen.
-  </Step>
-</Steps>
+- **Abrechnung**: Bei OpenRouter können Sie einen **OpenRouter-Management-Schlüssel (optional)** speichern, um Guthaben und Ausgaben des gesamten Kontos zu lesen. Ohne ihn zeigt der Inferenzschlüssel die Nutzung dieses Schlüssels. Klicken Sie auf **Aktualisieren**, um den Schlüssel zu speichern und das Konto abzufragen, oder auf **Abrechnungsverbindung entfernen**, um den Schlüssel zu löschen. Bei den anderen Anbietern sagt der Reiter, dass OxideChat nur die lokalen Ausgaben erfasst. Zum Speichern eines Abrechnungsschlüssels muss die serverseitige Verschlüsselung eingerichtet sein.
+- **Katalog**: listet die OpenRouter-Modelle mit einem Suchfeld auf. Modelle, die der eingerichtete Schlüssel nicht ausführen kann, sind mit **Für diesen Schlüssel deaktiviert** markiert, die übrigen mit **Verfügbar**.
 
-Zum Trennen klicken Sie auf **Abrechnungsverbindung entfernen**. Das Speichern eines Abrechnungsschlüssels setzt voraus, dass auf dem Server eine Verschlüsselung eingerichtet ist. Andernfalls wird es abgelehnt.
+Wenn mindestens ein Anbieter Abrechnungsdaten hat, zeigt ein Abschnitt über den Karten den Status jedes Anbieters, was der Anbieter meldet und die **Von OxideChat erfasst**-Ausgaben. Klicken Sie auf **Aktualisieren**, um einen oder alle Anbieter zu aktualisieren. Ein Anbieter, dessen letzte Aktualisierung alt ist, ist mit **Veraltet** markiert.
 
-Andere Anbieter zeigen: „OxideChat erfasst lokale Ausgaben. Für diesen Anbieter gibt es keine unterstützte Upstream-Abrechnungsintegration.“
+## Schlüssel, Geheimnisse und geänderte Adressen
 
-Oben auf der Seite zeigt der Bereich **Abrechnungsübersicht** pro Anbieter mit Abrechnungsdaten eine Karte. Jede Karte zeigt den Status, die Werte des Anbieters, **Von OxideChat erfasst**-Ausgaben, den Zeitpunkt der letzten Aktualisierung und das Abzeichen **Veraltet**, wenn die letzte Aktualisierung überholt ist. **Aktualisieren** aktualisiert eine Karte oder alle.
-
-## Tab Katalog (OpenRouter)
-
-Der Tab **Katalog** listet die Modelle im Katalog von OpenRouter. Suchen Sie nach Name oder Modell-ID. Modelle, die Ihr Schlüssel nicht ausführen kann, sind mit **Für diesen Schlüssel deaktiviert** markiert, die übrigen mit **Verfügbar**.
-
-## Anbieter löschen
-
-Klicken Sie im Tab **Einstellungen** eines gespeicherten Anbieters auf **Löschen**.
+- API-Schlüssel werden sicher gespeichert und verschlüsselt abgelegt, wenn die Verschlüsselung auf dem Server eingerichtet ist. Ein gespeicherter Schlüssel wird nie angezeigt. Das Feld zeigt Punkte, und ein leeres Feld behält den gespeicherten Schlüssel.
+- Wenn Sie die **Basis-URL** auf einen anderen Host ändern, geben Sie den API-Schlüssel erneut ein. OxideChat verweigert es, einen gespeicherten Schlüssel an einen neuen Host zu senden. So wird verhindert, dass der Schlüssel umgeleitet wird. Dieselbe Regel gilt für die zusätzlichen Header eines Anbieters.
 
 ## Gut zu wissen
 
-- Die Felder **Basis-URL**, **Native Endpunkte** und **Eigene Pfade** erscheinen nur, wo sie zutreffen. Fertig vorbereitete Anbieter haben eine feste Adresse.
-- Fehlgeschlagene Speichervorgänge zeigen **Fehler beim Speichern der Anbieterkonfiguration** mit dem Grund.
+- Das Speichern eines neuen, aktivierten Anbieters synchronisiert seine Modelle. Schlägt die Synchronisierung fehl, bleibt der Anbieter trotzdem gespeichert. Klicken Sie auf die Aktualisieren-Schaltfläche, um es erneut zu versuchen.
+- Das Löschen eines Anbieters entfernt ihn aus der Liste. Verwenden Sie stattdessen den Schalter, wenn Sie ihn nur pausieren möchten.
+- Jedes Umschalten, Speichern und Synchronisieren zeigt eine Meldung.
 
 ## Verwandte Seiten
 
 <CardGroup cols={2}>
   <Card title="Modelle" href="/oxidechat/de/admin/models">
-    Verwalten Sie die Modelle, die ein Anbieter bereitstellt.
+    Wählen Sie, welche synchronisierten Modelle Nutzer sehen.
   </Card>
   <Card title="Modellpreise" href="/oxidechat/de/admin/model-pricing">
-    Tokenpreise, die verwendet werden, wenn keine Kosten gemeldet werden.
+    Prüfen oder überschreiben Sie die Preise, auf denen Kosten beruhen.
   </Card>
   <Card title="Anbieter-Routing" href="/oxidechat/de/admin/provider-routing">
-    Legen Sie fest, welche vorgelagerten Anbieter ein Router verwenden darf.
-  </Card>
-  <Card title="Budgets" href="/oxidechat/de/admin/budgets">
-    Begrenzen Sie die Ausgaben pro Nutzer oder Team.
+    Begrenzen Sie, welche vorgelagerten Anbieter ein Routing-Anbieter verwenden darf.
   </Card>
 </CardGroup>
 
-{/* OPEN: What is the sidebar label for this page under Settings (the page title is "BYOK AI Providers")? */}
+{/* OPEN: Does the Settings page hide Providers without admin.providers.view, and does a user with only view see Save, Delete and the sync button? The sources only show that the API refuses the calls. */}
+{/* OPEN: What exact message appears when a changed Base URL is saved without re-entering the API key? The page code shows only the generic "Failed to save provider configuration" plus the server's message. */}
+{/* OPEN: Does the extra-headers rule belong in the docs? The admin dialog has no field for headers, so it may only apply to the API. */}
+{/* OPEN: The glossary has no German entry for the Mistral region "USA", so it is kept in English. */}

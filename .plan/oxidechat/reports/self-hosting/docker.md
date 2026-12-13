@@ -1,29 +1,31 @@
-# Fact-check: self-hosting/docker
+# Fact-check: self-hosting/docker (en)
 
-Sources checked: `docker-compose.yml`, `Dockerfile`, `README.md`, `.env.example`, `.github/workflows/docker-build.yml` (in /home/user/nxtcore/OxideChat). UI labels checked against `.plan/oxidechat/glossary.tsv`. Links checked against `.plan/oxidechat/inventory.json`.
+Sources checked: `docker-compose.yml`, `Dockerfile`, `README.md`, `.env.example`, `.github/workflows/docker-build.yml`, `src/main.rs` (migration timeout), `src/routes/public/mod.rs` (health route), `src/utils/encryption.rs` (key format and `master.key`).
 
 ## Changes
 
-1. **Verify the image, first paragraph**: "Release images are built only from `v*` tags" → "Release images are built by GitHub Actions from `v*` tags". The workflow also runs on `workflow_dispatch` and pushes an image tagged `VERSION-TIMESTAMP`, so "only" was wrong.
-2. **Related cards**: titles aligned with the target pages' titles in inventory.json: "Configuration" → "Environment variables", "Reverse proxy" → "Reverse proxy and TLS", "Backups" → "Backups and upgrades".
+- Preserved the release verification commands and version pinning instructions. The release tag check applies to releases built from Git tags.
+- Kept the first administrator labels from the glossary and the proxy guidance.
+- Moved the key recovery warning ahead of the update steps. The current `.env.example` comments out `OXIDECHAT_DATA_DIR`. Existing installations can still have an override.
 
-## Checked and confirmed (no change)
+## Verified, no change needed
 
-- Image name, `linux/amd64` and `linux/arm64`, port 8080 plain HTTP, PostgreSQL as separate container.
-- Tag scheme: `vX.Y.Z` → `X.Y.Z`, pre-releases keep their tag, no `latest` tag.
-- `.env` steps, `openssl rand -hex 32`, `OXIDECHAT_VERSION` required by Compose (`:?`).
-- Compose services: restart policy, `depends_on` with service_healthy, `127.0.0.1:8080` only, volumes and their mount points.
-- Healthcheck: 30 s interval, 60 s start period, `/api/v1/health`.
-- Update steps and the 30 s migration/exit behaviour (README).
-- 0.4.2 warning and `docker compose cp` command; downgrade warning.
-- Verify steps: `imagetools inspect`, cosign identity regex and OIDC issuer match the workflow file `docker-build.yml` on `refs/tags/v`; provenance and SBOM are produced per platform.
-- Labels: **Welcome to OxideChat** and **Create Admin Account** match `auth.setup.title` and `auth.setup.submit` in the glossary.
-- Good-to-know bullets: Secure cookies, `TRUSTED_PROXIES` default, port 8080, restart on process exit (`start.sh` `wait -n`).
-- No internal code names, no MDX pitfalls (placeholders only inside code).
+- Platforms `linux/amd64` and `linux/arm64`; port 8080; `ghcr.io/nxtcore/oxidechat` image name.
+- Tag rule: `vX.Y.Z` gives `X.Y.Z`, pre-releases keep their own tag, no `latest` (`docker-build.yml`).
+- `OXIDECHAT_VERSION` is required (`${OXIDECHAT_VERSION:?…}` in Compose).
+- `ENCRYPTION_KEY` is 64 hex characters; `master.key` content is hex that the same decoder accepts.
+- The `pgvector/pgvector:pg16` image; the `oxidechat` service waits for PostgreSQL health; `restart: unless-stopped`; `127.0.0.1:8080`.
+- Volume table: mount points and contents match the Compose file and Dockerfile.
+- The `master.key` warning (images older than 0.4.2, `OXIDECHAT_DATA_DIR=./.data`), which matches the README.
+- Migration timeout of 30 seconds and exit on failure (`src/main.rs`).
+- Health check at `/api/v1/health`, 30 s interval, 60 s start period (Dockerfile; route in `src/routes/public/mod.rs`).
+- Container exits when a process stops (`start.sh`, `wait -n`).
+- The `OXIDECHAT_DATA_DIR=/app/data` image default.
+- Compose sets `POSTGRES_HOST` and `POSTGRES_PORT` itself, which overrides the `.env` value.
+- The cosign command and the `--certificate-identity-regexp` match `docker-build.yml` (`.github/workflows/docker-build.yml` at `refs/tags/v`) and the README.
+- The provenance and SBOM commands match the README; the workflow attaches SLSA provenance and SBOM.
+- Internal names: none on the page. Links `configuration`, `reverse-proxy`, `backups` exist in `inventory.json`.
 
 ## Open questions
 
-- `.env.example` ships `OXIDECHAT_DATA_DIR=./.data` uncommented (already noted on the page). Should the example line be commented out or removed?
-- The workflow also runs on `workflow_dispatch` and pushes a non-release image tagged `VERSION-TIMESTAMP`, which is signed but not under a `v*` tag identity, so the cosign command on the page rejects it. Should the page mention these images, and what should readers do with them?
-
-Both questions are also in the page as `{/* OPEN: … */}` comments.
+1. The release workflow also runs on manual dispatch and pushes an image under a non-release tag (`VERSION-TIMESTAMP`). Should the page say that such images exist? The cosign command rejects them because it requires a `v*` tag.

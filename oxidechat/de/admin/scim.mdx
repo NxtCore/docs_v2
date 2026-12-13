@@ -1,0 +1,131 @@
+---
+title: "Bereitstellung (SCIM)"
+description: "Lassen Sie Ihren Identitätsanbieter OxideChat-Benutzer und -Teams über SCIM 2.0 anlegen, aktualisieren und deaktivieren."
+---
+
+SCIM lässt Ihren Identitätsanbieter (Entra ID, Okta, authentik und andere) Konten für Sie verwalten. Er legt Benutzer an, aktualisiert sie, deaktiviert sie, wenn sie das Unternehmen verlassen, und überträgt Gruppen, die zu Teams werden. Jedes SCIM-Token gehört zu einem Anmeldeanbieter und verwaltet nur die Benutzer dieses Anmeldeanbieters.
+
+## Wer kann das verwenden
+
+Sie benötigen **SCIM-Bereitstellungstokens erstellen und widerrufen** (`admin.scim.edit`).
+
+<Warning>
+Ein Token kann jedes Konto seines Anmeldeanbieters ändern und deaktivieren, auch Admins. Behandeln Sie es wie ein Passwort.
+</Warning>
+
+## Token erstellen
+
+Sie benötigen zuerst mindestens einen Anmeldeanbieter. Wenn keiner vorhanden ist, weist Sie die Seite darauf hin, unter **Konfiguration** einen anzulegen. Siehe [Anmeldeanbieter](/oxidechat/de/admin/sign-in-providers).
+
+<Steps>
+  <Step title="Seite öffnen">
+    Öffnen Sie **Einstellungen → Bereitstellung (SCIM)**.
+  </Step>
+  <Step title="Token benennen">
+    Geben Sie einen **Token-Name** ein (höchstens 100 Zeichen), zum Beispiel den Namen Ihres Identitätsanbieters.
+  </Step>
+  <Step title="Anmeldeanbieter auswählen">
+    Wählen Sie den **Anmeldeanbieter** aus, den dieses Token verwaltet. Sie können ihn später nicht mehr ändern.
+  </Step>
+  <Step title="Token erstellen">
+    Klicken Sie auf **Token erstellen**. Das neue Token erscheint unter **Neues Token**.
+  </Step>
+  <Step title="Token kopieren">
+    Kopieren Sie es sofort. Es wird nur einmal angezeigt. Es beginnt mit `oxs_`.
+  </Step>
+</Steps>
+
+Jedes Token in der Liste zeigt seinen Namen, die letzten vier Zeichen, seinen Anmeldeanbieter, wann es **Erstellt** wurde und wann es zuletzt verwendet wurde (**Zuletzt verwendet**), oder **nie**.
+
+## Identitätsanbieter verbinden
+
+Kopieren Sie die **SCIM-Basis-URL** oben auf der Seite und tragen Sie sie zusammen mit dem Token in Ihrem Identitätsanbieter ein. Das Token wird als Bearer-Token im Header `Authorization` gesendet.
+
+```text
+https://your-oxidechat.example.com/api/v1/scim/v2
+```
+
+Die Seite erstellt die URL aus der Adresse, die Sie zum Öffnen von OxideChat verwenden. Die Links in SCIM-Antworten (`meta.location`) werden aus der Servereinstellung `BASE_URL` gebildet. Setzen Sie sie daher auf die öffentliche Adresse Ihrer Installation.
+
+OxideChat stellt `ServiceProviderConfig`, `ResourceTypes` und `Schemas` bereit, damit die meisten Identitätsanbieter erkennen können, was unterstützt wird. Unterstützt werden PATCH und `eq`-Filter. Nicht unterstützt werden Bulk-Anfragen, Sortierung, ETags und Passwortänderungen.
+
+### Hinweise zur Einrichtung
+
+- **Entra ID:** OxideChat akzeptiert, was Entra ID sendet: `active` als Zeichenketten `"True"` und `"False"`, Operationsnamen in beliebiger Groß- und Kleinschreibung, PATCH-Operationen ohne `path` und `emails[type eq "work"].value`. Eine Gruppen-PATCH-Anfrage antwortet mit `204`, wie Entra ID es erwartet.
+- **Okta und authentik:** Verwenden Sie die Basis-URL und das Token wie oben beschrieben. Attribute, die OxideChat nicht speichert, etwa Namen, Titel oder Telefonnummern, werden ignoriert. Sie können also das vollständige Profil senden.
+
+## Token widerrufen
+
+<Steps>
+  <Step title="Seite öffnen">
+    Öffnen Sie **Einstellungen → Bereitstellung (SCIM)**.
+  </Step>
+  <Step title="Widerrufen">
+    Klicken Sie neben dem Token auf **Token widerrufen** und bestätigen Sie mit **Token widerrufen**.
+  </Step>
+</Steps>
+
+Ihr Identitätsanbieter kann mit diesem Token nicht mehr bereitstellen. Anfragen damit werden mit `401` beantwortet. Das Widerrufen ist endgültig. Widerrufene Tokens verschwinden aus der Liste. Erstellen Sie ein neues Token, wenn Sie wieder Zugriff benötigen.
+
+## Welche Konten ein Token sieht
+
+Ein Token sieht nur Konten, die kein Passwort haben und die über SCIM für seinen Anmeldeanbieter erstellt oder verknüpft wurden oder sich über diesen Anmeldeanbieter angemeldet haben.
+
+- Konten mit Passwort, etwa ein lokaler Admin, sind unsichtbar. SCIM antwortet für sie mit `404` und kann sie nie ändern. Ihre E-Mail-Adresse kann auch nicht von einem bereitgestellten Benutzer verwendet werden.
+- Ein anderes Token für einen anderen Anmeldeanbieter sieht diese Benutzer nicht.
+- Ein Benutzer, den SCIM noch nicht verknüpft hat, zeigt seine E-Mail-Adresse als `userName` und die Kennung (Subject) des Anbieters als `externalId`.
+
+## So werden Benutzer behandelt
+
+- **Erstellen.** `POST /Users` legt den Benutzer an. Wenn bereits ein Konto dieses Anmeldeanbieters zu `externalId`, `userName` oder E-Mail passt, wird es verknüpft statt doppelt angelegt. Wenn diese drei auf verschiedene bestehende Konten zeigen, wird die Anfrage abgelehnt. Ein angelegter Benutzer meldet sich über den Anbieter an. Seine erste Anmeldung wird mit ihm verknüpft, wenn die Kennung des Anbieters der `externalId` entspricht.
+- **Aktualisieren.** `PUT` setzt die Attribute, die OxideChat speichert und die die Anfrage enthält: `userName`, `externalId`, die E-Mail-Adresse und `active`. Eine weggelassene `externalId` bleibt unverändert. `PATCH` wendet entweder alle Operationen an oder keine. Eine ungültige Operation lehnt die gesamte Anfrage ab.
+- **Deaktivieren.** `DELETE` und `active: false` deaktivieren das Konto. SCIM löscht nie ein Konto, daher bleiben die Chats und die Nutzung erhalten. Ein deaktivierter Benutzer, der sich anzumelden versucht, sieht eine Fehlermeldung zum deaktivierten Konto.
+- **Schutz vor Aussperren.** Eine Anfrage, die den letzten Benutzer deaktivieren würde, der Rollen verwalten kann, wird abgelehnt.
+
+## So werden Gruppen zu Teams
+
+- Eine über SCIM übertragene Gruppe erstellt ein Team. Die ID der Gruppe wird zur ID des Teams, und `displayName` wird zum Teamnamen.
+- Ein Token sieht nur die Gruppen seines eigenen Anmeldeanbieters.
+- Mitglieder müssen Benutzer sein, die das Token sieht. Eine Gruppe kann kein Mitglied einer Gruppe sein.
+- Mitglieder, die bleiben, behalten ihre Teamrolle. Ein `PUT` ohne `members` behält die aktuellen Mitglieder.
+- Ein Gruppenname, den ein anderes Team bereits verwendet, wird mit `409` abgelehnt. Das gilt auch für Teams, die SCIM nicht verwaltet, etwa Teams, die Sie in OxideChat erstellt haben. Benennen Sie eines davon um. Namen werden ohne Berücksichtigung der Groß- und Kleinschreibung verglichen.
+- `DELETE` hebt nur die Verknüpfung der Gruppe auf. Das Team bleibt als normales Team mit seinen Mitgliedern, Budgets, Modellzugriffen und Schlüsseln bestehen.
+
+### Verwaltete Teams
+
+Ein Team, das SCIM verwaltet, zeigt auf der Teamseite ein **SCIM**-Abzeichen mit einem Hinweis auf den Identitätsanbieter. Sein Name und seine Mitglieder sind gesperrt und folgen dem Identitätsanbieter. Eine Änderung daran über die Admin-Oberfläche oder die API wird mit `409` abgelehnt. Rollen, Modelle, Budgets, Routing und Beschreibung bleiben bearbeitbar. Auf den Benutzerseiten können Benutzer ebenfalls nicht zu einem verwalteten Team hinzugefügt oder daraus entfernt werden. Siehe [Teams](/oxidechat/de/admin/teams).
+
+## Filter, Seitenaufteilung und Ratenbegrenzungen
+
+- Listen unterstützen die Filter `userName eq` und `externalId eq` für Benutzer sowie `displayName eq` und `externalId eq` für Gruppen. Andere Filter werden abgelehnt.
+- `startIndex` beginnt bei 1. `count` beträgt höchstens 200 und ist standardmäßig 100.
+- Gruppenabfragen akzeptieren `excludedAttributes=members`, um die Mitgliederliste auszulassen.
+- Jedes Token darf 600 Anfragen pro Minute senden. Darüber hinaus werden Anfragen mit `429` beantwortet, bis die nächste Minute beginnt.
+- Anfragekörper sind auf 256 KiB begrenzt.
+- Antworten verwenden den Typ `application/scim+json`. Anfragekörper werden als JSON gelesen, unabhängig davon, welchen Content-Type Sie senden.
+
+## Gut zu wissen
+
+- **Zuletzt verwendet** wird höchstens einmal pro Minute aktualisiert.
+- Fehler verwenden das SCIM-Fehlerformat mit einem lesbaren `detail`. Fehlerhafte Anfragen und Konflikte enthalten außerdem ein `scimType`.
+- Jeder SCIM-Schreibvorgang wird im Audit-Log ohne Benutzer erfasst. Der Eintrag nennt das Token. Das Erstellen und Widerrufen von Tokens wird mit Ihrem Namen erfasst.
+- Wenn ein Token nicht erstellt werden kann, zeigt die Seite **Das Token konnte nicht erstellt werden** an. Wenn es nicht widerrufen werden kann, zeigt sie **Das Token konnte nicht widerrufen werden** an.
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Anmeldeanbieter" href="/oxidechat/de/admin/sign-in-providers">
+    Legen Sie den Anbieter an, zu dem ein Token gehört.
+  </Card>
+  <Card title="Teams" href="/oxidechat/de/admin/teams">
+    Sehen Sie, wie sich verwaltete Teams verhalten.
+  </Card>
+  <Card title="Benutzer" href="/oxidechat/de/admin/users">
+    Verwalten Sie die Konten, die SCIM anlegt.
+  </Card>
+  <Card title="Rollen" href="/oxidechat/de/admin/roles">
+    Vergeben Sie die SCIM-Berechtigung.
+  </Card>
+</CardGroup>
+
+{/* OPEN: Are there Okta- or authentik-specific settings worth documenting? The sources only show Entra ID behaviour. */}

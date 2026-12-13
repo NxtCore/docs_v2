@@ -1,93 +1,109 @@
 ---
 title: "Environment variables"
-description: "Look up every environment variable that configures an OxideChat server, with its default."
+description: "Look up every environment variable the OxideChat server reads, with its default and what it does."
 ---
 
-You configure the server's connection to PostgreSQL, its public URL, encryption, storage, rate limits and proxy handling through environment variables. Set them in a `.env` file next to the server or in your container environment. Everything else is set in the app under **Settings**.
+You configure the OxideChat server through environment variables. Put them in the `.env` file next to your Docker Compose file, or set them in the environment of the binary. This page lists every variable.
+
+## Required
+
+| Name | Default | What it does |
+| --- | --- | --- |
+| `POSTGRES_DB` | none | Name of the PostgreSQL database. The server does not start without it. |
+| `POSTGRES_USER` | none | PostgreSQL user. The server does not start without it. |
+| `POSTGRES_PASSWORD` | none | PostgreSQL password. The server does not start without it. |
+| `OXIDECHAT_VERSION` | none | Docker Compose only. The release to run, such as `1.2.3`, or `1.2.3@sha256:<digest>` to pin its digest. There is no `latest` tag. Compose refuses to start when it is empty. |
 
 ## Database
 
-| Variable | Default | What it does |
+| Name | Default | What it does |
 | --- | --- | --- |
-| `POSTGRES_HOST` | `localhost` | Host name of the PostgreSQL server. |
-| `POSTGRES_PORT` | `5432` | Port of the PostgreSQL server. |
-| `POSTGRES_DB` | none (required) | Database name. The server does not start without it. |
-| `POSTGRES_USER` | none (required) | Database user. The server does not start without it. |
-| `POSTGRES_PASSWORD` | none (required) | Database password. The server does not start without it. |
-| `DB_MAX_CONNECTIONS` | `50` | Maximum number of database connections. Values that are not a number above 0 fall back to `50`. |
+| `POSTGRES_HOST` | `localhost` | PostgreSQL host. The Docker Compose file sets it to `postgres`, so the value in `.env` does not apply there. |
+| `POSTGRES_PORT` | `5432` | PostgreSQL port. |
+| `DB_MAX_CONNECTIONS` | `50` | Maximum number of database connections. A value that is not a positive whole number is ignored and the default applies. |
 
-## Address and sessions
+At startup the server applies pending database migrations. It stops if they fail or take longer than 30 seconds.
 
-| Variable | Default | What it does |
+## Address and sign-in
+
+| Name | Default | What it does |
 | --- | --- | --- |
-| `BASE_URL` | `http://localhost:8080` in `.env.example` | The public URL users open. Used for OAuth redirects. Session cookies are marked Secure unless it starts with `http://`, so use `https://` in production. |
-| `HOST` | `0.0.0.0` | Address the server listens on. Only set it when you run the binary without the Docker image. |
-| `PORT` | `8080` | Port the server listens on. Only set it when you run the binary without the Docker image. The Docker image always listens on 8080. |
+| `BASE_URL` | `http://localhost:8080` in `.env.example` | The public URL users open. It is used for OAuth redirects and SCIM URLs. Session cookies are marked Secure unless it starts with `http://`, so use `https://` in production. |
+| `OIDC_ALLOW_PRIVATE_HOSTS` | `false` | Set to `true` to allow sign-in providers and knowledge connections (Qdrant, external pgvector) on a private network, for example a self-hosted Keycloak. Only the exact value `true` enables it. Link-local and cloud metadata addresses are always refused. |
 
-## Encryption and data
+## Encryption and storage
 
-| Variable | Default | What it does |
+| Name | Default | What it does |
 | --- | --- | --- |
-| `ENCRYPTION_KEY` | unset | Key that encrypts stored provider API keys and OAuth secrets: 64 hex characters, for example from `openssl rand -hex 32`. If unset, the server generates a key and stores it in `master.key` inside `OXIDECHAT_DATA_DIR`. |
-| `OXIDECHAT_DATA_DIR` | `.data` (`./.data` in `.env.example`); `/app/data` in the Docker image | Directory for server data, including `master.key`. |
+| `ENCRYPTION_KEY` | generated | Key that encrypts stored provider API keys and OAuth secrets: 64 hex characters, for example from `openssl rand -hex 32`. If it is unset or empty, the server creates a key in `OXIDECHAT_DATA_DIR/master.key`. An invalid value stops the server. |
+| `OXIDECHAT_DATA_DIR` | `./.data`; `/app/data` in the Docker image | Folder for the generated `master.key`. |
+| `IMAGE_STORAGE_TYPE` | `database` | `database` stores images in PostgreSQL. `file` stores them in `IMAGE_STORAGE_PATH`. |
+| `IMAGE_STORAGE_PATH` | `./uploads/images`; `/app/uploads/images` in the Docker image | Folder for images when `IMAGE_STORAGE_TYPE` is `file`. |
 
 <Warning>
-If you lose the key, stored provider API keys and OAuth secrets become unreadable. Back up `ENCRYPTION_KEY` or `master.key`. In Docker, mount `/app/data` as a volume.
+If you lose the encryption key, stored provider API keys and OAuth secrets become unreadable. Back it up, whether you set `ENCRYPTION_KEY` or let the server generate `master.key`. In Docker, a key outside the `/app/data` volume is lost when the container is recreated, so do not point `OXIDECHAT_DATA_DIR` elsewhere.
 </Warning>
 
-## Image storage
+## Knowledge
 
-| Variable | Default | What it does |
+| Name | Default | What it does |
 | --- | --- | --- |
-| `IMAGE_STORAGE_TYPE` | `database` | Where images are stored: `database` or `file`. |
-| `IMAGE_STORAGE_PATH` | `./uploads/images` (`/app/uploads/images` in the Docker image) | Directory for images when `IMAGE_STORAGE_TYPE` is `file`. In Docker, mount `/app/uploads` as a volume. |
+| `RAG_PGVECTOR_URL` | none | Address and password of the default managed pgvector connection, for example `postgres://oxidechat:secret@vectors:5432/knowledge`. It replaces what the setup page stores for that connection. Needs pgvector 0.8 or newer. The compose file uses `pgvector/pgvector:pg16`. An empty value counts as unset. |
 
-## Knowledge and sign-in
+See [Knowledge setup](/oxidechat/en/admin/knowledge-setup) for the setup page.
 
-| Variable | Default | What it does |
+## Google Cloud credentials
+
+| Name | Default | What it does |
 | --- | --- | --- |
-| `RAG_PGVECTOR_URL` | unset | Address and password of the default managed pgvector connection, for example `postgres://user:password@host:5432/knowledge`. It replaces what the setup page stores for that connection. Needs pgvector 0.8 or newer. |
-| `OIDC_ALLOW_PRIVATE_HOSTS` | `false` | Sign-in providers and knowledge connections (Qdrant, external pgvector) that point to a private or loopback address, such as a self-hosted Keycloak, are refused unless this is `true`. Link-local and cloud metadata addresses are always refused. |
+| `GOOGLE_APPLICATION_CREDENTIALS` | none | Path to a Google service account key file inside the container. |
+
+Providers on Google Cloud (Vertex AI, Claude on Google Cloud) that use **Google Cloud credentials** sign in with the server's Application Default Credentials. You can supply them in two ways:
+
+- **Attached service account.** Run the server on Google Cloud with a service account attached. Set nothing.
+- **Key file.** Mount a service account key file into the container and set `GOOGLE_APPLICATION_CREDENTIALS` to its path, for example `/run/secrets/google-service-account.json`.
+
+API-key providers do not need either. See [Providers](/oxidechat/en/admin/providers).
 
 ## Rate limits
 
-Limits are in requests per minute. `0` disables a limit.
+All limits count requests per minute. `0` disables a limit. A value that is not a whole number falls back to the default.
 
-| Variable | Default | What it does |
+| Name | Default | What it does |
 | --- | --- | --- |
 | `AUTH_RATE_LIMIT_PER_MINUTE` | `20` | Per client IP, for login, register, setup and the OAuth routes. |
 | `GATEWAY_PRE_AUTH_IP_LIMIT_PER_MINUTE` | `120` | Per client IP, for every gateway request, before the API key is verified. |
 | `GATEWAY_PRE_AUTH_KEY_LIMIT_PER_MINUTE` | `60` | Failed authentications allowed per API key ID. Once reached, requests naming that key are refused until the minute is over. Requests with the right secret do not count. |
-| `GATEWAY_CACHE_TTL_MS` | `5000` | How long the gateway caches lookups (credentials, models, and whether guardrails or budgets apply), in milliseconds. `0` turns the cache off. |
+
+## Gateway cache
+
+| Name | Default | What it does |
+| --- | --- | --- |
+| `GATEWAY_CACHE_TTL_MS` | `5000` | How long the gateway caches credential, model, guardrail and budget lookups, in milliseconds. `0` disables the cache. A value that is not a whole number falls back to the default. |
 
 ## Reverse proxy
 
-| Variable | Default | What it does |
+| Name | Default | What it does |
 | --- | --- | --- |
-| `TRUSTED_PROXIES` | empty | Docker image only. Comma-separated addresses or ranges your TLS proxy connects from, for example `172.18.0.0/16,10.0.0.5`. Only these may set the client IP through `X-Forwarded-For`. Entries with invalid characters are ignored. |
-| `TRUST_PROXY` | `false` | Binary without the Docker image only. Set to `true` only when a trusted reverse proxy sits in front and overwrites `X-Forwarded-For`. The client IP is then its first value. The Docker image sets it itself. |
+| `TRUSTED_PROXIES` | empty | Docker image. Addresses or ranges your TLS proxy connects from, comma-separated, for example `172.18.0.0/16,10.0.0.5`. Only these may set the client IP through `X-Forwarded-For`. Entries with invalid characters are ignored and logged. When empty, the header is ignored and every request counts as the proxy's address, so all clients share the per-IP rate limits. |
+| `TRUST_PROXY` | `false` | Binary only. Set to `true` only when a trusted reverse proxy sits in front and overwrites `X-Forwarded-For`. The client IP is then its first value. |
+| `HOST` | `0.0.0.0` | Binary only. Address to listen on. |
+| `PORT` | `8080` | Binary only. Port to listen on. |
 
-<Note>
-With `TRUSTED_PROXIES` empty, the Docker image ignores `X-Forwarded-For`. Every request then counts as coming from the proxy's address, so all clients share the per-IP rate limits.
-</Note>
+The Docker image always listens on 8080 and sets `HOST`, `PORT` and `TRUST_PROXY` itself. For the proxy setup, see [Reverse proxy](/oxidechat/en/self-hosting/reverse-proxy).
 
 ## Logging and runtime
 
-| Variable | Default | What it does |
+| Name | Default | What it does |
 | --- | --- | --- |
-| `RUST_LOG` | `info` | Log filter, for example `debug` or `info,<module>=debug`. |
-| `MIMALLOC_PURGE_DELAY` | `0` in the Docker image | Memory allocator setting. The image sets it so memory freed after logins is returned. You do not need to change it. |
+| `RUST_LOG` | `info,omniference=debug` in `.env.example` | Log filter. |
+| `MIMALLOC_PURGE_DELAY` | `0` in the Docker image | Set by the image so the server returns freed memory to the system at once. Leave it as it is. |
 
 ## Good to know
 
-- The server reads `.env` at startup. Restart it after you change a variable.
-- On startup the server runs database migrations. If they fail or take longer than 30 seconds, it exits.
-- Most API requests accept bodies up to 8 MiB. File and knowledge uploads accept up to 25 MiB, and gateway requests up to 32 MiB.
+- The server also reads a `.env` file in its working directory at startup.
+- Most requests are limited to 8 MiB. File uploads accept up to 25 MiB, and the Anthropic Messages endpoint of the gateway up to 32 MiB.
+- To install with Docker, see [Docker](/oxidechat/en/self-hosting/docker).
 
-## Related
-
-<CardGroup cols={2}>
-  <Card title="Admin configuration" href="/oxidechat/en/admin/configuration">
-    Settings you change in the app.
-  </Card>
-</CardGroup>
+{/* OPEN: .env.example says RUST_LOG defaults to "info,omniference=debug", but src/main.rs falls back to plain "info" when RUST_LOG is unset. Which is correct? */}
+{/* OPEN: Which upload limit applies to knowledge document uploads? The route uses MAX_UPLOAD_BYTES, and its value was not confirmed. */}

@@ -1,6 +1,7 @@
 key	en	de
 assignments.add	Assign	Zuweisen
-assignments.all	All	Alle
+assignments.all	All	Alle Typen
+assignments.all_providers	All providers	Alle Anbieter
 assignments.cancel	Cancel	Abbrechen
 assignments.choose_one	Choose…	Auswählen…
 assignments.current	Current	Aktuell
@@ -12,6 +13,7 @@ assignments.kind.everyone	Everyone	Alle
 assignments.kind.key	API keys	API-Schlüssel
 assignments.kind.model	Models	Modelle
 assignments.kind.preset	Presets	Presets
+assignments.kind.provider	Providers	Anbieter
 assignments.kind.role	Roles	Rollen
 assignments.kind.team	Teams	Teams
 assignments.kind.user	Users	Benutzer
@@ -19,22 +21,31 @@ assignments.kind_one.everyone	Everyone	Alle
 assignments.kind_one.key	An API key	Ein API-Schlüssel
 assignments.kind_one.model	A model	Ein Modell
 assignments.kind_one.preset	A preset	Ein Preset
+assignments.kind_one.provider	Provider	Anbieter
 assignments.kind_one.role	A role	Eine Rolle
 assignments.kind_one.team	A team	Ein Team
 assignments.kind_one.user	A user	Ein Benutzer
 assignments.load_error	Assignments could not be loaded	Zuweisungen konnten nicht geladen werden
+assignments.load_more	Load more	Mehr laden
+assignments.loading	Loading…	Wird geladen…
+assignments.model_count	{shown} of {total} models	{shown} von {total} Modellen
 assignments.move	Move	Verschieben
 assignments.move_confirm	Move from {from} to {to}?	Von {from} nach {to} verschieben?
 assignments.no_results	Nothing found	Nichts gefunden
 assignments.none	Not assigned to anyone yet	Noch niemandem zugewiesen
 assignments.owner_badge	Owner	Besitzer
 assignments.remove	Remove	Entfernen
+assignments.result_count	{shown} of {total}	{shown} von {total}
+assignments.retry	Retry	Erneut versuchen
 assignments.role.editor	Can edit	Kann bearbeiten
 assignments.role.label	Role	Rolle
 assignments.role.viewer	Can use	Kann nutzen
 assignments.save_error	Assignments could not be saved	Zuweisungen konnten nicht gespeichert werden
 assignments.save_success	Assignments saved	Zuweisungen gespeichert
 assignments.search	Search…	Suchen…
+assignments.search_models	Search by model, ID or provider	Modell, ID oder Anbieter suchen
+auth.errors.account_disabled	This account is disabled. Ask an administrator for access.	Dieses Konto ist deaktiviert. Bitten Sie eine Administratorin oder einen Administrator um Zugang.
+auth.errors.account_disabled_title	Account Disabled	Konto deaktiviert
 auth.errors.back_to_login	Back to Login	Zurück zur Anmeldung
 auth.errors.email_or_username_taken	Email or username already taken	E-Mail oder Benutzername bereits vergeben
 auth.errors.email_taken	This email is already registered	Diese E-Mail-Adresse ist bereits registriert
@@ -986,7 +997,6 @@ guard.settings.editor.target_effect.team	Checks messages of members of {name}	Pr
 guard.settings.editor.target_effect.user	Checks messages of {name}	Prüft Nachrichten von {name}
 guard.settings.editor.targets_description	A rule only checks messages of the people, models and presets it is assigned to.	Eine Regel prüft nur Nachrichten der Personen, Modelle und Presets, denen sie zugewiesen ist.
 guard.settings.editor.targets_empty	Not assigned yet, so it checks nothing.	Noch nicht zugewiesen, prüft also nichts.
-guard.settings.editor.targets_model_add	Add a model or preset…	Modell oder Preset hinzufügen…
 guard.settings.editor.targets_save_first	Save the rule first, then choose who it applies to.	Die Regel zuerst speichern, dann festlegen, für wen sie gilt.
 guard.settings.editor.targets_title	Applies to	Gilt für
 guard.settings.editor.template_custom_name	Custom	Eigene
@@ -1408,6 +1418,91 @@ mcp.transport_http	Streamable HTTP	Streamable HTTP
 mcp.update_failed	Could not update the MCP server.	Der MCP-Server konnte nicht aktualisiert werden.
 mcp.url	Server URL	Server-URL
 mcp.url_placeholder	https://example.com/mcp	https://example.com/mcp
+notices.admin.active	Active	Aktiv
+notices.admin.all_level	All severities	Alle Schweregrade
+notices.admin.all_source	All sources	Alle Quellen
+notices.admin.all_state	All statuses	Alle Status
+notices.admin.audience	Choose who sees the notice. Add models, presets or providers to limit where it appears.	Wähle die Empfänger aus. Mit Modellen, Presets oder Anbietern kannst du die Anzeige weiter einschränken.
+notices.admin.automatic	Automatic notices	Automatische Hinweise
+notices.admin.bad_time	The end must be after the start.	Das Ende muss nach dem Beginn liegen.
+notices.admin.body	Message (optional)	Nachricht (optional)
+notices.admin.cancel	Cancel	Abbrechen
+notices.admin.checked	Last successful check	Letzte erfolgreiche Prüfung
+notices.admin.choose_people	Select everyone, a team or a user.	Wähle alle, ein Team oder eine Person aus.
+notices.admin.create	Create notice	Hinweis erstellen
+notices.admin.critical	Critical	Kritisch
+notices.admin.critical_hint	Critical notices always stay visible.	Kritische Hinweise lassen sich nicht ausblenden.
+notices.admin.degraded	Degraded	Eingeschränkt
+notices.admin.delete	Delete	Löschen
+notices.admin.delete_error	Could not delete the notice. Try again.	Der Hinweis konnte nicht gelöscht werden. Versuche es erneut.
+notices.admin.delete_notice	Delete this notice?	Diesen Hinweis löschen?
+notices.admin.description	Schedule chat notices and manage automatic provider incidents.	Plane Hinweise für den Chat und verwalte automatische Störungsmeldungen.
+notices.admin.disabled	Disabled	Deaktiviert
+notices.admin.dismissible	Allow people to dismiss this notice	Ausblenden erlauben
+notices.admin.edit	Edit	Bearbeiten
+notices.admin.edit_notice	Edit notice	Hinweis bearbeiten
+notices.admin.editor_hint	This notice appears above the chat input in the language you write it in.	Der Hinweis erscheint über dem Eingabefeld in der Sprache, in der du ihn verfasst.
+notices.admin.empty	No notices yet	Noch keine Hinweise
+notices.admin.empty_hint	Provider incidents will appear here automatically.	Störungen der Anbieter erscheinen hier automatisch.
+notices.admin.ends	Ends	Ende
+notices.admin.expired	Expired	Abgelaufen
+notices.admin.headline	Title	Titel
+notices.admin.info	Info	Info
+notices.admin.level	Severity	Schweregrad
+notices.admin.link	Details link (optional)	Link zu Details (optional)
+notices.admin.load_error	Could not load notices. Try refreshing.	Hinweise konnten nicht geladen werden. Aktualisiere die Ansicht.
+notices.admin.loading	Loading…	Wird geladen…
+notices.admin.maintenance	Maintenance	Wartung
+notices.admin.major_outage	Major outage	Größerer Ausfall
+notices.admin.manual	Admin	Admin
+notices.admin.missing_scope	The previous selection was deleted. Assign a model, preset or provider before saving.	Die bisherige Auswahl wurde gelöscht. Wähle vor dem Speichern ein Modell, ein Preset oder einen Anbieter aus.
+notices.admin.mute	Mute	Stummschalten
+notices.admin.mute_error	Could not change the mute setting. Try again.	Die Stummschaltung konnte nicht geändert werden. Versuche es erneut.
+notices.admin.muted	Muted	Stumm
+notices.admin.next	Next	Weiter
+notices.admin.no_match	No matching notices	Keine passenden Hinweise
+notices.admin.no_providers	No providers configured	Keine Anbieter eingerichtet
+notices.admin.nonexistent_time	This local time does not exist. Choose a different time.	Diese Ortszeit existiert nicht. Wähle eine andere Uhrzeit.
+notices.admin.notice	Notice	Hinweis
+notices.admin.off	Off	Aus
+notices.admin.offset	UTC offset for {field}	UTC-Versatz für {field}
+notices.admin.on	On	Ein
+notices.admin.operational	Operational	Verfügbar
+notices.admin.partial_outage	Partial outage	Teilausfall
+notices.admin.pending	Awaiting first check	Erste Prüfung steht aus
+notices.admin.previous	Previous	Zurück
+notices.admin.provider	Provider	Anbieter
+notices.admin.provider_hint	Turn off automatic notices for a provider without stopping its status checks. Manual notices are unaffected.	Schalte automatische Hinweise eines Anbieters aus. Statusprüfungen laufen weiter und manuelle Hinweise bleiben sichtbar.
+notices.admin.provider_muted	Provider muted	Anbieter stumm
+notices.admin.provider_status	Provider status	Anbieterstatus
+notices.admin.providers	Provider status	Anbieterstatus
+notices.admin.refresh	Refresh	Aktualisieren
+notices.admin.reset	Clear filters	Filter zurücksetzen
+notices.admin.resolved	Resolved	Behoben
+notices.admin.save	Save changes	Änderungen speichern
+notices.admin.save_error	Could not save the notice. Try again.	Der Hinweis konnte nicht gespeichert werden. Versuche es erneut.
+notices.admin.saved	Notice settings updated	Hinweiseinstellungen aktualisiert
+notices.admin.scheduled	Scheduled	Geplant
+notices.admin.source	Source	Quelle
+notices.admin.stale	Out of date	Veraltet
+notices.admin.starts	Starts	Beginn
+notices.admin.state	Status	Status
+notices.admin.time_hint	Leave dates blank to start now and show indefinitely.	Ohne Zeitangaben erscheint der Hinweis sofort und ohne Enddatum.
+notices.admin.timeline	All notices	Alle Hinweise
+notices.admin.title	Notices	Hinweise
+notices.admin.unavailable	Check failed	Prüfung fehlgeschlagen
+notices.admin.unmute	Unmute	Stummschaltung aufheben
+notices.admin.unsupported	Unsupported	Nicht unterstützt
+notices.admin.warning	Warning	Warnung
+notices.details	Details	Details
+notices.dismiss	Hide notice	Hinweis ausblenden
+notices.less	Show less	Weniger anzeigen
+notices.more	+{count} more	+{count} weitere
+notices.provider_status.degraded	{provider} reports degraded performance	{provider} meldet eingeschränkte Leistung
+notices.provider_status.maintenance	{provider} is under maintenance	{provider} wird gerade gewartet
+notices.provider_status.major_outage	{provider} reports a major outage	{provider} meldet einen größeren Ausfall
+notices.provider_status.partial_outage	{provider} reports a partial outage	{provider} meldet einen teilweisen Ausfall
+open_source.label	Open source on GitHub	Open Source auf GitHub
 presets.admin.all_scopes	All scopes	Alle Bereiche
 presets.admin.all_teams	All teams	Alle Teams
 presets.admin.description	Every preset of this installation. Turn presets off or rename them to free an ID; edit team and organization presets in their editor.	Alle Presets dieser Installation. Schalte Presets aus oder benenne sie um, um eine ID freizugeben; Team- und Organisations-Presets bearbeitest du in ihrem Editor.
@@ -1451,7 +1546,6 @@ presets.delete.description	Existing chats keep their history and continue with t
 presets.delete.done	Preset deleted	Preset gelöscht
 presets.delete.error	Could not delete the preset	Das Preset konnte nicht gelöscht werden
 presets.delete.title	Delete {name}?	{name} löschen?
-presets.dismiss	Dismiss	Schließen
 presets.editor.api_hint	Use this ID as the model in API requests.	Verwende diese ID als Modell in API-Anfragen.
 presets.editor.api_link	Developer models	Entwickler-Modelle
 presets.editor.broken.base_model_not_allowed	You no longer have access to the base model of this preset. Choose another model to use it again.	Du hast keinen Zugriff mehr auf das Basismodell dieses Presets. Wähle ein anderes Modell, um es wieder zu nutzen.
@@ -1806,10 +1900,12 @@ roles.group.admin_config	Configuration	Konfiguration
 roles.group.admin_developer	Developer gateway	Entwickler-Gateway
 roles.group.admin_guard	Guardrails	Guardrails
 roles.group.admin_i18n	Translations	Übersetzungen
+roles.group.admin_notices	Notices	Hinweise
 roles.group.admin_presets	Presets	Presets
 roles.group.admin_providers	Providers and models	Anbieter und Modelle
 roles.group.admin_rag	Knowledge	Wissen
 roles.group.admin_roles	Roles	Rollen
+roles.group.admin_scim	Provisioning (SCIM)	Bereitstellung (SCIM)
 roles.group.admin_teams	Teams	Teams
 roles.group.admin_tools	Tools	Werkzeuge
 roles.group.admin_users	Users	Benutzer
@@ -1837,6 +1933,8 @@ roles.permission.admin.guard.test	Test guardrail rules against sample prompts	Gu
 roles.permission.admin.guard.view	View guardrail rules	Guardrail-Regeln ansehen
 roles.permission.admin.i18n.edit	Edit translations	Übersetzungen bearbeiten
 roles.permission.admin.i18n.view	View translations	Übersetzungen ansehen
+roles.permission.admin.notices.edit	Manage notices	Hinweise verwalten
+roles.permission.admin.notices.view	View notices and provider status	Hinweise und Anbieterstatus ansehen
 roles.permission.admin.presets.edit	Manage installation presets and rename or turn off any preset	Installations-Presets verwalten und jedes Preset umbenennen oder deaktivieren
 roles.permission.admin.presets.view	View all presets of the installation	Alle Presets der Installation ansehen
 roles.permission.admin.providers.edit	Configure AI providers and models	KI-Anbieter und Modelle konfigurieren
@@ -1845,6 +1943,7 @@ roles.permission.admin.rag.edit	Manage knowledge connections, embedding and rera
 roles.permission.admin.rag.view	View knowledge connections and setup	Wissensverbindungen und Einrichtung ansehen
 roles.permission.admin.roles.edit	Create, change and delete roles	Rollen anlegen, ändern und löschen
 roles.permission.admin.roles.view	View roles and the permissions they grant	Rollen und ihre Berechtigungen ansehen
+roles.permission.admin.scim.edit	Create and revoke SCIM provisioning tokens (a token can change and disable every account of its sign-in provider, admins included)	SCIM-Bereitstellungstokens erstellen und widerrufen (ein Token kann jedes Konto seines Anmeldeanbieters ändern und deaktivieren, auch Admins)
 roles.permission.admin.teams.edit	Manage teams, their members and model access	Teams, ihre Mitglieder und Modellzugriff verwalten
 roles.permission.admin.teams.view	View teams	Teams ansehen
 roles.permission.admin.tools.edit	Manage tools and MCP servers	Werkzeuge und MCP-Server verwalten
@@ -1876,6 +1975,35 @@ router_preview.outputs	{count} outputs	{count} Ausgänge
 router_preview.simple	simple	einfach
 router_preview.start	Start	Start
 router_preview.title	Router preview	Router-Vorschau
+scim.error.conflicting_match	userName, externalId and email belong to different existing accounts.	userName, externalId und E-Mail gehören zu verschiedenen bestehenden Konten.
+scim.error.display_name_required	displayName is required and may have at most 100 characters.	displayName ist erforderlich und darf höchstens 100 Zeichen haben.
+scim.error.email_required	An email address is required when userName is not one.	Eine E-Mail-Adresse ist erforderlich, wenn userName keine ist.
+scim.error.email_taken	Another account already uses this email address.	Ein anderes Konto verwendet diese E-Mail-Adresse bereits.
+scim.error.group_exists	A group with this displayName or externalId already exists.	Eine Gruppe mit diesem displayName oder dieser externalId existiert bereits.
+scim.error.internal	Internal server error.	Interner Serverfehler.
+scim.error.invalid_active	active must be true or false.	active muss true oder false sein.
+scim.error.invalid_email	The email address is not valid.	Die E-Mail-Adresse ist ungültig.
+scim.error.invalid_external_id	externalId must be a string of at most 255 characters.	externalId muss eine Zeichenkette mit höchstens 255 Zeichen sein.
+scim.error.invalid_filter	Only userName eq and externalId eq filters are supported.	Nur die Filter userName eq und externalId eq werden unterstützt.
+scim.error.invalid_group_filter	Only displayName eq and externalId eq filters are supported.	Nur die Filter displayName eq und externalId eq werden unterstützt.
+scim.error.invalid_json	The request body is not valid JSON.	Der Anfrageinhalt ist kein gültiges JSON.
+scim.error.invalid_members	members must be a list of objects with a value.	members muss eine Liste von Objekten mit value sein.
+scim.error.invalid_patch	The PATCH request is not a valid SCIM PatchOp.	Die PATCH-Anfrage ist keine gültige SCIM-PatchOp.
+scim.error.invalid_patch_value	A PATCH operation has a value of the wrong type.	Eine PATCH-Operation hat einen Wert des falschen Typs.
+scim.error.invalid_query	startIndex and count must be whole numbers.	startIndex und count müssen ganze Zahlen sein.
+scim.error.invalid_user_name	userName must be a string of at most 255 characters.	userName muss eine Zeichenkette mit höchstens 255 Zeichen sein.
+scim.error.lock_out	Deactivating this user would leave nobody able to manage roles.	Wird dieser Benutzer deaktiviert, kann niemand mehr Rollen verwalten.
+scim.error.nested_group	Groups cannot be members of groups.	Gruppen können keine Mitglieder von Gruppen sein.
+scim.error.no_target	A remove operation needs a path.	Eine Entfernen-Operation braucht einen Pfad.
+scim.error.not_found	Resource not found.	Ressource nicht gefunden.
+scim.error.rate_limited	Too many requests for this token. Try again in a minute.	Zu viele Anfragen für dieses Token. Versuche es in einer Minute erneut.
+scim.error.required_attribute	This attribute is required and cannot be removed.	Dieses Attribut ist erforderlich und kann nicht entfernt werden.
+scim.error.team_exists	A team with this name already exists in OxideChat and is not managed by SCIM. Rename one of them.	In OxideChat gibt es bereits ein Team mit diesem Namen, das nicht über SCIM verwaltet wird. Benenne eines davon um.
+scim.error.too_large	The request body is too large.	Der Anfrageinhalt ist zu groß.
+scim.error.unauthorized	The SCIM token is missing, invalid or revoked.	Das SCIM-Token fehlt, ist ungültig oder widerrufen.
+scim.error.unknown_member	A member is not a user this token manages.	Ein Mitglied ist kein Benutzer, den dieses Token verwaltet.
+scim.error.user_exists	A user with this userName or externalId already exists.	Ein Benutzer mit diesem userName oder dieser externalId existiert bereits.
+scim.error.user_name_required	userName is required.	userName ist erforderlich.
 settings.admin.default_model	Default model	Standardmodell
 settings.admin.default_model_hint	Pre-select this model for all users when no team or personal default is set.	Dieses Modell für alle Benutzer vorauswählen, wenn kein Team- oder persönliches Standardmodell festgelegt ist.
 settings.admin_config.allowed_providers.hint	Choose, for each routing provider such as OpenRouter, which upstream providers requests may reach. Teams can narrow the lists further.	Lege für jeden routenden Anbieter wie OpenRouter fest, welche Upstream-Anbieter Anfragen erreichen dürfen. Teams können die Listen weiter einschränken.
@@ -1967,6 +2095,7 @@ settings.admin_users.delete_error	Failed to delete user	Fehler beim Löschen des
 settings.admin_users.delete_success	User deleted	Benutzer gelöscht
 settings.admin_users.delete_user	Delete User	Benutzer löschen
 settings.admin_users.description	Manage user accounts and permissions	Benutzerkonten und Berechtigungen verwalten
+settings.admin_users.disabled	Disabled	Deaktiviert
 settings.admin_users.edit_error	Failed to update user	Fehler beim Aktualisieren des Benutzers
 settings.admin_users.edit_success	User updated	Benutzer aktualisiert
 settings.admin_users.edit_user	Edit User	Benutzer bearbeiten
@@ -2433,6 +2562,7 @@ settings.provider_allowlist.sync_error	The providers could not be synced.	Die An
 settings.provider_allowlist.sync_failed	{gateway} could not be reached. The previous list is kept.	{gateway} war nicht erreichbar. Die bisherige Liste bleibt erhalten.
 settings.provider_allowlist.synced_at	Last synced {time}	Zuletzt synchronisiert: {time}
 settings.providers.add_custom	Add Custom Provider	Benutzerdefinierten Anbieter hinzufügen
+settings.providers.add_provider	Add provider	Anbieter hinzufügen
 settings.providers.anthropic_description	Access Opus 4.5, Sonnet 4.5 and other Anthropic models	Greift auf Opus 4.5, Sonnet 4.5 und andere Anthropic-Modelle zu
 settings.providers.api_key	API Key	API-Schlüssel
 settings.providers.api_key_hint	Your API key is stored securely. If encryption is configured, it is encrypted at rest	Ihr API-Schlüssel wird sicher gespeichert. Wenn zudem die Verschlüsselung konfiguriert ist, wird er zudem verschlüsselt
@@ -2475,6 +2605,34 @@ settings.providers.catalog_available	Available	Verfügbar
 settings.providers.catalog_disabled_key	Disabled for this key	Für diesen Schlüssel deaktiviert
 settings.providers.catalog_empty	No catalog models found	Keine Katalogmodelle gefunden
 settings.providers.catalog_search	Search catalog models...	Katalogmodelle suchen...
+settings.providers.cloud.azure	Azure OpenAI / Microsoft Foundry	Azure OpenAI / Microsoft Foundry
+settings.providers.cloud.azure_hint	Use the API key of the resource and pick the deployment by protocol. Model IDs are your deployment names.	Den API-Schlüssel der Ressource verwenden und das Deployment nach Protokoll wählen. Modell-IDs sind die Namen deiner Deployments.
+settings.providers.cloud.bedrock	Claude on Amazon Bedrock	Claude auf Amazon Bedrock
+settings.providers.cloud.bedrock_hint	Uses a Bedrock API key on Bedrock Mantle; requests are not SigV4-signed. Allow the key to list models and invoke Claude in the chosen region.	Nutzt einen Bedrock-API-Schlüssel auf Bedrock Mantle; Anfragen werden nicht mit SigV4 signiert. Der Schlüssel muss in der gewählten Region Modelle auflisten und Claude aufrufen dürfen.
+settings.providers.cloud.claude_workspace	Claude on Google Cloud (Anthropic-managed)	Claude auf Google Cloud (von Anthropic betrieben)
+settings.providers.cloud.claude_workspace_hint	Anthropic runs inference for this workspace, and its models are discovered. Inference can leave Google Cloud.	Anthropic führt die Inferenz für diesen Workspace aus, die Modelle werden abgefragt. Die Inferenz kann Google Cloud verlassen.
+settings.providers.cloud.field_dns	Dedicated endpoint DNS	DNS des dedizierten Endpunkts
+settings.providers.cloud.field_endpoint	Endpoint ID	Endpunkt-ID
+settings.providers.cloud.field_host	Resource host	Ressourcen-Host
+settings.providers.cloud.field_location	Location	Standort
+settings.providers.cloud.field_project	Project ID	Projekt-ID
+settings.providers.cloud.field_region	Region	Region
+settings.providers.cloud.field_route	Deployment	Deployment
+settings.providers.cloud.field_workspace	Claude workspace ID	Claude-Workspace-ID
+settings.providers.cloud.fields_hint	These fill in the base URL, the paths and the settings below. You can still change all of them.	Diese Felder füllen Basis-URL, Pfade und die Einstellungen unten aus. Alles bleibt änderbar.
+settings.providers.cloud.group	Cloud providers	Cloud-Anbieter
+settings.providers.cloud.preview	Preview	Vorschau
+settings.providers.cloud.route_chat	Foundry models without Responses (Chat)	Foundry-Modelle ohne Responses (Chat)
+settings.providers.cloud.route_claude	Claude on Foundry (Messages)	Claude auf Foundry (Messages)
+settings.providers.cloud.route_responses	Azure OpenAI or Foundry (Responses)	Azure OpenAI oder Foundry (Responses)
+settings.providers.cloud.vertex_claude	Claude on Vertex AI	Claude auf Vertex AI
+settings.providers.cloud.vertex_claude_hint	Google-managed Claude through rawPredict. Add the exact model IDs enabled in Model Garden, such as claude-sonnet-4-6@default.	Von Google betriebenes Claude über rawPredict. Die genauen in Model Garden aktivierten Modell-IDs eintragen, etwa claude-sonnet-4-6@default.
+settings.providers.cloud.vertex_dedicated	Dedicated Vertex AI deployment	Dediziertes Vertex-AI-Deployment
+settings.providers.cloud.vertex_dedicated_hint	A Model Garden dedicated endpoint that serves Chat Completions, such as vLLM or TGI. Copy the endpoint ID and dedicatedEndpointDns of the deployment; the model ID is the container's served model name.	Ein dedizierter Model-Garden-Endpunkt mit Chat Completions, etwa vLLM oder TGI. Endpunkt-ID und dedicatedEndpointDns des Deployments kopieren; die Modell-ID ist der Modellname, den der Container bereitstellt.
+settings.providers.cloud.vertex_gemini	Gemini on Vertex AI	Gemini auf Vertex AI
+settings.providers.cloud.vertex_gemini_hint	Gemini through the Interactions API on the global endpoint. Preview: not yet validated live. Add the model IDs available in the project.	Gemini über die Interactions API am globalen Endpunkt. Vorschau: noch nicht live geprüft. Die im Projekt verfügbaren Modell-IDs eintragen.
+settings.providers.cloud.vertex_open	Open models on Vertex AI	Offene Modelle auf Vertex AI
+settings.providers.cloud.vertex_open_hint	Managed open models such as GLM through Chat Completions. Copy the full model ID from Model Garden, such as zai-org/glm-5.2-maas.	Verwaltete offene Modelle wie GLM über Chat Completions. Die vollständige Modell-ID aus Model Garden kopieren, etwa zai-org/glm-5.2-maas.
 settings.providers.configure	Configure	Konfigurieren
 settings.providers.configure_description	Enter your API credentials to enable this provider	Geben Sie Ihre API-Anmeldedaten ein, um diesen Anbieter zu aktivieren
 settings.providers.configured	Configured	Konfiguriert
@@ -2486,8 +2644,27 @@ settings.providers.edit	Configure	Konfigurieren
 settings.providers.enabled	Enable Provider	Anbieter aktivieren
 settings.providers.enabled_hint	Allow this provider to be used for AI requests	Diesen Anbieter für AI-Anfragen verwenden
 settings.providers.errors.name_reserved	The name "presets" is reserved for preset IDs. Choose another provider name.	Der Name „presets“ ist für Preset-IDs reserviert. Wähle einen anderen Anbieternamen.
+settings.providers.google_auth	Google Cloud credentials	Google-Cloud-Anmeldedaten
+settings.providers.google_auth_hint	Authenticate with the server's Google Application Default Credentials (an attached service account or GOOGLE_APPLICATION_CREDENTIALS) instead of an API key. Only Google Cloud hosts (*.googleapis.com, *.vertexai.goog) can use them.	Mit den Google Application Default Credentials des Servers (ein angehängtes Dienstkonto oder GOOGLE_APPLICATION_CREDENTIALS) statt mit einem API-Schlüssel anmelden. Nur Google-Cloud-Hosts (*.googleapis.com, *.vertexai.goog) können sie nutzen.
 settings.providers.google_description	Access Gemini 3 family and other Google AI models	Greift auf Gemini 3 Familie und andere Google-Modelle zu
+settings.providers.kind	API type	API-Typ
+settings.providers.kind_ANTHROPIC	Anthropic (Messages)	Anthropic (Messages)
+settings.providers.kind_GOOGLE	Google Gemini	Google Gemini
+settings.providers.kind_OPENAI	OpenAI (Responses)	OpenAI (Responses)
+settings.providers.kind_OPENAI_COMPAT	OpenAI-compatible (Chat Completions)	OpenAI-kompatibel (Chat Completions)
+settings.providers.kind_hint	The protocol the provider speaks. It decides the adapter, model discovery and the native endpoint.	Das Protokoll, das der Anbieter spricht. Es bestimmt Adapter, Modellabfrage und den nativen Endpunkt.
 settings.providers.mistral_description	Access Mistral Large, Codestral and other Mistral models	Greift auf Mistral Large, Codestral und andere Mistral-Modelle zu
+settings.providers.models_add	Add model	Modell hinzufügen
+settings.providers.models_alias	Name (optional)	Name (optional)
+settings.providers.models_capabilities	Capabilities	Fähigkeiten
+settings.providers.models_features	Capabilities and modalities	Fähigkeiten und Modalitäten
+settings.providers.models_fixed	Fixed model list	Feste Modellliste
+settings.providers.models_fixed_hint	List the models yourself instead of asking the provider. Vertex AI and dedicated deployments need this, since they have no model list.	Die Modelle selbst eintragen, statt den Anbieter zu fragen. Vertex AI und dedizierte Deployments brauchen das, weil sie keine Modellliste haben.
+settings.providers.models_id	Model ID	Modell-ID
+settings.providers.models_inputs	Input	Eingabe
+settings.providers.models_invalid	Add at least one model. Every model needs an ID, and IDs and names must be unique.	Mindestens ein Modell eintragen. Jedes Modell braucht eine ID, und IDs und Namen müssen eindeutig sein.
+settings.providers.models_outputs	Output	Ausgabe
+settings.providers.models_remove	Remove model	Modell entfernen
 settings.providers.name	Display Name	Anzeigename
 settings.providers.openai_description	Access GPT-5.2, GPT-5.2-Codex and other OpenAI models	Greift auf GPT-5.2, GPT-5.2-Codex und andere OpenAI-Modelle zu
 settings.providers.openrouter_description	Access a wide variety of models through OpenRouter	Greift auf eine Vielzahl von Modellen über OpenRouter zu
@@ -2538,6 +2715,9 @@ settings.providers.title	BYOK AI Providers	BYOK AI-Anbieter
 settings.providers.toggling_provider	Toggling provider	Anbieter umschalten
 settings.providers.toggling_provider_description	Please wait while the provider is being toggled	Bitte warten Sie, während der Anbieter umgeschaltet wird
 settings.providers.toggling_provider_success	Provider successfully toggled	Anbieter erfolgreich umgeschaltet
+settings.providers.vendor	Vendor	Anbieterprofil
+settings.providers.vendor_hint	The vendor slug for catalog prices and vendor behaviour, such as amazon-bedrock or google-vertex. Leave it empty to use the API type's.	Der Anbieter-Slug für Katalogpreise und anbieterspezifisches Verhalten, etwa amazon-bedrock oder google-vertex. Leer lassen, um den des API-Typs zu nutzen.
+settings.providers.vendor_placeholder	Automatic	Automatisch
 settings.save_bar.discard	Discard changes	Änderungen verwerfen
 settings.save_bar.keep_editing	Keep editing	Weiter bearbeiten
 settings.save_bar.leave_description	If you continue, your changes will be lost.	Wenn du fortfährst, gehen deine Änderungen verloren.
@@ -2562,6 +2742,29 @@ settings.schema_builder.type_integer	Integer	Ganzzahl
 settings.schema_builder.type_number	Number	Zahl
 settings.schema_builder.type_object	Object	Objekt
 settings.schema_builder.type_string	String	Zeichenkette
+settings.scim.base_url	SCIM base URL	SCIM-Basis-URL
+settings.scim.base_url_hint	Enter this URL and a token in your identity provider. Removing a user there disables the account here; it is never deleted.	Gib diese URL und ein Token in deinem Identitätsanbieter ein. Wird dort ein Benutzer entfernt, wird das Konto hier deaktiviert, nie gelöscht.
+settings.scim.copy_base_url	Copy SCIM base URL	SCIM-Basis-URL kopieren
+settings.scim.copy_secret	Copy token	Token kopieren
+settings.scim.create	Create token	Token erstellen
+settings.scim.create_error	Could not create the token	Das Token konnte nicht erstellt werden
+settings.scim.created	Created	Erstellt
+settings.scim.description	Let your identity provider (Entra ID, Okta, ...) create, update and disable users through SCIM 2.0. Each token manages the users of one sign-in provider; accounts that sign in with a password are never visible to it.	Lass deinen Identitätsanbieter (Entra ID, Okta, ...) Benutzer über SCIM 2.0 anlegen, ändern und deaktivieren. Jedes Token verwaltet die Benutzer eines Anmeldeanbieters; Konten mit Passwort-Anmeldung sieht es nie.
+settings.scim.empty	No active tokens yet.	Noch keine aktiven Tokens.
+settings.scim.groups_hint	Groups pushed through SCIM become teams. Their name and members follow the identity provider; deleting a group keeps the team as a normal one.	Über SCIM übertragene Gruppen werden zu Teams. Name und Mitglieder folgen dem Identitätsanbieter; wird eine Gruppe gelöscht, bleibt das Team als normales Team bestehen.
+settings.scim.last_used	Last used	Zuletzt verwendet
+settings.scim.load_error	Could not load SCIM tokens	SCIM-Tokens konnten nicht geladen werden
+settings.scim.name	Token name	Token-Name
+settings.scim.never	never	nie
+settings.scim.no_providers	Add a sign-in provider under Configuration first. SCIM tokens are tied to one.	Lege zuerst unter Konfiguration einen Anmeldeanbieter an. SCIM-Tokens gehören zu einem.
+settings.scim.provider	Sign-in provider	Anmeldeanbieter
+settings.scim.revoke	Revoke token	Token widerrufen
+settings.scim.revoke_confirm	Revoke {name}? Your identity provider can no longer provision users with it.	{name} widerrufen? Dein Identitätsanbieter kann damit keine Benutzer mehr bereitstellen.
+settings.scim.revoke_error	Could not revoke the token	Das Token konnte nicht widerrufen werden
+settings.scim.revoked	Token revoked	Token widerrufen
+settings.scim.secret_hint	Copy it now. It is shown only once.	Kopiere es jetzt. Es wird nur einmal angezeigt.
+settings.scim.secret_title	New token	Neues Token
+settings.scim.title	Provisioning (SCIM)	Bereitstellung (SCIM)
 settings.sessions.created	Signed in	Angemeldet
 settings.sessions.current	Current	Aktuell
 settings.sessions.description	Manage your active login sessions across devices	Verwalten Sie Ihre aktiven Anmeldesitzungen
@@ -2584,10 +2787,12 @@ settings.tabs.guardrails	Guardrails	Guardrails
 settings.tabs.knowledge	Knowledge	Wissen
 settings.tabs.knowledge_setup	Knowledge setup	Wissen einrichten
 settings.tabs.models	Models	Modelle
+settings.tabs.notices	Notices	Hinweise
 settings.tabs.presets	Presets	Presets
 settings.tabs.profile	Profile	Profil
 settings.tabs.providers	Providers	Anbieter
 settings.tabs.roles	Roles	Rollen
+settings.tabs.scim	Provisioning (SCIM)	Bereitstellung (SCIM)
 settings.tabs.sessions	Sessions	Sitzungen
 settings.tabs.teams	Teams	Teams
 settings.tabs.tools	Tools	Tools
@@ -2615,6 +2820,9 @@ settings.teams.delete_success	Team deleted	Team gelöscht
 settings.teams.description	Organize users, model access, and budgets	Benutzer, Modellzugriff und Budgets organisieren
 settings.teams.description_field	Description	Beschreibung
 settings.teams.load_error	Failed to load teams	Teams konnten nicht geladen werden
+settings.teams.managed_badge	SCIM	SCIM
+settings.teams.managed_hint	{provider} manages this team's name and members through SCIM. Change them in the identity provider. Team roles, models, budgets and other settings can be changed here. When the group is deleted there, the team stays here as a normal team.	{provider} verwaltet Name und Mitglieder dieses Teams über SCIM. Ändere sie im Identitätsanbieter. Teamrollen, Modelle, Budgets und andere Einstellungen kannst du hier ändern. Wird die Gruppe dort gelöscht, bleibt das Team hier als normales Team bestehen.
+settings.teams.managed_title	Managed by {provider}	Verwaltet von {provider}
 settings.teams.members	Members	Mitglieder
 settings.teams.members_count	Members: {count}	Mitglieder: {count}
 settings.teams.models	Models	Modelle
@@ -2752,6 +2960,13 @@ settings.user_detail.budgets_empty_hint	Nothing limits what this person spends.	
 settings.user_detail.budgets_title	Budgets	Budgets
 settings.user_detail.copy_id	Copy user ID	Benutzer-ID kopieren
 settings.user_detail.created	Created	Erstellt
+settings.user_detail.disable	Disable user	Benutzer deaktivieren
+settings.user_detail.disable_confirm	{username} will be signed out everywhere and their personal API keys will be revoked. Enabling the account again does not bring those keys back.	{username} wird überall abgemeldet und die persönlichen API-Schlüssel werden widerrufen. Wird das Konto wieder aktiviert, kommen diese Schlüssel nicht zurück.
+settings.user_detail.disable_error	Could not disable the user	Der Benutzer konnte nicht deaktiviert werden
+settings.user_detail.disable_success	User disabled	Benutzer deaktiviert
+settings.user_detail.enable	Enable user	Benutzer aktivieren
+settings.user_detail.enable_error	Could not enable the user	Der Benutzer konnte nicht aktiviert werden
+settings.user_detail.enable_success	User enabled	Benutzer aktiviert
 settings.user_detail.grant_all	All models	Alle Modelle
 settings.user_detail.grant_provider	Every model of {name}	Alle Modelle von {name}
 settings.user_detail.grant_through	Through team {team}	Über das Team {team}
@@ -2803,6 +3018,9 @@ settings.user_detail.sessions_description	Where this account is signed in right 
 settings.user_detail.sessions_empty	Not signed in anywhere	Nirgends angemeldet
 settings.user_detail.sessions_empty_hint	This account has no active sessions.	Dieses Konto hat keine aktiven Sitzungen.
 settings.user_detail.sessions_title	Sessions	Sitzungen
+settings.user_detail.status	Status	Status
+settings.user_detail.status_active	Active	Aktiv
+settings.user_detail.status_disabled	Disabled since {date}	Deaktiviert seit {date}
 settings.user_detail.tabs.budgets	Budgets	Budgets
 settings.user_detail.tabs.keys	API keys	API-Schlüssel
 settings.user_detail.tabs.models	Models	Modelle
@@ -2814,6 +3032,7 @@ settings.user_detail.team_role.admin	Team admin: manages the team's presets and 
 settings.user_detail.team_role.member	Member	Mitglied
 settings.user_detail.teams_default_hint	Every user belongs to the default team.	Jeder Benutzer gehört zum Standard-Team.
 settings.user_detail.teams_description	Teams decide which models this person can use and which team budgets and presets apply.	Teams legen fest, welche Modelle diese Person nutzen kann und welche Team-Budgets und Presets gelten.
+settings.user_detail.teams_managed_hint	{provider} manages who belongs to this team through SCIM.	{provider} verwaltet über SCIM, wer zu diesem Team gehört.
 settings.user_detail.teams_note	Team roles are changed on the Teams page.	Team-Rollen werden auf der Teams-Seite geändert.
 settings.user_detail.teams_title	Teams	Teams
 settings.user_detail.via	via {permission}	über {permission}
@@ -2824,6 +3043,7 @@ sidebar.budget.pin	Pin to sidebar	In der Seitenleiste anheften
 sidebar.budget.remaining	{amount} left	{amount} übrig
 sidebar.budget.unpin	Unpin from sidebar	Von der Seitenleiste lösen
 sidebar.chats	Chats	Chats
+sidebar.documentation	Documentation	Dokumentation
 sidebar.logout	Log out	Abmelden
 sidebar.manage_mcp	Manage MCP servers	MCP-Server verwalten
 sidebar.manage_workspaces	Manage workspaces	Arbeitsbereiche verwalten
@@ -2853,6 +3073,7 @@ subagents.status.running	Working	Arbeitet
 subagents.status.user_chat	Talked with you	Hat mit dir gesprochen
 subagents.task	Task	Aufgabe
 subagents.working	The subagent is still working…	Der Subagent arbeitet noch …
+teams.errors.managed_by_scim	The members and name of this team are managed by an identity provider through SCIM.	Mitglieder und Name dieses Teams werden von einem Identitätsanbieter über SCIM verwaltet.
 welcome.description	Select a chat from the sidebar or start a new conversation	Wählen Sie einen Chat aus der Seitenleiste oder beginnen Sie eine neue Konversation
 welcome.title	Welcome to OxideChat	Willkommen bei OxideChat
 workspace.cancel	Cancel	Abbrechen
