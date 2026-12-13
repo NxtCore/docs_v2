@@ -1,26 +1,11 @@
 ---
 title: "Installation mit Docker"
-description: "Starten Sie OxideChat mit Docker Compose, behalten Sie Ihre Daten über Neustarts hinweg und aktualisieren Sie auf ein neues Image."
+description: "Starten Sie OxideChat mit Docker Compose, aktualisieren Sie es und prüfen Sie, dass das geladene Image das ist, das das Projekt veröffentlicht hat."
 ---
 
-OxideChat wird als ein Docker-Image ausgeliefert, `ghcr.io/nxtcore/oxidechat`, gebaut für `linux/amd64` und `linux/arm64`. Es enthält die API, das Web-Frontend und nginx und stellt Klartext-HTTP auf Port 8080 bereit. PostgreSQL läuft als eigener Container. Die Compose-Datei richtet beide ein.
+OxideChat wird als ein einziges Docker-Image ausgeliefert, `ghcr.io/nxtcore/oxidechat`, gebaut für `linux/amd64` und `linux/arm64`. Es enthält die API, das Web-Frontend und nginx und liefert unverschlüsseltes HTTP auf Port 8080 aus. PostgreSQL läuft als eigener Container.
 
-## Was die Compose-Datei startet
-
-| Dienst | Image | Hinweise |
-| --- | --- | --- |
-| `oxidechat` | `ghcr.io/nxtcore/oxidechat:latest` | Startet, nachdem PostgreSQL als healthy gemeldet hat. Startet neu, sofern Sie es nicht stoppen. Liest die Einstellungen aus `.env`. |
-| `postgres` | `pgvector/pgvector:pg16` | Übernimmt `POSTGRES_DB`, `POSTGRES_USER` und `POSTGRES_PASSWORD` aus `.env`. Startet neu, sofern Sie es nicht stoppen. |
-
-Der Dienst `oxidechat` setzt `POSTGRES_HOST` auf `postgres` und `POSTGRES_PORT` auf `5432` selbst. Die Werte in `.env` für diese beiden werden dadurch überschrieben.
-
-### Volumes
-
-| Volume | Eingebunden unter | Enthält |
-| --- | --- | --- |
-| `oxidechat-data` | `/app/data` | `master.key`, den Schlüssel, der gespeicherte Zugangsdaten verschlüsselt, wenn `ENCRYPTION_KEY` nicht gesetzt ist. |
-| `oxidechat-uploads` | `/app/uploads` | Hochgeladene Bilder, wenn `IMAGE_STORAGE_TYPE=file` gilt. |
-| `postgres-data` | `/var/lib/postgresql/data` | Die Datenbank. |
+Jeder Release-Tag `vX.Y.Z` veröffentlicht das Image-Tag `X.Y.Z`. Vorabversionen wie `v1.0.0-rc.1` erhalten ein eigenes Tag. Es gibt kein `latest`-Tag: Sie wählen immer die Version, die Sie betreiben, und in der Produktion fixieren Sie zusätzlich deren Digest.
 
 ## OxideChat zum ersten Mal starten
 
@@ -32,7 +17,13 @@ Der Dienst `oxidechat` setzt `POSTGRES_HOST` auf `postgres` und `POSTGRES_PORT` 
     ```
   </Step>
   <Step title=".env bearbeiten">
-    Setzen Sie `POSTGRES_PASSWORD`. Setzen Sie `BASE_URL` auf die öffentliche `https://`-URL, die Benutzer aufrufen. Setzen Sie `ENCRYPTION_KEY` auf einen hexadezimalen Schlüssel mit 64 Zeichen. Erzeugen Sie einen mit `openssl rand -hex 32`.
+    Setzen Sie diese Werte:
+
+    - `OXIDECHAT_VERSION`: die auszuführende Version, zum Beispiel `1.2.3`, oder `1.2.3@sha256:<digest>`, um ihren Digest festzulegen. Compose startet ohne diesen Wert nicht.
+    - `POSTGRES_PASSWORD`: ein Passwort Ihrer Wahl. `POSTGRES_DB` und `POSTGRES_USER` müssen ebenfalls gesetzt sein; die Beispieldatei enthält Standardwerte.
+    - `BASE_URL`: die öffentliche `https://`-URL, die Benutzer öffnen.
+    - `ENCRYPTION_KEY`: 64 hexadezimale Zeichen. Erzeugen Sie sie mit `openssl rand -hex 32`.
+    - Löschen Sie die Zeile `OXIDECHAT_DATA_DIR=./.data`, oder setzen Sie sie auf `/app/data`. Das Image setzt bereits `/app/data`, und ein anderer Wert verschiebt den erzeugten Schlüssel aus dem Volume heraus.
   </Step>
   <Step title="Container starten">
     ```bash
@@ -40,77 +31,125 @@ Der Dienst `oxidechat` setzt `POSTGRES_HOST` auf `postgres` und `POSTGRES_PORT` 
     ```
   </Step>
   <Step title="Ersten Administrator anlegen">
-    Öffnen Sie `BASE_URL` in Ihrem Browser. Der Einrichtungsbildschirm legt das erste Administratorkonto an.
+    Öffnen Sie Ihre `BASE_URL`. Der Bildschirm **Willkommen bei OxideChat** fordert Sie auf, das erste Konto anzulegen. Klicken Sie auf **Admin-Konto erstellen**. Dieses Konto hat Administratorrechte.
   </Step>
 </Steps>
 
-Alle Einstellungen in `.env` finden Sie unter [Konfiguration](/oxidechat/de/self-hosting/configuration).
+## Was Compose einrichtet
 
-<Warning>
-Sichern Sie den Verschlüsselungsschlüssel. Das ist `ENCRYPTION_KEY` oder `/app/data/master.key`, wenn Sie `ENCRYPTION_KEY` nicht setzen. Ohne ihn lassen sich gespeicherte API-Schlüssel von Anbietern und OAuth-Geheimnisse nicht entschlüsseln.
-</Warning>
+| Bestandteil | Details |
+| :--- | :--- |
+| `oxidechat` | Das OxideChat-Image. Startet neu, sofern Sie es nicht stoppen. Startet, nachdem PostgreSQL als healthy gemeldet hat. Liest `.env`. |
+| `postgres` | Das Image `pgvector/pgvector:pg16`. |
+| Port | Wird nur auf `127.0.0.1:8080` veröffentlicht. Ihr TLS-Proxy auf demselben Host leitet dorthin weiter. Würden Sie `8080:8080` veröffentlichen, wäre unverschlüsseltes HTTP im Netzwerk erreichbar. |
 
-## Was ein Update überstehen muss
+Compose legt drei Volumes an:
 
-- **Der Verschlüsselungsschlüssel**: `ENCRYPTION_KEY` oder `/app/data/master.key`.
-- **Die Datenbank**.
+| Volume | Eingebunden unter | Enthält |
+| :--- | :--- | :--- |
+| `oxidechat-data` | `/app/data` | `master.key`, der erzeugte Verschlüsselungsschlüssel, wenn `ENCRYPTION_KEY` nicht gesetzt ist. |
+| `oxidechat-uploads` | `/app/uploads` | Bilder, wenn `IMAGE_STORAGE_TYPE=file` gilt. |
+| `postgres-data` | `/var/lib/postgresql/data` | Die Datenbank. |
+
+Das Image prüft `http://localhost:8080/api/v1/health` alle 30 Sekunden und gibt sich 60 Sekunden Zeit zum Start.
+
+### Was ein Update überstehen muss
+
+- **Der Verschlüsselungsschlüssel**: `ENCRYPTION_KEY` oder `/app/data/master.key`, wenn die Variable nicht gesetzt ist. Ohne ihn lassen sich gespeicherte API-Schlüssel von Anbietern und OAuth-Geheimnisse nicht entschlüsseln. Sichern Sie ihn.
+- **Die Datenbank.**
 - **`/app/uploads`**, wenn `IMAGE_STORAGE_TYPE=file` gilt.
 
-Die benannten Volumes in der Compose-Datei bewahren alle drei bei `docker compose up -d`. Behalten Sie die Volumes, wenn Sie Container neu erstellen.
-
-## Image aktualisieren
+## Auf eine neue Version aktualisieren
 
 <Steps>
   <Step title="Datenbank sichern">
-    Tun Sie dies vor jedem Update. Siehe [Backups](/oxidechat/de/self-hosting/backups).
+    Migrationen lassen sich nicht rückgängig machen. Legen Sie deshalb zuerst ein Backup an.
   </Step>
-  <Step title="Neues Image laden">
+  <Step title="Version ändern">
+    Setzen Sie `OXIDECHAT_VERSION` in `.env` auf die neue Version, mit ihrem Digest, falls Sie einen festlegen.
+  </Step>
+  <Step title="Laden und neu starten">
     ```bash
     docker compose pull
-    ```
-  </Step>
-  <Step title="Neu starten">
-    ```bash
     docker compose up -d
     ```
   </Step>
 </Steps>
 
-Datenbankmigrationen laufen beim Start automatisch.
+Datenbankmigrationen laufen beim Start automatisch. Schlägt eine fehl oder dauert sie länger als 30 Sekunden, beendet sich der Container. `docker compose logs oxidechat` zeigt den Grund.
 
 <Warning>
-Images älter als 0.4.2 haben den erzeugten Schlüssel im Container unter `/app/.data/master.key` abgelegt. Kopieren Sie ihn vor einem Update von einem solchen Image heraus, mit `docker compose cp oxidechat:/app/.data/master.key .`. Setzen Sie danach seinen Inhalt als `ENCRYPTION_KEY`.
+Images, die älter als 0.4.2 sind, legten den erzeugten Schlüssel im Container unter `/app/.data/master.key` ab. Dasselbe gilt, wenn Ihre `.env` `OXIDECHAT_DATA_DIR=./.data` setzt. Kopieren Sie vor dem Update aus einer dieser Einrichtungen den Schlüssel heraus und setzen Sie seinen Inhalt als `ENCRYPTION_KEY`:
+
+```bash
+docker compose cp oxidechat:/app/.data/master.key .
+```
+
+Andernfalls werden die gespeicherten API-Schlüssel von Anbietern und OAuth-Geheimnisse unlesbar.
 </Warning>
 
-## Image-Version auswählen
+<Warning>
+Ein Downgrade nach einer Migration wird nicht unterstützt. Um zurückzukehren, stellen Sie das Backup wieder her, das Sie vor dem Update angelegt haben.
+</Warning>
 
-Jeder Release-Tag `vX.Y.Z` veröffentlicht das Image-Tag `X.Y.Z` und verschiebt `latest`. Vorabversionen wie `v1.0.0-rc.1` veröffentlichen nur ihr eigenes Tag. Die Compose-Datei verwendet `latest`. Um in der Produktion eine Version festzulegen, ändern Sie die Zeile `image`, zum Beispiel auf `ghcr.io/nxtcore/oxidechat:1.2.3`.
+## Image prüfen
+
+GitHub Actions baut Release-Images aus `v*`-Tags. Jedes wird keyless mit cosign (GitHub OIDC) signiert und trägt für jede Plattform eine SLSA-Provenance-Attestierung und eine SPDX-SBOM.
+
+Ein Tag kann verschoben werden. Wer in die Registry schreiben darf, kann `X.Y.Z` auf ein anderes Image zeigen lassen, und Sie bekämen es beim nächsten `docker compose pull`. Ein Digest bezeichnet genau ein Image und lässt sich nicht verschieben. Fixieren Sie in der Produktion den Digest.
+
+<Steps>
+  <Step title="Digest nachschlagen">
+    ```bash
+    docker buildx imagetools inspect ghcr.io/nxtcore/oxidechat:X.Y.Z
+    ```
+    Kopieren Sie den Wert `Digest`.
+  </Step>
+  <Step title="Signatur prüfen">
+    Die Signatur muss vom Release-Workflow dieses Projekts auf einem `v*`-Tag stammen.
+
+    ```bash
+    cosign verify ghcr.io/nxtcore/oxidechat@sha256:<digest> \
+      --certificate-identity-regexp '^https://github.com/NxtCore/OxideChat/\.github/workflows/docker-build\.yml@refs/tags/v' \
+      --certificate-oidc-issuer https://token.actions.githubusercontent.com
+    ```
+  </Step>
+  <Step title="Tag und Digest festlegen">
+    Setzen Sie in `.env`:
+
+    ```bash
+    OXIDECHAT_VERSION=X.Y.Z@sha256:<digest>
+    ```
+
+    Docker lädt genau diesen Digest. Das Tag ist nur eine Bezeichnung.
+  </Step>
+</Steps>
+
+Um eine fixierte Installation zu aktualisieren, wiederholen Sie alle drei Schritte für die neue Version.
+
+Um Provenance und SBOM zu lesen:
+
+```bash
+docker buildx imagetools inspect ghcr.io/nxtcore/oxidechat@sha256:<digest> --format '{{ json .Provenance }}'
+docker buildx imagetools inspect ghcr.io/nxtcore/oxidechat@sha256:<digest> --format '{{ json .SBOM }}'
+```
 
 ## Gut zu wissen
 
-- Der Container lauscht auf Port 8080 und spricht Klartext-HTTP. Die Compose-Datei veröffentlicht ihn nur auf `127.0.0.1:8080`. Er ist daher vom selben Host aus erreichbar, nicht aus dem Netzwerk. Stellen Sie einen TLS-Proxy davor. Siehe [Reverse Proxy](/oxidechat/de/self-hosting/reverse-proxy).
-- Wenn Sie stattdessen `8080:8080` veröffentlichen, wird Klartext-HTTP im Netzwerk freigegeben. Ändern Sie die Port-Zuordnung nur, wenn Ihr Proxy auf einem anderen Rechner läuft.
-- Schlägt eine Migration fehl oder dauert sie länger als 30 Sekunden, beendet sich der Container. Führen Sie `docker compose logs oxidechat` aus, um die Ursache zu sehen.
-- Ein Downgrade nach einer Migration wird nicht unterstützt. Stellen Sie stattdessen Ihr Backup wieder her.
-- Das Image prüft `/api/v1/health` alle 30 Sekunden und wartet nach dem Start 60 Sekunden, bevor Fehler zählen.
-- Beendet sich der Webserver, die API oder der Frontend-Prozess, stoppt der gesamte Container. `restart: unless-stopped` startet ihn dann neu.
-- Basis-Images sind über einen Digest festgelegt. Die CI signiert veröffentlichte Images mit cosign. Prüfen Sie ein Image mit `cosign verify <image>@<digest>`.
-- Das Image setzt `MIMALLOC_PURGE_DELAY=0`, damit Speicher aus dem Hashen von Passwörtern beim Anmelden freigegeben wird. Wenn Sie das Binary ohne das Image betreiben, setzen Sie diese Variable ebenfalls.
-- Das Image läuft als Nicht-Root-Benutzer.
+- Der Container spricht unverschlüsseltes HTTP. Stellen Sie einen TLS-terminierenden Proxy davor.
+- Session-Cookies sind `Secure`, sofern `BASE_URL` nicht mit `http://` beginnt. Verwenden Sie `http://` nur für lokale Installationen.
+- `TRUSTED_PROXIES` ist standardmäßig leer. Setzen Sie es auf die Adresse oder den Bereich Ihres Proxys, sonst teilen sich alle Benutzer die IP-bezogenen Ratenlimits.
+- Das Image lauscht immer auf Port 8080.
+- Das Image führt API, Web-Frontend und nginx aus. Beendet sich einer davon, stoppt der Container, und Compose startet ihn neu.
 
 ## Verwandte Seiten
 
 <CardGroup cols={2}>
-  <Card title="Konfiguration" href="/oxidechat/de/self-hosting/configuration">
-    Alle Einstellungen in `.env`.
-  </Card>
-  <Card title="Reverse Proxy" href="/oxidechat/de/self-hosting/reverse-proxy">
-    TLS davorschalten und vertrauenswürdige Proxys festlegen.
-  </Card>
-  <Card title="Backups" href="/oxidechat/de/self-hosting/backups">
-    Was Sie vor einem Update sichern sollten.
-  </Card>
+  <Card title="Umgebungsvariablen" href="/oxidechat/de/self-hosting/configuration">Alle Einstellungen in `.env`.</Card>
+  <Card title="Reverse Proxy und TLS" href="/oxidechat/de/self-hosting/reverse-proxy">Stellen Sie TLS vor OxideChat.</Card>
+  <Card title="Backups und Updates" href="/oxidechat/de/self-hosting/backups">Was Sie vor einem Update sichern.</Card>
+  <Card title="Ersteinrichtung" href="/oxidechat/de/admin/first-setup">OxideChat nach dem ersten Start konfigurieren.</Card>
 </CardGroup>
 
-{/* OPEN: README downloads from the `master` branch while the repo's main branch may differ; confirm the raw URLs are correct. */}
-{/* OPEN: `.env.example` sets `OXIDECHAT_DATA_DIR=./.data` as an active line. Compose's `env_file` overrides the image's `/app/data`, so with the default `.env` the key goes to `/app/.data/master.key`, outside the `oxidechat-data` volume. Confirm whether the example should use `/app/data`, and then whether the volume table and the Warning about `/app/data/master.key` are correct. */}
+{/* OPEN: .env.example ships OXIDECHAT_DATA_DIR=./.data uncommented, yet its own comment says the Docker image uses /app/data and the README warns this setting loses the key. Should the example line be commented out or removed? */}
+{/* OPEN: The workflow also runs on workflow_dispatch and pushes a non-release image tagged VERSION-TIMESTAMP. Should the page mention these images, and what should readers do with them? */}

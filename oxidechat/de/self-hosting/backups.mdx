@@ -1,78 +1,36 @@
 ---
 title: "Backups und Updates"
-description: "Sichern Sie die Datenbank, den Verschlüsselungsschlüssel und die Uploads Ihres OxideChat-Servers und führen Sie Updates ohne Überraschungen durch."
+description: "Erfahren Sie, was Sie sichern müssen, und wie Sie Ihren OxideChat-Server auf eine neue Version umstellen."
 ---
 
-OxideChat speichert seinen Zustand an drei Orten: in der PostgreSQL-Datenbank, im Datenverzeichnis und im Upload-Verzeichnis. Sichern Sie alle drei. Diese Seite erklärt außerdem, was mit der Datenbank passiert, wenn Sie eine neuere Version starten.
+OxideChat speichert seinen Zustand in PostgreSQL, in einem Verschlüsselungsschlüssel und optional in hochgeladenen Bilddateien. Sichern Sie diese Daten vor einem Update, und stellen Sie sie wieder her, wenn ein Update fehlschlägt.
 
 ## Was Sie sichern sollten
 
-| Was | Wo im Docker-Setup | Warum |
+| Was | Wo | Warum |
 | --- | --- | --- |
-| Datenbank | Volume `postgres-data`, eingebunden unter `/var/lib/postgresql/data` im Dienst `postgres` | Enthält Ihre Arbeitsbereichsdaten. |
-| Datenverzeichnis | Volume `oxidechat-data`, eingebunden unter `/app/data` (`OXIDECHAT_DATA_DIR`) | Enthält die generierte `master.key`, wenn Sie `ENCRYPTION_KEY` nicht setzen. |
-| Verschlüsselungsschlüssel | `ENCRYPTION_KEY` in Ihrer `.env`, oder `master.key` im Datenverzeichnis | Entschlüsselt gespeicherte API-Schlüssel von Providern und OAuth-Geheimnisse. |
-| Uploads | Volume `oxidechat-uploads`, eingebunden unter `/app/uploads` | Enthält Bilder, wenn `IMAGE_STORAGE_TYPE=file` gesetzt ist (Standardpfad `/app/uploads/images` im Image). |
+| Verschlüsselungsschlüssel | `ENCRYPTION_KEY` in `.env`, oder `master.key` im Datenverzeichnis (`OXIDECHAT_DATA_DIR`), wenn `ENCRYPTION_KEY` nicht gesetzt ist | Entschlüsselt gespeicherte API-Schlüssel von Anbietern und OAuth-Geheimnisse |
+| Datenbank | Die PostgreSQL-Datenbank (Volume `postgres-data` in der Standard-Compose-Datei) | Enthält Ihre OxideChat-Daten, außer einem externen Wissensspeicher, den Sie anbinden (siehe unten) |
+| Uploads | `/app/uploads` (Volume `oxidechat-uploads`) | Nur nötig, wenn `IMAGE_STORAGE_TYPE=file` gesetzt ist. Bei der Standardeinstellung `database` liegen Bilder in der Datenbank. |
 
-Mit dem Standardwert `IMAGE_STORAGE_TYPE=database` werden Bilder in der Datenbank gespeichert. Das Upload-Volume enthält dann keine Bilder.
+Im Docker-Image ist das Datenverzeichnis `/app/data` (Volume `oxidechat-data`). Ohne `ENCRYPTION_KEY` erzeugt OxideChat einen Schlüssel und speichert ihn dort. Die Datei `.env.example` setzt `OXIDECHAT_DATA_DIR=./.data`, wodurch der Schlüssel aus dem Volume herausgeführt wird. Löschen Sie diese Zeile, oder setzen Sie den Wert auf `/app/data`.
 
 <Warning>
-Wenn Sie den Verschlüsselungsschlüssel verlieren, können die gespeicherten API-Schlüssel von Providern und OAuth-Geheimnisse nicht mehr gelesen werden. Ein Datenbank-Backup ohne den Schlüssel stellt sie nicht wieder her. Bewahren Sie den Schlüssel getrennt vom Datenbank-Backup auf.
+Wenn Sie den Verschlüsselungsschlüssel verlieren, können gespeicherte API-Schlüssel von Anbietern und OAuth-Geheimnisse nicht mehr gelesen werden. Sichern Sie den Schlüssel auch dann, wenn Sie `ENCRYPTION_KEY` in `.env` gesetzt haben.
 </Warning>
 
-## Datenbank sichern
-
-Führen Sie `pg_dump` im Dienst `postgres` aus. Der Befehl verwendet `postgres` als Benutzer und `oxidechat` als Datenbank. Wenn Sie `POSTGRES_USER` oder `POSTGRES_DB` in Ihrer `.env` geändert haben, verwenden Sie Ihre eigenen Werte.
-
-```bash
-docker compose exec -T postgres pg_dump -U postgres -d oxidechat > oxidechat-backup.sql
-```
-
-## Schlüssel und Uploads sichern
+## Auf eine neue Version aktualisieren
 
 <Steps>
-  <Step title="Verschlüsselungsschlüssel speichern">
-    Wenn Sie `ENCRYPTION_KEY` in `.env` gesetzt haben, bewahren Sie eine Kopie dieses Werts auf (64 Hexadezimalzeichen). Wenn nicht, hat OxideChat einen Schlüssel in `OXIDECHAT_DATA_DIR/master.key` erzeugt. Kopieren Sie dann diese Datei aus dem Volume `oxidechat-data`.
+  <Step title="Sichern">
+    Sichern Sie die Datenbank sowie den Verschlüsselungsschlüssel und die Uploads, falls sie für Sie zutreffen.
   </Step>
-  <Step title="Uploads kopieren">
-    Wenn Sie `IMAGE_STORAGE_TYPE=file` verwenden, kopieren Sie den Inhalt des Volumes `oxidechat-uploads`.
+  <Step title="Neue Version setzen">
+    Setzen Sie in `.env` die Variable `OXIDECHAT_VERSION` auf die neue Version, zum Beispiel `1.2.3`. Wenn Sie das Image fixieren, verwenden Sie `1.2.3@sha256:<digest>` mit dem Digest der neuen Version. Es gibt keinen `latest`-Tag.
   </Step>
-  <Step title=".env-Datei aufbewahren">
-    Bewahren Sie eine Kopie Ihrer `.env`-Datei mit den Datenbankeinstellungen und dem Schlüssel auf.
-  </Step>
-</Steps>
-
-## Wiederherstellen
-
-<Steps>
-  <Step title="Schlüssel wiederherstellen">
-    Setzen Sie denselben `ENCRYPTION_KEY` in `.env`, oder stellen Sie `master.key` in das Datenverzeichnis wieder her, bevor Sie OxideChat starten.
-  </Step>
-  <Step title="Datenbank wiederherstellen">
-    Starten Sie nur die Datenbank und laden Sie den Dump in eine leere Datenbank:
-
+  <Step title="Image abrufen">
     ```bash
-    docker compose up -d postgres
-    docker compose exec -T postgres psql -U postgres -d oxidechat < oxidechat-backup.sql
-    ```
-  </Step>
-  <Step title="Uploads wiederherstellen">
-    Kopieren Sie Ihre gesicherten Dateien zurück in das Upload-Volume.
-  </Step>
-  <Step title="OxideChat starten">
-    Führen Sie `docker compose up -d` aus.
-  </Step>
-</Steps>
-
-## Aktualisieren
-
-<Steps>
-  <Step title="Zuerst sichern">
-    Erstellen Sie ein Datenbank-Backup und stellen Sie sicher, dass Sie Ihren Schlüssel gespeichert haben.
-  </Step>
-  <Step title="Neues Image laden">
-    ```bash
-    docker compose pull oxidechat
+    docker compose pull
     ```
   </Step>
   <Step title="Neu starten">
@@ -80,30 +38,21 @@ docker compose exec -T postgres pg_dump -U postgres -d oxidechat > oxidechat-bac
     docker compose up -d
     ```
   </Step>
-  <Step title="Logs prüfen">
-    ```bash
-    docker compose logs oxidechat
-    ```
-    Achten Sie auf `[DATABASE] Migrations completed`.
-  </Step>
 </Steps>
 
 ## Gut zu wissen
 
-- OxideChat wendet Datenbankmigrationen bei jedem Start automatisch an, bevor es Anfragen beantwortet. Sie müssen sie nicht selbst ausführen.
-- Wenn eine Migration fehlschlägt oder länger als 30 Sekunden dauert, protokolliert OxideChat den Fehler und beendet sich. Prüfen Sie das Log und stellen Sie bei Bedarf Ihr Backup wieder her, um zurückzugehen.
-- Migrationen werden durch den Start eines älteren Images nicht rückgängig gemacht. Um zu einer älteren Version zurückzukehren, stellen Sie das Datenbank-Backup wieder her, das Sie vor dem Update erstellt haben.
-- Wenn `ENCRYPTION_KEY` nicht gesetzt ist, erzeugt OxideChat beim ersten Start einen Schlüssel in `OXIDECHAT_DATA_DIR/master.key`. Wenn das Datenverzeichnis kein Volume ist, geht der Schlüssel verloren, sobald der Container neu erstellt wird.
-- Wenn Sie das Binary ohne Docker ausführen, ist `OXIDECHAT_DATA_DIR` standardmäßig `./.data`.
-- Die Compose-Datei verwendet für die Datenbank das Image `pgvector/pgvector:pg16`. Behalten Sie dieses Image beim Update bei.
+- Datenbankmigrationen laufen automatisch, wenn der Container startet.
+- Wenn eine Migration fehlschlägt oder länger als 30 Sekunden dauert, beendet sich der Container. Führen Sie `docker compose logs oxidechat` aus, um die Ursache zu sehen.
+- Ein Downgrade nach einer Migration wird nicht unterstützt. Stellen Sie stattdessen Ihr Backup wieder her.
 
-## Verwandte Seiten
+## Weitere Informationen
 
 <CardGroup cols={2}>
-  <Card title="Docker" href="/oxidechat/de/self-hosting/docker" />
+  <Card title="Docker-Einrichtung" href="/oxidechat/de/self-hosting/docker" />
   <Card title="Konfiguration" href="/oxidechat/de/self-hosting/configuration" />
 </CardGroup>
 
-{/* OPEN: The compose file uses the `latest` image tag. Is there a documented way to pin or roll back to a specific version, and does any release require extra manual steps? */}
-{/* OPEN: Does an older image refuse to start against a database that already has newer migrations applied (sqlx checks applied versions against its own list)? The page only says the migrations are not undone. */}
-{/* OPEN: Are knowledge connections (external Qdrant or pgvector) and their data covered by the database backup, or must they be backed up separately? */}
+{/* OPEN: Older releases (the README says before 0.4.2) kept the generated key at /app/.data/master.key inside the container. The sources give no version for this and no source for the copy-out steps. Which versions are affected, and should the page document it again? */}
+
+{/* OPEN: Does the default managed pgvector knowledge connection (RAG_PGVECTOR_URL) store its data in the postgres-data database, and are external Qdrant or pgvector stores covered by any backup step here? */}
