@@ -209,7 +209,7 @@
         "/api/v1/models"
       ],
       "ui": [],
-      "notes": "Model picker (search, favourites, default model), settings popover: reasoning, sampling, custom parameters, provider selection (prefer/lock), context ring."
+      "notes": "Model picker (search, favourites, default model), settings popover: reasoning, sampling, custom parameters, provider selection (prefer/lock), context ring. Link to admin/notices and explain that required arena prompts come first."
     },
     {
       "slug": "chat/files-and-images",
@@ -606,7 +606,7 @@
       "ui": [
         "/settings/notices"
       ],
-      "notes": "Notices above the chat composer: manual notices (severity, content, schedule, audience and model/preset/provider scope, dismissal and when it comes back) and provider status notices read from public status pages every 2 minutes (muting a notice or a provider, stale status after 15 minutes). List every supported status page with its link and which providers it covers: OpenAI, Anthropic, Mistral, OpenRouter, Cortecs, Azure OpenAI / Foundry (Azure status feed), Claude on Foundry (status.claude.com component), Claude on Amazon Bedrock (regional AWS Bedrock feed), Google Cloud / Vertex AI (Google Cloud incidents, filtered by location), Anthropic-managed Claude on Google Cloud (status.claude.com component). Gaps: no feed for the direct Gemini API (AI Studio), Bedrock outages posted only to the AWS multi-service feed, only bedrock-mantle hosts, Azure incidents are not filtered by region, Gemini incidents also show on Claude-on-Vertex providers on shared hosts."
+      "notes": "Notices above the chat composer: manual notices (severity, content, schedule, audience and model/preset/provider scope, dismissal and when it comes back) and provider status notices read from public status pages every 2 minutes (muting a notice or a provider, stale status after 15 minutes). List every supported status page with its link and which providers it covers: OpenAI, Anthropic, Mistral, OpenRouter, Cortecs, Azure OpenAI / Foundry (Azure status feed), Claude on Foundry (status.claude.com component), Claude on Amazon Bedrock (regional AWS Bedrock feed), Google Cloud / Vertex AI (Google Cloud incidents, filtered by location), Anthropic-managed Claude on Google Cloud (status.claude.com component). Gaps: no feed for the direct Gemini API (AI Studio), Bedrock outages posted only to the AWS multi-service feed, only bedrock-mantle hosts, Azure incidents are not filtered by region, Gemini incidents also show on Claude-on-Vertex providers on shared hosts. Include directory permissions, the pilot team example and editor screenshot, and the priority of required arena prompts over severity."
     },
     {
       "slug": "admin/models",
@@ -1241,7 +1241,7 @@
         "The Docker image sets"
       ],
       "ui": [],
-      "notes": "docker compose setup, volumes, first start, updating the image. Releases no longer publish a latest tag: Compose takes OXIDECHAT_VERSION. Images carry provenance attestations and an SBOM; give the full cosign verify command from the README."
+      "notes": "docker compose setup, volumes, first start, updating the image. Verifying the image: keyless cosign signature (certificate identity of the release workflow on a v* tag, GitHub OIDC issuer), SLSA provenance and SPDX SBOM per platform, looking up a version's digest and pinning tag@digest; there is no latest tag: OXIDECHAT_VERSION in .env picks the release (or release@digest) and Compose refuses to start without it; a tag can be moved, a digest cannot. Keep the README's warning about images older than 0.4.2 or an .env setting OXIDECHAT_DATA_DIR=./.data (copy /app/.data/master.key out before updating) and that downgrading after a migration is not supported. Include the full verification and provenance commands and put the key warning before the update steps."
     },
     {
       "slug": "self-hosting/configuration",
@@ -1314,7 +1314,7 @@
         "migrations/"
       ],
       "ui": [],
-      "notes": "What to back up (database, encryption key/data dir, uploads), migrations run on start, losing the key. Answer the open questions: pin a version with OXIDECHAT_VERSION and roll back by setting the previous version (migrations are not undone, so restore the database backup taken before the upgrade)."
+      "notes": "What to back up (database, encryption key/data dir, uploads), migrations run on start, losing the key. Upgrades: set OXIDECHAT_VERSION in .env to the new release (with its digest when pinned), then docker compose pull and up -d. Cover external knowledge stores, backing up with pg_dump, restoring into a fresh database and rolling back with the previous version and the pre-upgrade backup."
     },
     {
       "slug": "reference/permissions",

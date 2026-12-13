@@ -5,7 +5,7 @@ Checked against OxideChat sources: `frontend/pages/settings/notices.vue`, `front
 ## Changes
 
 1. **Audience picker label**: `everyone` → **Everyone** (the UI label, glossary `assignments.kind.everyone`).
-2. **Dismissal scope**: "applies to their account" was wrong. Dismissals are stored in the browser's local storage, so they apply to one browser only. Now says so.
+2. **Dismissal scope**: "applies to their account" was wrong. Dismissals are stored in the browser's local storage, so they apply to one account in one browser. Now says so.
 3. **History order**: "newest first" was wrong. The query orders unresolved notices first, then by most recent update. Text updated.
 4. **Column label**: "**Automatic** column" → "**Automatic notices** column", the header the provider tab shows (glossary `notices.admin.automatic`).
 
@@ -20,9 +20,6 @@ Checked against OxideChat sources: `frontend/pages/settings/notices.vue`, `front
 - Permissions, status labels, table of states, "Unsupported" for providers without a status page.
 - Arena presets: provider and model notices hidden in blind mode.
 - Missing-scope rule: model-scoped notices never widen to everyone.
-- Glossary labels used in bold; no internal code names; MDX placeholders are in backticks; the two Related links are in `inventory.json`.
-
-## Open questions
-
-1. Notices say "appears in the language you write it in" (editor hint) while automatic titles are translated server-side. Confirm that manual notices are shown as typed, and whether automatic titles follow each person's language. (Existing OPEN comment in the page.)
-2. Is the menu path **Settings → Notices** correct? The tab label is `settings.tabs.notices` = "Notices"; the parent menu label was not confirmed in the sources. (Existing OPEN comment in the page.)
+- Glossary labels used in bold; no internal code names; MDX placeholders are in backticks; the Related links are in `inventory.json`.
+- Settings → Notices is the settings page for both kinds of notice. Manual text stays in the language supplied by the author. Automatic titles use the reader’s language.
+- The assignment picker filters users, teams, providers, models and presets by directory permissions. Required local prompts take priority over severity in chat.

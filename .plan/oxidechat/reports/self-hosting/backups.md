@@ -4,7 +4,10 @@ Sources checked: `.env.example`, `docker-compose.yml`, `AGENTS.md` (migrations r
 
 ## Changes
 
-1. `oxidechat/en/self-hosting/backups.mdx`, Warning under "The encryption key": reworded "Back up the key together with the database, and store it separately from the dump" to "Back up the key too, and keep it apart from the database dump". The old wording said to back up the key together with the database and also separately from it.
+- Cover database, encryption key, uploads and separate backups of external knowledge stores.
+- Link to the Docker key recovery instructions before the update.
+- Keep the dump and rollback instructions. Restore into an unused database, stop on errors and point `POSTGRES_DB` at the restored database. The original database remains available for comparison.
+- A rollback needs the previous image version and the backup taken before the migration, as described in the application README.
 
 ## Verified, no change needed
 
@@ -17,12 +20,10 @@ Sources checked: `.env.example`, `docker-compose.yml`, `AGENTS.md` (migrations r
 - The `oxidechat` service waits for PostgreSQL health (`depends_on: condition: service_healthy`).
 - Migrations run on startup (`AGENTS.md`); the 30 s timeout and exit on failure or timeout (`src/main.rs`, lines 75–83).
 - The `.env` file holds `OXIDECHAT_VERSION`, the database password and other settings (`.env.example`).
-- Dump and restore commands use `POSTGRES_USER` and `POSTGRES_DB`, which the `postgres` service receives from `.env` (`docker-compose.yml`).
+- The dump uses `POSTGRES_USER` and `POSTGRES_DB` from Compose. The restore example uses the same user and a new database named `oxidechat_restored`.
 - Links `self-hosting/docker`, `self-hosting/configuration` and the `#restore-the-database` anchor exist (`inventory.json`; anchor is on this page).
 - No internal code names on the page.
-- Rollback claim: "migrations are not undone" rests on the page notes; I did not confirm it in code (I did not check `migrations/` for reversible migrations), so treat it as unverified by code.
 
 ## Open questions
 
-- The existing OPEN comment stays: the sources do not say whether the database backup should be taken with OxideChat stopped or running, or whether `pg_dump` needs extra options for pgvector data.
-- The request asked to answer "pin a version and roll back by setting the previous version" as open questions. Both are already documented on the page and supported by `.env.example` and `docker-compose.yml`, so they are not listed as open here.
+- Confirm the recommended downtime and any extra steps for external knowledge stores or pgvector. The example covers a single PostgreSQL database.

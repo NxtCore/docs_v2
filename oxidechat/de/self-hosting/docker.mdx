@@ -21,7 +21,7 @@ Jeder Release-Tag `vX.Y.Z` veröffentlicht das Image-Tag `X.Y.Z`. Vorabversionen
 
     | Variable | Wert |
     | --- | --- |
-    | `OXIDECHAT_VERSION` | Die Version, die Sie betreiben, z. B. `1.2.3`. Compose startet nicht, solange der Wert leer ist. |
+    | `OXIDECHAT_VERSION` | Wählen Sie eine Version wie `1.2.3`. Für den Produktivbetrieb [prüfen Sie das Image](#image-prüfen) und legen es mit `1.2.3@sha256:<digest>` fest. Compose benötigt eine Versionsangabe. |
     | `POSTGRES_PASSWORD` | Ein Passwort für die Datenbank. |
     | `BASE_URL` | Die öffentliche `https://`-URL, unter der Benutzer OxideChat aufrufen. |
     | `ENCRYPTION_KEY` | Ein 64-stelliger Hex-Schlüssel. Erzeugen Sie ihn mit `openssl rand -hex 32`. |
@@ -34,7 +34,7 @@ Jeder Release-Tag `vX.Y.Z` veröffentlicht das Image-Tag `X.Y.Z`. Vorabversionen
     ```
   </Step>
   <Step title="Ersten Administrator anlegen">
-    Öffnen Sie `BASE_URL` im Browser. Die Einrichtungsseite legt das erste Administratorkonto an.
+    Öffnen Sie `BASE_URL` im Browser. Füllen Sie unter **Willkommen bei OxideChat** das Formular aus und klicken Sie auf **Admin-Konto erstellen**.
   </Step>
 </Steps>
 
@@ -57,6 +57,22 @@ Beide Dienste starten automatisch neu, sofern Sie sie nicht anhalten. Der Anwend
 
 ## Aktualisieren
 
+Diese Daten müssen ein Update überstehen:
+
+- **Der Verschlüsselungsschlüssel**: `ENCRYPTION_KEY` oder `/app/data/master.key`, wenn `ENCRYPTION_KEY` nicht gesetzt ist. Ohne ihn lassen sich gespeicherte API-Schlüssel von Providern und OAuth-Geheimnisse nicht entschlüsseln. Sichern Sie ihn.
+- **Die Datenbank.**
+- **`/app/uploads`**, wenn `IMAGE_STORAGE_TYPE=file` gesetzt ist.
+
+<Warning>
+Wenn OxideChat Ihren Schlüssel erzeugt hat, prüfen Sie den Speicherort **vor dem Neuerstellen des Containers**. Images vor Version 0.4.2 und Installationen mit `OXIDECHAT_DATA_DIR=./.data` in `.env` speichern ihn außerhalb des Volumes. Kopieren Sie ihn zuerst aus dem Container.
+
+```bash
+docker compose cp oxidechat:/app/.data/master.key .
+```
+
+Setzen Sie `ENCRYPTION_KEY` in `.env` auf den Inhalt dieser Datei. Bewahren Sie eine separate Sicherung des Schlüssels auf.
+</Warning>
+
 <Steps>
   <Step title="Datenbank sichern">
     Migrationen lassen sich nicht rückgängig machen. Siehe [Backups](/oxidechat/de/self-hosting/backups).
@@ -71,16 +87,6 @@ Beide Dienste starten automatisch neu, sofern Sie sie nicht anhalten. Der Anwend
     ```
   </Step>
 </Steps>
-
-Diese Daten müssen ein Update überstehen:
-
-- **Der Verschlüsselungsschlüssel**: `ENCRYPTION_KEY` oder `/app/data/master.key`, wenn `ENCRYPTION_KEY` nicht gesetzt ist. Ohne ihn lassen sich gespeicherte API-Schlüssel von Providern und OAuth-Geheimnisse nicht entschlüsseln. Sichern Sie ihn.
-- **Die Datenbank.**
-- **`/app/uploads`**, wenn `IMAGE_STORAGE_TYPE=file` gesetzt ist.
-
-<Warning>
-Images älter als 0.4.2 und jeder Container, dessen `.env` `OXIDECHAT_DATA_DIR=./.data` setzt, haben den generierten Schlüssel im Container unter `/app/.data/master.key` gespeichert, also außerhalb des Volumes. Kopieren Sie ihn vor dem Update mit `docker compose cp oxidechat:/app/.data/master.key .` heraus und setzen Sie seinen Inhalt als `ENCRYPTION_KEY`. Andernfalls geht der Schlüssel verloren, wenn der Container neu erstellt wird.
-</Warning>
 
 ## Image prüfen
 
@@ -123,6 +129,7 @@ docker buildx imagetools inspect ghcr.io/nxtcore/oxidechat@sha256:<digest> --for
 
 ## Gut zu wissen
 
+- Tragen Sie in `TRUSTED_PROXIES` die Adresse oder den Adressbereich Ihres Reverse Proxys ein. Bleibt der Wert leer, teilen sich alle Benutzer hinter dem Proxy dessen Anfragelimit pro IP-Adresse.
 - Datenbankmigrationen laufen beim Start automatisch. Schlägt eine fehl oder dauert sie länger als 30 Sekunden, beendet sich der Container. Mit `docker compose logs oxidechat` sehen Sie, warum.
 - Ein Downgrade nach einer Migration wird nicht unterstützt. Stellen Sie stattdessen das Backup wieder her.
 - Der Container läuft als Nicht-Root-Benutzer und prüft seinen Zustand alle 30 Sekunden unter `/api/v1/health`. Fehler zählen erst 60 Sekunden nach dem Start.

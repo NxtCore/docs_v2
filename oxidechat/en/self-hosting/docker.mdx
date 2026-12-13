@@ -21,7 +21,7 @@ Every release tag `vX.Y.Z` publishes the image tag `X.Y.Z`. Pre-releases such as
 
     | Variable | Value |
     | --- | --- |
-    | `OXIDECHAT_VERSION` | The release to run, such as `1.2.3`. Compose refuses to start while it is empty. |
+    | `OXIDECHAT_VERSION` | Choose a release such as `1.2.3`. For production, [verify the image](#verify-the-image) and pin it with `1.2.3@sha256:<digest>`. Compose requires a version. |
     | `POSTGRES_PASSWORD` | A password for the database. |
     | `BASE_URL` | The public `https://` URL users open. |
     | `ENCRYPTION_KEY` | A 64-character hex key. Generate one with `openssl rand -hex 32`. |
@@ -34,7 +34,7 @@ Every release tag `vX.Y.Z` publishes the image tag `X.Y.Z`. Pre-releases such as
     ```
   </Step>
   <Step title="Create the first administrator">
-    Open `BASE_URL` in a browser. The setup screen creates the first administrator account.
+    Open `BASE_URL` in a browser. On **Welcome to OxideChat**, complete the form and click **Create Admin Account**.
   </Step>
 </Steps>
 
@@ -57,6 +57,22 @@ Both services restart automatically unless you stop them. The application port i
 
 ## Update
 
+What must survive an update:
+
+- **The encryption key**: `ENCRYPTION_KEY`, or `/app/data/master.key` when it is unset. Without it, stored provider API keys and OAuth secrets cannot be decrypted. Back it up.
+- **The database.**
+- **`/app/uploads`** when `IMAGE_STORAGE_TYPE=file`.
+
+<Warning>
+If OxideChat generated your key, check its location **before recreating the container**. Images older than 0.4.2 and installations with `OXIDECHAT_DATA_DIR=./.data` in `.env` store it outside the volume. Copy it out first.
+
+```bash
+docker compose cp oxidechat:/app/.data/master.key .
+```
+
+Set `ENCRYPTION_KEY` in `.env` to the contents of that file. Keep a separate backup of the key.
+</Warning>
+
 <Steps>
   <Step title="Back up the database">
     Migrations cannot be undone. See [Backups](/oxidechat/en/self-hosting/backups).
@@ -71,16 +87,6 @@ Both services restart automatically unless you stop them. The application port i
     ```
   </Step>
 </Steps>
-
-What must survive an update:
-
-- **The encryption key**: `ENCRYPTION_KEY`, or `/app/data/master.key` when it is unset. Without it, stored provider API keys and OAuth secrets cannot be decrypted. Back it up.
-- **The database.**
-- **`/app/uploads`** when `IMAGE_STORAGE_TYPE=file`.
-
-<Warning>
-Images older than 0.4.2, and any container whose `.env` sets `OXIDECHAT_DATA_DIR=./.data`, kept the generated key inside the container at `/app/.data/master.key`, outside the volume. Before updating, copy it out with `docker compose cp oxidechat:/app/.data/master.key .` and set its content as `ENCRYPTION_KEY`. Otherwise the key is lost when the container is recreated.
-</Warning>
 
 ## Verify the image
 
@@ -123,6 +129,7 @@ docker buildx imagetools inspect ghcr.io/nxtcore/oxidechat@sha256:<digest> --for
 
 ## Good to know
 
+- Set `TRUSTED_PROXIES` to the address or range of your reverse proxy. With the default empty value, all users behind the proxy share its per-IP rate limits.
 - Database migrations run automatically on start. If one fails or takes longer than 30 seconds, the container exits. Run `docker compose logs oxidechat` to see why.
 - Downgrading after a migration is not supported. Restore the backup instead.
 - The container runs as a non-root user and checks its own health every 30 seconds at `/api/v1/health`. It has 60 seconds after start before failures count.

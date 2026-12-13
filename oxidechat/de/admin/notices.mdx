@@ -7,10 +7,10 @@ Hinweise sind kurze Meldungen, die über dem Chat-Eingabefeld erscheinen. Sie sc
 
 ## Wer kann es nutzen
 
-- **Hinweise und Anbieterstatus ansehen** (`admin.notices.view`) lässt Sie **Einstellungen → Hinweise** öffnen, den Verlauf durchsehen und die Anbieterliste einsehen.
+- **Hinweise und Anbieterstatus ansehen** (`admin.notices.view`) lässt Sie **Einstellungen → Hinweise** (`/settings/notices`) öffnen, den Verlauf durchsehen und die Anbieterliste einsehen.
 - **Hinweise verwalten** (`admin.notices.edit`) lässt Sie manuelle Hinweise erstellen, bearbeiten und löschen sowie Anbieterstatus-Hinweise stummschalten.
 
-Ohne die Bearbeitungsberechtigung sehen Sie die Seite, aber nicht die Schaltflächen **Hinweis erstellen**, **Bearbeiten**, **Löschen**, **Stummschalten** oder die Anbieter-Schalter.
+Unter **Zuweisen** können Sie mit `admin.users.view` nach Benutzern suchen, mit `admin.teams.view` nach Teams, mit `admin.presets.view` nach Presets und mit `admin.providers.view` nach Modellen oder Anbietern.
 
 ## Einen Hinweis erstellen
 
@@ -31,7 +31,7 @@ Ohne die Bearbeitungsberechtigung sehen Sie die Seite, aber nicht die Schaltflä
     Füllen Sie **Beginn** und **Ende** aus. Lassen Sie beide Felder leer, damit der Hinweis sofort und ohne Enddatum angezeigt wird. Die Zeiten verwenden die Zeitzone Ihres Browsers. Das Ende muss nach dem Beginn liegen. Fällt eine Uhrzeit in eine doppelt vorkommende Stunde bei der Umstellung der Uhr, erscheint ein Menü für die UTC-Abweichung, damit Sie wählen können, welche gemeint ist. Eine Uhrzeit, die nicht existiert (die Stunde, die beim Umstellen auf die Sommerzeit übersprungen wird), wird abgelehnt.
   </Step>
   <Step title="Die Zielgruppe wählen">
-    Wählen Sie im Zielgruppen-Feld **Alle**, ein oder mehrere Teams oder einen oder mehrere Benutzer. Sie müssen mindestens eines davon wählen.
+    Standardmäßig ist **Alle** ausgewählt. Klicken Sie auf **Zuweisen**, um die Zielgruppe auf einzelne Benutzer oder Teams zu beschränken. Mindestens eine Zielgruppe muss ausgewählt bleiben.
   </Step>
   <Step title="Die Anzeige eingrenzen (optional)">
     Fügen Sie Modelle, Presets oder Anbieter hinzu, damit der Hinweis nur erscheint, wenn eine Person eines davon im Chat ausgewählt hat. Ohne diese Angaben wird der Hinweis überall angezeigt.
@@ -41,20 +41,26 @@ Ohne die Bearbeitungsberechtigung sehen Sie die Seite, aber nicht die Schaltflä
   </Step>
 </Steps>
 
+![Hinweis für ein Modell in der Betaphase im englischen Editor](/oxidechat/en/admin/notice-editor.png)
+
+Wenn Sie ein Pilotteam vor einem Modell in der Betaphase warnen möchten, weisen Sie dem Hinweis das Team und das Modell zu. Die Teammitglieder sehen ihn, sobald sie dieses Modell auswählen. Fügen Sie ein zweites Modell hinzu, gilt der Hinweis für beide Modelle. Bei einer blinden Arena wählen Sie das Arena-Preset selbst aus, damit die beteiligten Modelle verborgen bleiben.
+
+Legen Sie ein Ende fest, um den Hinweis aus dem Chat zu entfernen und im Verlauf zu behalten.
+
 Um einen Hinweis zu ändern, klicken Sie in seiner Zeile auf **Bearbeiten**, passen Sie die Felder an und klicken Sie auf **Änderungen speichern**. Um einen Hinweis zu entfernen, klicken Sie in seiner Zeile auf die Papierkorb-Schaltfläche und bestätigen Sie mit **Löschen** unter **Diesen Hinweis löschen?**. Nur manuelle Hinweise lassen sich bearbeiten oder löschen.
 
 ## Was Personen im Chat sehen
 
 - Ein Hinweis wird über dem Chat-Eingabefeld angezeigt, und zwar für Personen, die zu seiner Zielgruppe gehören. Wenn Sie ihn eingegrenzt haben, nur für Personen, die ein passendes Modell, Preset oder einen passenden Anbieter ausgewählt haben. Personen gleichen nur Modelle, Presets oder Anbieter ab, die sie verwenden dürfen.
 - Arena-Presets zeigen nie Hinweise zu ihren zugrunde liegenden Modellen oder Anbietern, weil diese Modelle verborgen bleiben.
-- Bei mehreren Hinweisen steht der schwerwiegendste zuerst. Eine Schaltfläche **+N weitere** klappt die übrigen auf. **Weniger anzeigen** klappt sie wieder ein.
+- Wenn Sie in einer Arena zuerst eine Antwort auswählen müssen, steht diese Aufforderung ganz oben. Die übrigen Hinweise folgen nach Schweregrad. Mit **+N weitere** klappen Sie die Liste auf, mit **Weniger anzeigen** wieder zu.
 - Ein Link **Details** öffnet Ihren Link in einem neuen Tab.
 - Jeder Hinweis hat eine Schaltfläche **Hinweis ausblenden**, außer er ist kritisch oder Sie haben das Ausblenden deaktiviert.
 - Der Chat aktualisiert Hinweise etwa einmal pro Minute.
 
 ### Wann ein ausgeblendeter Hinweis zurückkehrt
 
-Ein Ausblenden wird im Browser der Person gespeichert und gilt nur für diese Version des Hinweises. Es gilt nicht für andere Browser oder Geräte. Der Hinweis kehrt zurück, wenn Sie den Inhalt (Titel, Nachricht, Link, Schweregrad, Einstellung zum Ausblenden) oder den Zeitplan ändern. Eine Änderung der Zielgruppe oder der Zuweisungen bringt ihn nicht zurück. Ein Anbieterstatus-Hinweis kehrt zurück, wenn sich Schweregrad, Text oder Link des Vorfalls ändern.
+Wenn Sie einen Hinweis ausblenden, speichert der Browser diese Entscheidung für Ihr Konto und die aktuelle Version des Hinweises. Auf anderen Geräten oder in anderen Browsern bleibt der Hinweis sichtbar. Der Hinweis kehrt zurück, wenn Sie den Inhalt (Titel, Nachricht, Link, Schweregrad, Einstellung zum Ausblenden) oder den Zeitplan ändern. Eine Änderung der Zielgruppe oder der Zuweisungen bringt ihn nicht zurück. Ein Anbieterstatus-Hinweis kehrt zurück, wenn sich Schweregrad, Text oder Link des Vorfalls ändern.
 
 ## Den Hinweisverlauf durchsehen
 
@@ -139,7 +145,7 @@ Bei Google Cloud stammt der Standort eines Anbieters aus seinem Host oder aus de
 
 ## Gut zu wissen
 
-- Hinweise werden einmal geschrieben und allen Personen der Zielgruppe so angezeigt, wie sie eingegeben wurden. Der Hinweis im Editor besagt, dass ein Hinweis in der Sprache erscheint, in der Sie ihn schreiben. Automatische Hinweistitel richten sich nach der Sprache jeder Person.
+- Manuelle Hinweise erscheinen in der Sprache, in der Sie sie schreiben. Die Titel automatischer Hinweise erscheinen in der Sprache der jeweiligen Person.
 - Wenn Sie einen Anbieter löschen, bleiben sein Name und seine behobenen Hinweise im Verlauf erhalten, und seine offenen Hinweise werden geschlossen.
 - Wenn Sie einen Anbieter auf eine andere Statusseite oder auf einen Host ohne Statusseite verweisen, werden seine alten Vorfälle geschlossen.
 - Werden die ausgewählten Modelle, Presets oder Anbieter später gelöscht, wird der Hinweis nie auf alle ausgeweitet. Der Editor bittet Sie, ein Modell, Preset oder einen Anbieter zuzuweisen, bevor Sie erneut speichern können.
@@ -161,6 +167,3 @@ Bei Google Cloud stammt der Standort eines Anbieters aus seinem Host oder aus de
     Vergeben Sie Berechtigungen für Hinweise.
   </Card>
 </CardGroup>
-
-{/* OPEN: Notices say "appears in the language you write it in" in the editor hint, but AGENTS.md says automatic titles are localized per request; confirm that manual notices are not translated. */}
-{/* OPEN: Is the **Settings → Notices** menu path correct (tab label settings.tabs.notices = "Notices")? */}

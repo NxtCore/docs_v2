@@ -7,10 +7,10 @@ Notices are short messages that appear above the chat input. You write **manual 
 
 ## Who can use it
 
-- **View notices and provider status** (`admin.notices.view`) lets you open **Settings → Notices**, browse the history and see the provider list.
+- **View notices and provider status** (`admin.notices.view`) lets you open **Settings → Notices** (`/settings/notices`), browse the history and see the provider list.
 - **Manage notices** (`admin.notices.edit`) lets you create, edit and delete manual notices and mute provider status notices.
 
-Without the edit permission you see the page, but not the **Create notice**, **Edit**, **Delete**, **Mute** buttons or the provider switches.
+In **Assign**, you can search for users with `admin.users.view`, teams with `admin.teams.view`, presets with `admin.presets.view`, and models or providers with `admin.providers.view`.
 
 ## Create a notice
 
@@ -31,7 +31,7 @@ Without the edit permission you see the page, but not the **Create notice**, **E
     Fill in **Starts** and **Ends**. Leave both empty to show the notice right away with no end date. The times use your browser's time zone. The end must be after the start. If a time falls in a repeated hour when the clocks change, a UTC offset menu appears so you can choose which one you mean. A time that does not exist (the hour skipped when clocks go forward) is rejected.
   </Step>
   <Step title="Choose the audience">
-    In the audience picker, select **Everyone**, one or more teams, or one or more users. You must pick at least one of these.
+    **Everyone** is selected by default. Choose **Assign** to select users or teams instead. Keep at least one audience selected.
   </Step>
   <Step title="Limit where it appears (optional)">
     Add models, presets or providers to show the notice only when a person has one of them selected in the chat. Without any of these, the notice shows everywhere.
@@ -41,20 +41,26 @@ Without the edit permission you see the page, but not the **Create notice**, **E
   </Step>
 </Steps>
 
+![The notice editor with a beta warning assigned to one model](/oxidechat/en/admin/notice-editor.png)
+
+For example, to warn a pilot team about a beta model, assign both the team and the model. Team members see the notice when they select that model. Adding a second model shows the same notice with either model. In a blind arena, target the arena preset itself to avoid revealing the models behind it.
+
+To stop showing a notice and keep it in the history, set an end time.
+
 To change a notice, click **Edit** on its row, adjust the fields and click **Save changes**. To remove one, click the trash button on its row and confirm with **Delete** under **Delete this notice?**. Only manual notices can be edited or deleted.
 
 ## What people see in chat
 
 - A notice shows above the chat input to people who match its audience and, if you limited it, who have a matching model, preset or provider selected. People only match a model, preset or provider they are allowed to use.
 - Arena presets never show notices about their underlying models or providers, because those models stay hidden.
-- With several notices, the most severe one comes first and a **+N more** button expands the rest. **Show less** collapses them again.
+- If you need to choose an answer in an arena before you can continue, that prompt appears first. Other notices follow in order of severity. Use **+N more** to expand the list and **Show less** to collapse it.
 - A **Details** link opens your link in a new tab.
 - Each notice has a **Hide notice** button unless it is critical or you turned off dismissing.
 - Chat refreshes notices about once a minute.
 
 ### When a hidden notice comes back
 
-A dismissal is saved in the browser the person used, and applies only to that version of the notice. It does not carry over to other browsers or devices. The notice returns if you change the content (title, message, link, severity, dismissible setting) or the schedule. Changing the audience or the assignments does not bring it back. A provider status notice returns when the incident's severity, text or link changes.
+When you hide a notice, your browser saves that choice for your account and the current version of the notice. It does not carry over to other browsers or devices. The notice returns if you change the content (title, message, link, severity, dismissible setting) or the schedule. Changing the audience or the assignments does not bring it back. A provider status notice returns when the incident's severity, text or link changes.
 
 ## Browse the notice history
 
@@ -139,7 +145,7 @@ For Google Cloud, a provider's location comes from its host, or from the `/locat
 
 ## Good to know
 
-- Notices are written once and shown to everyone in the audience as typed. The editor's hint says a notice appears in the language you write it in. Automatic notice titles follow each person's language.
+- Everyone sees manual notices in the language you write them in. Automatic notice titles follow each person’s language.
 - Deleting a provider keeps its name and resolved notices in the history and closes its open notices.
 - Pointing a provider at a different status page, or at a host without one, closes its old incidents.
 - If the models, presets or providers you picked are deleted later, the notice never widens to everyone. The editor asks you to assign a model, preset or provider before you can save again.
@@ -161,6 +167,3 @@ For Google Cloud, a provider's location comes from its host, or from the `/locat
     Grant the notices permissions.
   </Card>
 </CardGroup>
-
-{/* OPEN: Notices say "appears in the language you write it in" in the editor hint, but AGENTS.md says automatic titles are localized per request; confirm that manual notices are not translated. */}
-{/* OPEN: Is the **Settings → Notices** menu path correct (tab label settings.tabs.notices = "Notices")? */}

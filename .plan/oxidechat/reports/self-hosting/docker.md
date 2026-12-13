@@ -4,8 +4,9 @@ Sources checked: `docker-compose.yml`, `Dockerfile`, `README.md`, `.env.example`
 
 ## Changes
 
-1. `oxidechat/en/self-hosting/docker.mdx`, "Verify the image": removed "only" from "Release images are built only from `v*` tags". The release workflow also runs on `workflow_dispatch`.
-2. `oxidechat/en/self-hosting/docker.mdx`, end of page: added an `OPEN` comment (see below).
+- Preserved the release verification commands and version pinning instructions. The release tag check applies to releases built from Git tags.
+- Kept the first administrator labels from the glossary and the proxy guidance.
+- Moved the key recovery warning ahead of the update steps. The current `.env.example` comments out `OXIDECHAT_DATA_DIR`. Existing installations can still have an override.
 
 ## Verified, no change needed
 

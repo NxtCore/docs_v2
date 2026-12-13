@@ -1,6 +1,6 @@
 ---
 title: "Backups und Updates"
-description: "Wissen Sie, was Sie sichern müssen, erstellen Sie vor jedem Update ein Backup, und rollen Sie auf eine frühere Version zurück."
+description: "Sichern Sie Ihre OxideChat-Daten vor einem Update und stellen Sie bei Bedarf die vorherige Version wieder her."
 ---
 
 Eine OxideChat-Installation speichert ihren Zustand an drei Stellen: in der Datenbank, im Verschlüsselungsschlüssel und optional in hochgeladenen Bildern. Sichern Sie alle drei, und erstellen Sie vor jedem Update ein Datenbank-Backup, weil Migrationen nicht rückgängig gemacht werden können.
@@ -13,7 +13,7 @@ Eine OxideChat-Installation speichert ihren Zustand an drei Stellen: in der Date
 | Verschlüsselungsschlüssel | `ENCRYPTION_KEY` in `.env` oder `master.key` im Datenverzeichnis (`OXIDECHAT_DATA_DIR`, `/app/data` im Docker-Image, das Volume `oxidechat-data`) | Immer. |
 | Hochgeladene Bilder | Das Volume `oxidechat-uploads` (`/app/uploads`) | `IMAGE_STORAGE_TYPE=file`. Bei der Standardeinstellung `database` liegen die Bilder im Datenbank-Backup. |
 
-Bewahren Sie außerdem eine Kopie Ihrer `.env`-Datei auf. Sie enthält `OXIDECHAT_VERSION`, das Datenbank-Passwort und die übrigen Einstellungen.
+Bewahren Sie eine geschützte Kopie der Datei `.env` mit Ihren Einstellungen auf. Sichern Sie externe Wissensspeicher separat. Der Datenbankexport enthält nur die Daten der OxideChat-Datenbank.
 
 ### Datenbank sichern
 
@@ -27,14 +27,15 @@ Speichern Sie den Dump auf einem anderen Server als dem, auf dem OxideChat läuf
 
 ### Datenbank wiederherstellen
 
-Beenden Sie die Anwendung, und spielen Sie den Dump dann in eine leere Datenbank ein:
+Stoppen Sie OxideChat und stellen Sie das Backup in einer neuen Datenbank wieder her. Das Beispiel verwendet `oxidechat_restored`. Wählen Sie einen freien Namen und lassen Sie PostgreSQL laufen. Brechen Sie bei einem Fehler ab.
 
 ```bash
 docker compose stop oxidechat
-docker compose exec -T postgres sh -c 'dropdb -U "$POSTGRES_USER" "$POSTGRES_DB" && createdb -U "$POSTGRES_USER" "$POSTGRES_DB"'
-docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < oxidechat-backup.sql
-docker compose up -d
+docker compose exec -T postgres sh -c 'createdb -U "$POSTGRES_USER" oxidechat_restored'
+docker compose exec -T postgres sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d oxidechat_restored' < oxidechat-backup.sql
 ```
+
+Setzen Sie nach erfolgreicher Wiederherstellung `POSTGRES_DB=oxidechat_restored` in `.env`. Prüfen Sie den ursprünglichen Verschlüsselungsschlüssel, die hochgeladenen Dateien und die Image-Version, bevor Sie `docker compose up -d` ausführen.
 
 ## Der Verschlüsselungsschlüssel
 
@@ -53,7 +54,7 @@ Bewahren Sie den Schlüssel außerhalb des Containers auf. Im Docker-Image ist `
 
 <Steps>
   <Step title="Backup erstellen">
-    Exportieren Sie die Datenbank wie oben beschrieben. Kopieren Sie den Verschlüsselungsschlüssel und, falls Sie Dateispeicher nutzen, die hochgeladenen Dateien.
+    Sichern Sie die Datenbank, den Verschlüsselungsschlüssel und hochgeladene Dateien. Wenn OxideChat den Schlüssel erzeugt hat, [prüfen Sie vor dem Update den Speicherort](/oxidechat/de/self-hosting/docker#aktualisieren).
   </Step>
   <Step title="Neue Version setzen">
     Ändern Sie `OXIDECHAT_VERSION` in `.env` auf die gewünschte Version, zum Beispiel `1.2.3`. Es gibt kein `latest`-Tag. Um das genaue Image festzulegen, verwenden Sie `1.2.3@sha256:` gefolgt vom Digest.
@@ -77,7 +78,7 @@ Migrationen werden nicht rückgängig gemacht, wenn Sie eine ältere Version sta
     Setzen Sie `OXIDECHAT_VERSION` in `.env` auf die Version, die Sie zuvor betrieben haben.
   </Step>
   <Step title="Datenbank wiederherstellen">
-    Beenden Sie die Anwendung, und stellen Sie das Backup wieder her, das Sie vor dem Update erstellt haben, wie unter [Datenbank wiederherstellen](#datenbank-wiederherstellen) beschrieben. Lassen Sie den letzten Befehl `docker compose up -d` vorerst weg.
+    Folgen Sie der Anleitung [Datenbank wiederherstellen](#datenbank-wiederherstellen) mit dem Backup vor dem Update. Starten Sie OxideChat erst im nächsten Schritt.
   </Step>
   <Step title="Abrufen und starten">
     ```bash
@@ -87,7 +88,7 @@ Migrationen werden nicht rückgängig gemacht, wenn Sie eine ältere Version sta
   </Step>
 </Steps>
 
-Änderungen, die nach dem Backup vorgenommen wurden, etwa neue Chats, gehen verloren.
+Die wiederhergestellte Datenbank enthält nur Änderungen bis zum Zeitpunkt des Backups. Behalten Sie die ursprüngliche Datenbank, bis Sie die wiederhergestellten Daten geprüft haben.
 
 ## Gut zu wissen
 

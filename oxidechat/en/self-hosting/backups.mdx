@@ -13,7 +13,7 @@ An OxideChat install keeps its state in three places: the database, the encrypti
 | Encryption key | `ENCRYPTION_KEY` in `.env`, or `master.key` in the data directory (`OXIDECHAT_DATA_DIR`, `/app/data` in the Docker image, the `oxidechat-data` volume) | Always. |
 | Uploaded images | The `oxidechat-uploads` volume (`/app/uploads`) | `IMAGE_STORAGE_TYPE=file`. With the default `database`, images are in the database backup. |
 
-Also keep a copy of your `.env` file. It holds `OXIDECHAT_VERSION`, the database password and the other settings.
+Keep a protected copy of `.env` with your settings. Back up any external knowledge stores separately. A dump of the OxideChat database only includes data stored in that database.
 
 ### Back up the database
 
@@ -27,14 +27,15 @@ Store the dump somewhere other than the server that runs OxideChat.
 
 ### Restore the database
 
-Stop the application, then load the dump into an empty database:
+Stop OxideChat and restore the dump into a new database. The example uses `oxidechat_restored`. Choose an unused name and keep PostgreSQL running. Stop if any command fails.
 
 ```bash
 docker compose stop oxidechat
-docker compose exec -T postgres sh -c 'dropdb -U "$POSTGRES_USER" "$POSTGRES_DB" && createdb -U "$POSTGRES_USER" "$POSTGRES_DB"'
-docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < oxidechat-backup.sql
-docker compose up -d
+docker compose exec -T postgres sh -c 'createdb -U "$POSTGRES_USER" oxidechat_restored'
+docker compose exec -T postgres sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d oxidechat_restored' < oxidechat-backup.sql
 ```
+
+After the restore succeeds, set `POSTGRES_DB=oxidechat_restored` in `.env`. Check the original encryption key, any file uploads and the image version before you run `docker compose up -d`.
 
 ## The encryption key
 
@@ -53,7 +54,7 @@ Keep the key outside the container. In the Docker image, `OXIDECHAT_DATA_DIR` is
 
 <Steps>
   <Step title="Back up">
-    Dump the database as shown above. Copy the encryption key and, if you use file storage, the uploads.
+    Back up the database, the encryption key and any file uploads. If you use a generated key, [check its location before updating](/oxidechat/en/self-hosting/docker#update).
   </Step>
   <Step title="Set the new version">
     Change `OXIDECHAT_VERSION` in `.env` to the release you want, for example `1.2.3`. There is no `latest` tag. To pin the exact image, use `1.2.3@sha256:` followed by the digest.
@@ -77,7 +78,7 @@ Migrations are not undone when you start an older version. To go back, restore t
     Set `OXIDECHAT_VERSION` in `.env` to the version you ran before.
   </Step>
   <Step title="Restore the database">
-    Stop the application and restore the backup taken before the upgrade, as shown in [Restore the database](#restore-the-database). Leave out the final `docker compose up -d` for now.
+    Follow [Restore the database](#restore-the-database) with the backup from before the upgrade. Wait until the next step to restart OxideChat.
   </Step>
   <Step title="Pull and start">
     ```bash
@@ -87,7 +88,7 @@ Migrations are not undone when you start an older version. To go back, restore t
   </Step>
 </Steps>
 
-Changes made after the backup, such as new chats, are lost.
+The restored database only contains changes made before the backup. Keep the original database until you have checked the restored data.
 
 ## Good to know
 
