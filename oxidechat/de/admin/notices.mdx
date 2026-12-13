@@ -1,0 +1,24 @@
+---
+title: "Hinweise im Chat"
+description: "Planen Sie Hinweise für bestimmte Personen oder Modelle und verwalten Sie automatische Störungsmeldungen."
+---
+
+Öffnen Sie **Einstellungen → Hinweise** (`/settings/notices`). Für den Verlauf und den Anbieterstatus benötigen Sie `admin.notices.view`. Zum Erstellen, Bearbeiten, Löschen oder Stummschalten benötigen Sie zusätzlich `admin.notices.edit`.
+
+## Eine Änderung ankündigen
+
+1. Wählen Sie unter **Alle Hinweise** die Schaltfläche **Hinweis erstellen**. Geben Sie einen Titel ein und wählen Sie **Info**, **Warnung** oder **Kritisch**. Bei Informationen und Warnungen können Sie das Ausblenden erlauben. Kritische Hinweise bleiben sichtbar, solange sie gelten.
+2. Ergänzen Sie bei Bedarf eine Nachricht in Markdown und einen Link zu weiteren Informationen. Prüfen Sie die Formatierung in der Vorschau. Alle sehen den Text in der Sprache, in der Sie ihn verfassen.
+3. Geben Sie Beginn und Ende in der angezeigten Zeitzone an. Ohne Beginn erscheint der Hinweis sofort. Ohne Enddatum bleibt er aktiv, bis Sie ihn ändern oder löschen.
+4. Standardmäßig sehen alle den Hinweis. Wenn Sie Personen oder Teams zuweisen, sehen ihn nur diese. Mit Modellen, Presets oder Anbietern können Sie die Anzeige weiter einschränken.
+5. Wählen Sie **Hinweis erstellen**. Ein geöffneter Chat prüft etwa einmal pro Minute, ob es Änderungen gibt.
+
+Wenn Sie ein Pilotteam vor einem Modell in der Betaphase warnen möchten, weisen Sie dem Hinweis das Team und das Modell zu. Die Teammitglieder sehen ihn, sobald sie dieses Modell auswählen. Fügen Sie ein zweites Modell hinzu, gilt der Hinweis für beide Modelle. Bei einer blinden Arena wählen Sie das Arena-Preset selbst aus, damit die beteiligten Modelle verborgen bleiben.
+
+Unter **Alle Hinweise** können Sie nach Quelle, Schweregrad oder Status filtern. Wenn Sie einen Hinweis bearbeiten und speichern, erscheint er auch bei Personen wieder, die ihn zuvor ausgeblendet haben. Legen Sie ein Ende fest, um den Hinweis aus dem Chat zu entfernen und im Verlauf zu behalten. Löschen Sie ihn, um ihn auch aus der Liste zu entfernen.
+
+## Störungsmeldungen verwalten
+
+Unter **Anbieterstatus** sehen Sie, welche öffentlichen Statusseiten OxideChat unterstützt und wann es sie zuletzt geprüft hat. Über den Anbieternamen gelangen Sie zur Originalmeldung. **Nicht unterstützt** bedeutet, dass OxideChat für diesen Anbieter keine Statusmeldungen abrufen kann.
+
+OxideChat aktualisiert die Meldungen automatisch. Wählen Sie unter **Alle Hinweise** bei einer Störung **Stummschalten**, um sie für alle auszublenden. Deaktivieren Sie unter **Anbieterstatus** die Option **Automatische Hinweise** für einen Anbieter, um alle seine Störungsmeldungen auszublenden. Eigene Hinweise bleiben sichtbar, auch wenn sie diesem Anbieter zugewiesen sind.

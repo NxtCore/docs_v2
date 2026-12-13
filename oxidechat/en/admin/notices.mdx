@@ -1,0 +1,26 @@
+---
+title: "Chat notices"
+description: "Schedule an announcement for specific people or models and manage automatic provider incidents."
+---
+
+Open **Settings → Notices** (`/settings/notices`). You need `admin.notices.view` to see the history and provider status. To publish, edit, delete or mute notices, you also need `admin.notices.edit`.
+
+## Announce a change
+
+1. Under **All notices**, choose **Create notice**. Enter a title and select **Info**, **Warning** or **Critical**. You can let people dismiss informational notices and warnings. Critical notices always stay visible while they apply.
+2. Optionally add a Markdown message and a link to more information. Use **Preview** to check the formatting. Everyone sees the text in the language you write it in.
+3. Set a start or end in the time zone shown in the editor. Leave the start blank to publish immediately. Leave the end blank to keep the notice active until you change or delete it.
+4. Choose **Assign** to change the audience. The default is **Everyone**. Selecting users or teams replaces that default. Add models, presets or providers to limit when those people see the notice.
+5. Choose **Create notice**. An open chat checks for changes about once a minute.
+
+![The notice editor with a beta warning assigned to one model](/oxidechat/en/admin/notice-editor.png)
+
+For example, to warn a pilot team about a beta model, assign both the team and the model. Team members see the notice when they select that model. Adding a second model shows the same notice with either model. In a blind arena, target the arena preset itself to avoid revealing the models behind it.
+
+Under **All notices**, filter by source, severity or state to find a notice. **Edit** saves a new version, so people who dismissed the previous one can see it again. To stop showing a notice and keep its history, set an end time. To remove it from the list, delete it.
+
+## Manage provider incidents
+
+Open **Provider status** to check which configured providers have a supported public status page and when each was last checked. Follow the provider link to read the original report. **Unsupported** means OxideChat has no feed for that provider.
+
+OxideChat updates provider reports automatically. To hide one incident for everyone, choose **Mute** on its row under **All notices**. To silence all automatic reports from one provider, turn off **Automatic notices** for that provider. Your own announcements still appear, including ones assigned to that provider.
