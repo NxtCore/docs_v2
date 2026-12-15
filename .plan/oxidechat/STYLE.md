@@ -52,7 +52,26 @@ Skip sections that would be empty. Reference pages (API, env vars) use tables or
 
 ## Mintlify components
 
-Use only: `Steps/Step`, `Note`, `Tip`, `Warning`, `Info`, `Card/CardGroup`, `Tabs/Tab`, `CodeGroup`, `Accordion/AccordionGroup`, `ParamField`, `ResponseField`, tables. `Warning` only for data loss, security or cost. No images (screenshots come later).
+Use only: `Steps/Step`, `Note`, `Tip`, `Warning`, `Info`, `Card/CardGroup`, `Tabs/Tab`, `CodeGroup`, `Accordion/AccordionGroup`, `ParamField`, `ResponseField`, tables. `Warning` only for data loss, security or cost.
+
+### Images and alt text
+
+When adding screenshots (wrapped in `<Frame>` or using native Markdown/HTML `<img>`):
+
+- Provide concise, descriptive `alt` text in the same language as the page (English for `oxidechat/en/`, German for `oxidechat/de/`).
+- Describe the UI state, dialog, or action shown — avoid redundant prefixes such as "Image of", "Screenshot of", "Bild von", or "Screenshot von".
+- Never leave `alt` empty on informative images, and never use filenames (e.g. `notice-editor.png`, `Reguebersicht Pn`) or generic placeholders (`Image`, `Bild`, `Screenshot`).
+- When wrapping an image in `<Frame caption="...">`, make the `alt` text complement the caption rather than repeating it verbatim.
+- For purely decorative images, place `{/* decorative */}` immediately before the image and use `alt=""` with no `title` attribute.
+- Examples:
+  - English: `![The notice editor with a beta warning assigned to one model](/oxidechat/en/admin/notice-editor.png)`
+  - German: `![Hinweis für ein Modell in der Betaphase im englischen Editor](/oxidechat/en/admin/notice-editor.png)`
+
+### Icons
+
+- Omit raw hex `color` props on `<Icon>` elements so icons inherit `currentColor` from the active light or dark theme.
+- If a semantic `color` hex value is required, it must achieve at least 3:1 WCAG 2.2 contrast against both `#FFFFFF` (light mode) and `#0F1117` (dark mode).
+
 
 ## MDX pitfalls
 
