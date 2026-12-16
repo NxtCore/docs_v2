@@ -3,9 +3,9 @@
   "theme": "maple",
   "name": "NxtCore Docs",
   "colors": {
-    "primary": "#E7DB42",
-    "light": "#F4F09E",
-    "dark": "#D4C842"
+    "primary": "#756B00",
+    "light": "#E7DB42",
+    "dark": "#5C5400"
   },
   "favicon": "/logo.png",
   "icons": {
@@ -260,48 +260,54 @@
         "product": "Discord Bot",
         "icon": "bot",
         "description": "NxtCore Discord Bot",
-        "groups": [
+        "languages": [
           {
-            "group": "Übersicht",
-            "pages": [
-              "discord-bot/index",
-              "discord-bot/editions",
-              "discord-bot/how-to-get-started",
-              "discord-bot/patchnotes",
-              "discord-bot/upcoming"
-            ]
-          },
-          {
-            "group": "Allgemeines",
-            "pages": [
-              "discord-bot/allgemeines/berechtigungen"
-            ]
-          },
-          {
-            "group": "Allgemeine Befehle",
-            "pages": [
-              "discord-bot/allgemeine-befehle/embed"
-            ]
-          },
-          {
-            "group": "Right Click Befehle",
-            "pages": [
-              "discord-bot/right-click-befehle/copy-embed",
-              "discord-bot/right-click-befehle/edit-embed",
-              "discord-bot/right-click-befehle/edit-links"
-            ]
-          },
-          {
-            "group": "Custom Plugins",
-            "pages": [
-              "discord-bot/custom-plugins/tes"
-            ]
-          },
-          {
-            "group": "Legal",
-            "pages": [
-              "discord-bot/legal/terms-of-service",
-              "discord-bot/legal/privacy-policy"
+            "language": "de",
+            "default": true,
+            "groups": [
+              {
+                "group": "Übersicht",
+                "pages": [
+                  "discord-bot/index",
+                  "discord-bot/editions",
+                  "discord-bot/how-to-get-started",
+                  "discord-bot/patchnotes",
+                  "discord-bot/upcoming"
+                ]
+              },
+              {
+                "group": "Allgemeines",
+                "pages": [
+                  "discord-bot/allgemeines/berechtigungen"
+                ]
+              },
+              {
+                "group": "Allgemeine Befehle",
+                "pages": [
+                  "discord-bot/allgemeine-befehle/embed"
+                ]
+              },
+              {
+                "group": "Right Click Befehle",
+                "pages": [
+                  "discord-bot/right-click-befehle/copy-embed",
+                  "discord-bot/right-click-befehle/edit-embed",
+                  "discord-bot/right-click-befehle/edit-links"
+                ]
+              },
+              {
+                "group": "Custom Plugins",
+                "pages": [
+                  "discord-bot/custom-plugins/tes"
+                ]
+              },
+              {
+                "group": "Legal",
+                "pages": [
+                  "discord-bot/legal/terms-of-service",
+                  "discord-bot/legal/privacy-policy"
+                ]
+              }
             ]
           }
         ]
@@ -310,54 +316,58 @@
         "product": "Turnierplattform",
         "icon": "trophy",
         "hidden": true,
-        "tabs": [
+        "languages": [
           {
-            "tab": "Start",
-            "groups": [
+            "language": "de",
+            "default": true,
+            "tabs": [
               {
-                "group": "Übersicht",
-                "pages": [
-                  "einleitung"
-                ]
-              }
-            ]
-          },
-          {
-            "tab": "Turnierplattform",
-            "groups": [
-              {
-                "group": "Übersicht",
-                "pages": [
-                  "tournaments/overview"
-                ]
-              },
-              {
-                "group": "Benutzeroberfläche",
-                "pages": [
-                  "nxtcore-WL1.1registrieren",
-                  "nxtcore-WL1.2login"
-                ]
-              },
-              {
-                "group": "Frontpage / Turnierseite",
-                "pages": [
-                  "nxtcore-WL2.1navigationturnierseite",
-                  "nxtcore-WL2.2turnierseite"
-                ]
-              },
-              {
-                "group": "Adminoberfläche",
-                "pages": [
+                "tab": "Start",
+                "groups": [
                   {
-                    "group": "Accounts",
+                    "group": "Übersicht",
                     "pages": [
-                      "nxtcore-WL3.2.1avatardekoration",
-                      "nxtcore-WL3.2.2badges",
-                      "nxtcore-WL3.2.3connections",
-                      "tournaments/admin/accounts/rulings",
-                      "nxtcore-WL3.2.4teams",
-                      "nxtcore-WL3.2.6userconnectionbans",
-                      "nxtcore-WL3.2.7userconnections"
+                      "einleitung"
+                    ]
+                  }
+                ]
+              },
+              {
+                "tab": "Turnierplattform",
+                "groups": [
+                  {
+                    "group": "Übersicht",
+                    "pages": [
+                      "tournaments/overview"
+                    ]
+                  },
+                  {
+                    "group": "Benutzeroberfläche",
+                    "pages": [
+                      "nxtcore-WL1.1registrieren",
+                      "nxtcore-WL1.2login"
+                    ]
+                  },
+                  {
+                    "group": "Frontpage / Turnierseite",
+                    "pages": [
+                      "nxtcore-WL2.1navigationturnierseite",
+                      "nxtcore-WL2.2turnierseite"
+                    ]
+                  },
+                  {
+                    "group": "Adminoberfläche",
+                    "pages": [
+                      {
+                        "group": "Accounts",
+                        "pages": [
+                          "nxtcore-WL3.2.1avatardekoration",
+                          "nxtcore-WL3.2.2badges",
+                          "nxtcore-WL3.2.3connections",
+                          "tournaments/admin/accounts/rulings",
+                          "nxtcore-WL3.2.4teams"
+                        ]
+                      }
                     ]
                   }
                 ]

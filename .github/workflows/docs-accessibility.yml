@@ -1,0 +1,28 @@
+name: Docs Accessibility Checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  accessibility:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check documentation image alt text
+        run: node scripts/check-image-alt.mjs
+
+      - name: Check <Icon> color contrast
+        run: node scripts/check-icon-contrast.mjs
+
+      - name: Validate Mintlify configuration and docs
+        run: npx --yes mint validate
