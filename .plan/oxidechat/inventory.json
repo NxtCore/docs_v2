@@ -406,7 +406,8 @@
         "frontend/pages/settings/usage.vue"
       ],
       "specs": [
-        "sidebar-budget.spec.ts"
+        "sidebar-budget.spec.ts",
+        "chat-budget-notices.spec.ts"
       ],
       "permissions": [],
       "env": [],
@@ -503,7 +504,8 @@
       ],
       "specs": [
         "admin.spec.ts",
-        "settings-save-bar.spec.ts"
+        "settings-save-bar.spec.ts",
+        "chat-onboarding.spec.ts"
       ],
       "permissions": [
         "admin.config.view",

@@ -9,6 +9,12 @@ The bar under the message box holds the controls that decide how the model answe
 
 You may see [announcements or provider incidents](/oxidechat/en/admin/notices) for your current selection. If you need to choose an answer in an arena before you can continue, that prompt appears first. Other notices follow in order of severity. Expand the list to see the others. If you dismiss a notice, it stays hidden in this browser until it changes. Critical notices cannot be dismissed.
 
+Three notices are about you rather than about a provider:
+
+- **You have used 90% of your budget** appears once you have used 90% of a budget. You can dismiss it.
+- **Budget limit reached for this model** or **All available models are currently blocked by your budget** appears when a budget blocks you. It says when the budget resets and disappears after the reset. Click **View usage** to see your budgets.
+- **No models are available right now** appears when you have no model to chat with. Contact an administrator. People who may set up providers see an **Add provider** button instead.
+
 ## Pick a model
 
 <Steps>
@@ -27,7 +33,7 @@ Each row shows the model's name, its model ID and its context size, for example 
 
 The bar shows the model name without a provider prefix such as `Acme Labs: `. Hover over it to see the full name.
 
-If your budget for a model is used up, the row is greyed out and shows **Budget reached**. You cannot select it.
+If your budget for a model is used up, the row is greyed out and shows **Budget reached** with the date the budget resets. You cannot select it until then.
 
 ## Mark favourites and a default model
 
@@ -35,6 +41,20 @@ If your budget for a model is used up, the row is greyed out and shows **Budget 
 - Click the bookmark on a row (**Set as default model**) to make it the model for new chats. Click it again to remove the default.
 
 Presets and arenas in the list have the same star and bookmark.
+
+## Use keyboard shortcuts
+
+Press `?` outside a text field, or `Ctrl`+`/` anywhere in the chat, to open **Keyboard shortcuts**. On a Mac, use `Cmd` instead of `Ctrl`.
+
+| Shortcut | What it does |
+| --- | --- |
+| `Ctrl`+`Shift`+`O` | Start a new chat |
+| `Esc` | Stop generating. If a menu or dialog is open, it only closes that. |
+| `/` | Focus the message input |
+| `?` or `Ctrl`+`/` | Show the keyboard shortcuts |
+| `Ctrl`+`B` | Show or hide the sidebar |
+| `Enter` | Send the message |
+| `Shift`+`Enter` | Insert a new line |
 
 ## Open the chat settings
 
@@ -116,6 +136,7 @@ The ring next to the send button shows how much of the model's context the chat 
 ## Good to know
 
 - The model, reasoning level and provider you choose apply to your next message.
+- Text you have not sent yet is kept in this browser, separately for each chat. It is still there after you reload the page or switch chats, and it is removed when you send it, delete the chat or sign out. Attachments are not kept.
 - Reasoning and provider choices show as chips on the settings button only while they are set.
 - If a model cannot read images, attaching an image shows **The selected model cannot read images.**
 - If the picker has no match, it shows **No models found**.

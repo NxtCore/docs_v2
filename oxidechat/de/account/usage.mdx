@@ -13,6 +13,8 @@ Wenn ein Budget für Sie gilt, wird der verbleibende Betrag in dem Menü angezei
 - Wenn Sie 90 % oder mehr eines Budgets verbraucht haben, werden der Balken und der Betrag rot.
 - Wenn kein Budget für Sie gilt, wird nichts angezeigt.
 
+Klicken Sie auf den Betrag, um **Aktive Budgets** zu öffnen. Dort steht jedes Budget mit dem verbrauchten und dem verbleibenden Betrag, dem Zeitpunkt der Zurücksetzung und dem, was passiert, wenn es aufgebraucht ist: **Blockieren**, **Warnen** oder **Erlauben**. Klicken Sie auf **Nutzung ansehen**, um Ihre Nutzungsseite zu öffnen.
+
 ## Das Budget in der Seitenleiste sichtbar halten
 
 <Steps>
@@ -46,13 +48,13 @@ Ihre Auswahl wird in diesem Browser gespeichert und bleibt erhalten, wenn Sie di
   </Step>
 </Steps>
 
-Die Seite zeigt nur Ihre eigene Nutzung.
+Die Seite zeigt nur Ihre eigene Nutzung. Wenn Budgets für Sie gelten, zeigt **Aktive Budgets** oben jedes davon mit Intervall, verbleibendem Betrag und Zeitpunkt der Zurücksetzung. Ein gleitendes Budget hat kein festes Datum: Ausgaben fallen heraus, sobald sie alt genug sind.
 
 ## Gut zu wissen
 
-- Ihr verbleibendes Budget wird nach jeder Antwort aktualisiert, die Sie in einem Chat erhalten.
+- Ihr verbleibendes Budget wird nach jeder Antwort aktualisiert, die Sie in einem Chat erhalten, und wenn ein Budget zurückgesetzt wird.
 - Wenn das Laden der Nutzungsdaten fehlschlägt, erscheint eine Fehlermeldung.
-- Wenn ein Budget, das Modelle sperrt, aufgebraucht ist, werden diese Modelle in der Modellauswahl mit **Budget erreicht** markiert.
+- Wenn ein Budget, das Modelle sperrt, aufgebraucht ist, werden diese Modelle in der Modellauswahl mit **Budget erreicht** markiert, und ein Hinweis über dem Nachrichtenfeld nennt den Zeitpunkt der Zurücksetzung. Wird eine Nachricht abgelehnt, weil das Budget aufgebraucht ist, steht ihr Text wieder im Nachrichtenfeld.
 - Budgets werden von Administratoren festgelegt. Siehe [Budgets](/oxidechat/de/admin/budgets).
 
 ## Verwandte Seiten
@@ -66,5 +68,4 @@ Die Seite zeigt nur Ihre eigene Nutzung.
   </Card>
 </CardGroup>
 
-{/* OPEN: What exactly happens when a budget is used up and set to block: are chat requests rejected, and until when (reset or admin change)? The frontend only shows a "Budget reached" marker in the model picker. Server behaviour is not in the sources. */}
 {/* OPEN: What happens when a budget is set to warn? The sources show the option but not its effect. */}
