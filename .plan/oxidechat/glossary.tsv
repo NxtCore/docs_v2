@@ -1,4 +1,5 @@
 key	en	de
+accessibility.skip_to_content	Skip to main content	Zum Hauptinhalt springen
 assignments.add	Assign	Zuweisen
 assignments.all	All	Alle Typen
 assignments.all_providers	All providers	Alle Anbieter
@@ -157,6 +158,10 @@ chat.composer.knowledge_chip	Knowledge: {count}	Wissen: {count}
 chat.composer.knowledge_not_allowed	Not allowed for the selected model	Für das gewählte Modell nicht erlaubt
 chat.composer.mcp_accounts	MCP accounts	MCP-Konten
 chat.composer.mcp_accounts_chip	Accounts off: {count}	Konten aus: {count}
+chat.composer.no_model_notice_admin	No models are configured yet. Add a provider to start chatting.	Es sind noch keine Modelle konfiguriert. Füge einen Anbieter hinzu, um zu chatten.
+chat.composer.no_model_notice_user	No models are available right now. Contact an administrator for access.	Derzeit sind keine Modelle verfügbar. Wende dich für Zugriff an einen Administrator.
+chat.composer.no_model_placeholder_admin	Add a provider to start chatting...	Füge einen Anbieter hinzu, um zu chatten...
+chat.composer.no_model_placeholder_user	No models available — contact an administrator	Keine Modelle verfügbar — wende dich an einen Administrator
 chat.composer.placeholder_default	Select a model and start typing...	Wählen Sie ein Modell und beginnen Sie zu tippen...
 chat.composer.placeholder_model	Message {model}...	Nachricht an {model}...
 chat.composer.reasoning	Reasoning	Reasoning
@@ -180,6 +185,11 @@ chat.context_menu.rename	Rename	Umbenennen
 chat.context_menu.rename_prompt	Enter new title:	Neuen Titel eingeben:
 chat.context_menu.unarchive	Unarchive	Aus Archiv entnehmen
 chat.context_menu.unpin	Unpin	Lösen
+chat.empty_state.add_provider_cta	Add provider	Anbieter hinzufügen
+chat.empty_state.default_starter_1	Summarize a complex topic into key takeaways	Fasse ein komplexes Thema in den wichtigsten Punkten zusammen
+chat.empty_state.default_starter_2	Help me debug or review a piece of code	Hilf mir beim Debuggen oder Prüfen eines Code-Abschnitts
+chat.empty_state.default_starter_3	Draft a clear and concise email or document	Entwirf eine klare und prägnante E-Mail oder ein Dokument
+chat.empty_state.default_starter_4	Brainstorm ideas and compare trade-offs for a project	Sammle Ideen und vergleiche Vor- und Nachteile für ein Projekt
 chat.empty_state.desc_1	Ask me anything about code, math, or creative writing.	Fragen Sie mich alles über Code, Mathematik oder kreatives Schreiben.
 chat.empty_state.desc_2	I can help you brainstorm, analyze data, or write content.	Ich helfe Ihnen beim Brainstorming, der Datenanalyse oder beim Schreiben von Inhalten.
 chat.empty_state.desc_3	Need help with a project? Just describe what you're working on.	Brauchen Sie Hilfe bei einem Projekt? Beschreiben Sie einfach, woran Sie arbeiten.
@@ -188,30 +198,87 @@ chat.empty_state.desc_5	Start a conversation and let's explore ideas together.	B
 chat.empty_state.greeting_afternoon	Good afternoon	Guten Tag
 chat.empty_state.greeting_evening	Good evening	Guten Abend
 chat.empty_state.greeting_morning	Good morning	Guten Morgen
+chat.empty_state.no_models_admin_desc	Connect your first AI provider to enable chat models for your workspace.	Verbinde deinen ersten KI-Anbieter, um Chat-Modelle für deinen Arbeitsbereich bereitzustellen.
+chat.empty_state.no_models_title	No models available yet	Noch keine Modelle verfügbar
+chat.empty_state.no_models_user_desc	No chat models are configured yet. Please contact an administrator to set up a provider.	Es sind noch keine Chat-Modelle konfiguriert. Bitte wende dich an einen Administrator, um einen Anbieter einzurichten.
 chat.empty_state.username_default	there	dort
 chat.errors.attachment_not_found	An attached file was not found.	Eine angehängte Datei wurde nicht gefunden.
 chat.errors.context_too_large	This chat with its attached files is about {tokens} tokens, more than the model's context window of {limit}. Remove a file or use a knowledge base instead.	Dieser Chat ist mit den angehängten Dateien etwa {tokens} Tokens lang, mehr als das Kontextfenster des Modells von {limit}. Entferne eine Datei oder nutze stattdessen eine Wissensdatenbank.
+chat.errors.create_failed	The chat could not be created. Your message is back in the input.	Der Chat konnte nicht erstellt werden. Deine Nachricht steht wieder im Eingabefeld.
 chat.errors.knowledge_image_model_not_allowed	This chat contains knowledge that the configured image model may not see, so no image was generated.	Dieser Chat enthält Wissen, das das eingestellte Bildmodell nicht sehen darf, daher wurde kein Bild erzeugt.
 chat.errors.knowledge_model_not_allowed	This chat contains knowledge that this model or provider may not see. Pick an allowed model or start a new chat.	Dieser Chat enthält Wissen, das dieses Modell oder dieser Anbieter nicht sehen darf. Wähle ein erlaubtes Modell oder starte einen neuen Chat.
 chat.errors.knowledge_search_failed	The knowledge search failed: {reason}	Die Wissenssuche ist fehlgeschlagen: {reason}
+chat.errors.network_failed	The connection was lost. Check your network and try again.	Die Verbindung wurde unterbrochen. Prüfe dein Netzwerk und versuche es erneut.
 chat.errors.no_provider_allowed	No upstream provider is allowed for this model	Für dieses Modell ist kein Upstream-Anbieter freigegeben
 chat.errors.provider_not_allowed	This upstream provider is not allowed for you	Dieser Upstream-Anbieter ist für dich nicht freigegeben
 chat.errors.request_failed	The request to the model failed. Try again or pick another model.	Die Anfrage an das Modell ist fehlgeschlagen. Versuche es erneut oder wähle ein anderes Modell.
 chat.errors.sampling_invalid	A sampling value is out of range, or a custom field is reserved, malformed or too large	Ein Sampling-Wert liegt außerhalb des Bereichs, oder ein eigenes Feld ist reserviert, ungültig oder zu groß
+chat.errors.tool_not_offered	Tool '{name}' is not enabled for this turn	Das Tool '{name}' ist für diesen Schritt nicht aktiviert
 chat.go_to_source_chat	Go to source chat	Zum Ursprungschat
 chat.guard_blocked_title	Blocked by a security rule	Von einer Sicherheitsregel blockiert
 chat.guard_routed	Answered by {model} because of a security rule	Wegen einer Sicherheitsregel von {model} beantwortet
 chat.image_preview.copied	Copied!	Kopiert!
 chat.image_preview.copy	Copy URL	URL kopieren
 chat.image_preview.download	Download	Herunterladen
+chat.interactive_ui.action	Action	Aktion
+chat.interactive_ui.chart_area	Area	Fläche
+chat.interactive_ui.chart_bar	Bar	Balken
+chat.interactive_ui.chart_donut	Donut	Ring
+chat.interactive_ui.chart_line	Line	Linie
+chat.interactive_ui.chart_pie	Pie	Kreis
+chat.interactive_ui.chart_stacked	Stacked	Gestapelt
+chat.interactive_ui.chart_title	Chart	Diagramm
+chat.interactive_ui.checklist_progress	{done} / {total} done	{done} / {total} erledigt
+chat.interactive_ui.close	Close	Schließen
+chat.interactive_ui.diagram_title	Diagram	Diagramm
+chat.interactive_ui.download_csv	Download CSV	CSV herunterladen
+chat.interactive_ui.download_png	Download PNG	PNG herunterladen
+chat.interactive_ui.empty_table	No rows	Keine Einträge
+chat.interactive_ui.expand	Expand	Vergrößern
+chat.interactive_ui.flashcards_all_cards	All cards	Alle Karten
+chat.interactive_ui.flashcards_back	Back	Rückseite
+chat.interactive_ui.flashcards_done	All cards mastered!	Alle Karten gemeistert!
+chat.interactive_ui.flashcards_flip_hint	Click to flip	Klicken zum Umdrehen
+chat.interactive_ui.flashcards_front	Front	Vorderseite
+chat.interactive_ui.flashcards_known	Got it	Gewusst
+chat.interactive_ui.flashcards_known_count	{known} / {total} known	{known} / {total} gewusst
+chat.interactive_ui.flashcards_review	Review again	Nochmal üben
+chat.interactive_ui.flashcards_review_only	Review only	Nur offene
+chat.interactive_ui.flashcards_shuffle	Shuffle	Mischen
+chat.interactive_ui.no	No	Nein
+chat.interactive_ui.no_data	No data	Keine Daten
+chat.interactive_ui.no_matches	No matching rows	Keine Treffer
+chat.interactive_ui.quiz_correct	Correct!	Richtig!
+chat.interactive_ui.quiz_explain_missed	Explain my mistakes	Meine Fehler erklären
+chat.interactive_ui.quiz_finish	See results	Ergebnis anzeigen
+chat.interactive_ui.quiz_incorrect	Not quite	Nicht ganz richtig
+chat.interactive_ui.quiz_mistake	- {question} (answered: "{picked}", correct: "{correct}")	- {question} (meine Antwort: "{picked}", richtig: "{correct}")
+chat.interactive_ui.quiz_next	Next	Weiter
+chat.interactive_ui.quiz_previous	Previous	Zurück
+chat.interactive_ui.quiz_question	Question {current} of {total}	Frage {current} von {total}
+chat.interactive_ui.quiz_retry	Try again	Nochmal versuchen
+chat.interactive_ui.quiz_score	{score} of {total} correct	{score} von {total} richtig
+chat.interactive_ui.quiz_show_hint	Show hint	Hinweis anzeigen
+chat.interactive_ui.reset	Reset	Zurücksetzen
+chat.interactive_ui.retry	Retry	Erneut versuchen
+chat.interactive_ui.review_message	Review message before sending	Nachricht vor dem Senden prüfen
+chat.interactive_ui.save_failed	Your changes could not be saved.	Die Änderungen konnten nicht gespeichert werden.
+chat.interactive_ui.search_placeholder	Search...	Suchen...
+chat.interactive_ui.select_placeholder	Select an option...	Option wählen...
+chat.interactive_ui.submit	Submit	Absenden
+chat.interactive_ui.table_title	Table	Tabelle
+chat.interactive_ui.total	Total	Gesamt
+chat.interactive_ui.yes	Yes	Ja
 chat.level.reset	Back to the default level	Zurück zur Standardstufe
 chat.level.title	Level	Stufe
+chat.list.failed_reply	Reply failed	Antwort fehlgeschlagen
 chat.list.new_chat	New chat	Neuer Chat
 chat.list.older	Older	Älter
 chat.list.past_30_days	Past 30 days	Letzte 30 Tage
 chat.list.past_7_days	Past 7 days	Letzte 7 Tage
 chat.list.pinned	Pinned	Angeheftet
 chat.list.today	Today	Heute
+chat.list.unread_reply	New reply	Neue Antwort
 chat.list.yesterday	Yesterday	Gestern
 chat.message_actions.branch_to_new_chat	Branch to new chat	Neuen Chat abzweigen
 chat.message_actions.cache_write_tokens	Cache writes	In den Cache geschrieben
@@ -249,6 +316,8 @@ chat.message_item.edit_message	Edit message	Nachricht bearbeiten
 chat.message_item.reasoning	Reasoning	Reasoning
 chat.message_item.save_and_fork	Save & Fork	Speichern & abzweigen
 chat.model_selector.no_models	No models found	Keine Modelle gefunden
+chat.model_selector.no_models_admin_hint	No models configured yet. Add a provider to get started.	Noch keine Modelle konfiguriert. Füge einen Anbieter hinzu, um zu starten.
+chat.model_selector.no_models_user_hint	No models are available. Contact an administrator to request access.	Keine Modelle verfügbar. Wende dich an einen Administrator, um Zugriff anzufragen.
 chat.model_selector.reasoning_capable	Reasoning capable	Reasoning-fähig
 chat.model_selector.search_models	Search models...	Modelle suchen...
 chat.model_selector.select_model	Select model	Modell auswählen
@@ -311,6 +380,24 @@ chat.sampling.save	Save	Speichern
 chat.sampling.save_failed	Sampling settings could not be saved	Sampling-Einstellungen konnten nicht gespeichert werden
 chat.sampling.saved	Sampling settings saved	Sampling-Einstellungen gespeichert
 chat.sampling.title	Sampling	Sampling
+chat.shortcuts.description	Navigate and control chat faster from your keyboard.	Navigiere und steuere den Chat schneller per Tastatur.
+chat.shortcuts.focus_composer	Focus message input	Nachrichteneingabe fokussieren
+chat.shortcuts.key_cmd	Cmd	Cmd
+chat.shortcuts.key_ctrl	Ctrl	Strg
+chat.shortcuts.key_enter	Enter	Enter
+chat.shortcuts.key_esc	Esc	Esc
+chat.shortcuts.key_shift	Shift	Umschalt
+chat.shortcuts.new_chat	Start a new chat	Neuen Chat starten
+chat.shortcuts.new_line	Insert new line	Neue Zeile einfügen
+chat.shortcuts.send_message	Send message	Nachricht senden
+chat.shortcuts.stop_stream	Stop generating	Generierung stoppen
+chat.shortcuts.title	Keyboard shortcuts	Tastenkürzel
+chat.shortcuts.toggle_help	Show keyboard shortcuts	Tastenkürzel anzeigen
+chat.shortcuts.toggle_sidebar	Toggle sidebar	Seitenleiste ein-/ausblenden
+chat.stream_error.dismiss	Dismiss error	Fehler ausblenden
+chat.stream_error.retry	Retry	Erneut versuchen
+chat.stream_error.retry_with_model	Retry with model	Mit anderem Modell versuchen
+chat.stream_error.title	Response interrupted	Antwort unterbrochen
 chat.streaming_message.assistant	Assistant	Assistent
 chat.tool_execution.arguments	Arguments	Argumente
 chat.tool_execution.complete	Complete	Abgeschlossen
@@ -338,9 +425,12 @@ chat.tool_selector.sub_tools	{count} sub-tools	{count} Unterwerkzeuge
 chat.tool_selector.title	Tools	Werkzeuge
 chat.tool_selector.tools	tools	Werkzeuge
 chat.tool_selector.unknown_server	Unknown MCP server	Unbekannter MCP-Server
+common.actions	Actions	Aktionen
+common.add	Add	Hinzufügen
 common.cancel	Cancel	Abbrechen
 common.close	Close	Schließen
 common.copied	Copied	Kopiert
+common.copy	Copy	Kopieren
 common.copy_to_clipboard	Copied to clipboard	In die Zwischenablage kopiert
 common.create	Create	Erstellen
 common.delete	Delete	Löschen
@@ -622,6 +712,7 @@ developer.logs.type.gateway.embeddings	Embeddings	Embeddings
 developer.logs.type.gateway.image_edits	Image edit	Bildbearbeitung
 developer.logs.type.gateway.image_generations	Image generation	Bilderzeugung
 developer.logs.type.gateway.messages	Messages	Messages
+developer.logs.type.gateway.ocr	Document reading	Dokumente lesen
 developer.logs.type.gateway.rerank	Rerank	Rerank
 developer.logs.type.gateway.responses	Responses	Responses
 developer.logs.type.gateway.speech	Speech	Sprachausgabe
@@ -690,7 +781,6 @@ developer.playground.details_empty	Send a request to inspect it here.	Sende eine
 developer.playground.empty	Send a message to see the answer, its latency and token usage.	Sende eine Nachricht, um die Antwort, ihre Latenz und den Tokenverbrauch zu sehen.
 developer.playground.error	The request failed	Die Anfrage ist fehlgeschlagen
 developer.playground.finish	Finish: {value}	Ende: {value}
-developer.playground.forget	Forget	Vergessen
 developer.playground.key	API key	API-Schlüssel
 developer.playground.lang_curl	curl	curl
 developer.playground.lang_javascript	JavaScript	JavaScript
@@ -707,6 +797,8 @@ developer.playground.request	Request	Anfrage
 developer.playground.response_headers	Response headers	Antwort-Header
 developer.playground.retry	Retry	Wiederholen
 developer.playground.send	Send	Senden
+developer.playground.session_auth_hint	Authenticated via your signed-in session using this key's limits and logs.	Über deine angemeldete Sitzung authentifiziert – Limits und Protokolle dieses Schlüssels gelten.
+developer.playground.session_expired	Your session has expired. Sign in again in another tab, then retry.	Deine Sitzung ist abgelaufen. Melde dich in einem anderen Tab wieder an und versuche es erneut.
 developer.playground.shortcut	Ctrl+Enter to send	Strg+Enter zum Senden
 developer.playground.stop	Stop	Stopp
 developer.playground.stopped	Stopped	Gestoppt
@@ -718,10 +810,6 @@ developer.playground.tab_code	Code	Code
 developer.playground.tab_details	Request details	Anfragedetails
 developer.playground.temperature	Temperature	Temperatur
 developer.playground.title	Playground	Playground
-developer.playground.token	Key secret	Geheimer Schlüssel
-developer.playground.token_hint	Full keys are only shown at creation. The secret stays in this page and is never stored.	Vollständige Schlüssel werden nur bei der Erstellung angezeigt. Das Geheimnis bleibt auf dieser Seite und wird nie gespeichert.
-developer.playground.token_known	Secret available until you reload this page	Geheimnis verfügbar, bis du diese Seite neu lädst
-developer.playground.token_placeholder	Paste the full key	Vollständigen Schlüssel einfügen
 developer.playground.tokens	{input} in / {output} out	{input} rein / {output} raus
 developer.playground.total	Total {value}	Gesamt {value}
 developer.playground.ttft	First token {value}	Erstes Token {value}
@@ -773,6 +861,10 @@ developer.status.disabled	Disabled	Deaktiviert
 developer.status.expired	Expired	Abgelaufen
 developer.status.revoked	Revoked	Widerrufen
 developer.title	Developer	Entwickler
+easter_eggs.family_complete	La famille Chonk est au complet.	La famille Chonk est au complet.
+easter_eggs.pet	Pet the Chonks	Die Chonks streicheln
+easter_eggs.progress	{count} of 3 Chonks met	{count} von 3 Chonks getroffen
+easter_eggs.purr	prrr…	prrr…
 error_messages.theme_import_failed	Failed to import theme	Fehler beim Importieren des Themes
 errors.already_exists	This already exists.	Dies existiert bereits.
 errors.bad_request	The request is invalid.	Die Anfrage ist ungültig.
@@ -805,6 +897,7 @@ gateway.errors.budget_unavailable	Budget enforcement is temporarily unavailable	
 gateway.errors.gateway_model_unavailable	No model behind this gateway model can take the request right now	Kein Modell hinter diesem Gateway-Modell kann die Anfrage gerade annehmen
 gateway.errors.insufficient_scope	API key is not permitted to use this endpoint	Der API-Schlüssel ist für diesen Endpunkt nicht berechtigt
 gateway.errors.invalid_type	Invalid model type. Use one of: chat, embedding, reranking, transcription, speech, image, decision, systemone.	Ungültiger Modelltyp. Erlaubt sind: chat, embedding, reranking, transcription, speech, image, decision, systemone.
+gateway.errors.key_unusable	This API key can't be used. It was revoked or disabled, has expired, or its team no longer has gateway access.	Dieser API-Schlüssel kann nicht verwendet werden. Er wurde widerrufen oder deaktiviert, ist abgelaufen oder sein Team hat keinen Gateway-Zugriff mehr.
 gateway.errors.limit_concurrency	Concurrent request limit exceeded. Please retry later.	Limit gleichzeitiger Anfragen überschritten. Bitte später erneut versuchen.
 gateway.errors.limit_requests	Request limit exceeded. Please retry later.	Anfragelimit überschritten. Bitte später erneut versuchen.
 gateway.errors.limit_tokens	Token limit exceeded. Reduce the requested tokens or retry later.	Tokenlimit überschritten. Bitte weniger Tokens anfordern oder später erneut versuchen.
@@ -2009,6 +2102,15 @@ settings.admin.default_model_hint	Pre-select this model for all users when no te
 settings.admin_config.allowed_providers.hint	Choose, for each routing provider such as OpenRouter, which upstream providers requests may reach. Teams can narrow the lists further.	Lege für jeden routenden Anbieter wie OpenRouter fest, welche Upstream-Anbieter Anfragen erreichen dürfen. Teams können die Listen weiter einschränken.
 settings.admin_config.allowed_providers.label	Upstream providers	Upstream-Anbieter
 settings.admin_config.coming_soon	Configuration management coming soon	Konfigurationsverwaltung kommt bald
+settings.admin_config.default_starters	Default conversation starters	Standard-Gesprächsstarter
+settings.admin_config.default_starters_disable	Disable starters	Starter deaktivieren
+settings.admin_config.default_starters_disabled_state	Starters are disabled for regular models	Starter sind für reguläre Modelle deaktiviert
+settings.admin_config.default_starters_enable	Enable starters	Starter aktivieren
+settings.admin_config.default_starters_hint	Up to 4 clickable prompt suggestions shown on new chats with regular models. Presets with their own starters always take precedence.	Bis zu 4 anklickbare Vorschläge für neue Chats mit regulären Modellen. Presets mit eigenen Startern haben immer Vorrang.
+settings.admin_config.default_starters_invalid	Enter up to 4 starters of at most 300 characters each.	Gib bis zu 4 Starter mit jeweils höchstens 300 Zeichen ein.
+settings.admin_config.default_starters_placeholder	Prompt suggestion {index}	Vorschlag {index}
+settings.admin_config.default_starters_restore	Restore defaults	Standard wiederherstellen
+settings.admin_config.default_starters_using_defaults	Using localized built-in defaults	Lokalisierte Standardvorschläge aktiv
 settings.admin_config.default_theme	Default theme	Standard-Theme
 settings.admin_config.default_theme_custom	Current custom theme	Aktuelles benutzerdefiniertes Theme
 settings.admin_config.default_theme_hint	Used by everyone who has not picked their own theme.	Gilt für alle, die kein eigenes Theme gewählt haben.
@@ -2018,6 +2120,13 @@ settings.admin_config.instance_icon	Instance icon	Symbol der Instanz
 settings.admin_config.instance_icon_hint	Used as the favicon and in the top left. PNG, JPEG, GIF or WebP, square works best.	Wird als Favicon und oben links verwendet. PNG, JPEG, GIF oder WebP, am besten quadratisch.
 settings.admin_config.instance_name	Instance name	Name der Instanz
 settings.admin_config.instance_name_hint	Shown in the top left and the browser tab. Leave empty to use OxideChat.	Wird oben links und im Browser-Tab angezeigt. Leer lassen, um OxideChat zu verwenden.
+settings.admin_config.interactive_ui	Interactive answers for all models	Interaktive Antworten für alle Modelle
+settings.admin_config.interactive_ui_describe_model	This model may render interactive answers.	Dieses Modell darf interaktive Antworten darstellen.
+settings.admin_config.interactive_ui_describe_provider	All chat models from this provider may render interactive answers.	Alle Chat-Modelle dieses Anbieters dürfen interaktive Antworten darstellen.
+settings.admin_config.interactive_ui_empty	Interactive answers are currently off for all providers and models.	Interaktive Antworten sind derzeit für keine Anbieter oder Modelle aktiviert.
+settings.admin_config.interactive_ui_hint	Allow every chat model to render interactive components such as sliders, charts, tables and forms inline in web chat. Models below about 10B parameters often cannot follow the format reliably.	Erlaubt jedem Chat-Modell, interaktive Elemente wie Regler, Diagramme, Tabellen und Formulare im Web-Chat darzustellen. Modelle unter etwa 10 Mrd. Parametern kommen mit dem Format oft nicht zuverlässig zurecht.
+settings.admin_config.interactive_ui_targets	Enabled providers and models	Aktivierte Anbieter und Modelle
+settings.admin_config.interactive_ui_targets_hint	Choose specific providers or individual chat models that may render interactive answers in web chat.	Wähle einzelne Anbieter oder Modelle aus, die interaktive Antworten im Web-Chat nutzen dürfen.
 settings.admin_config.language_hint	Used by everyone who has not picked their own language.	Gilt für alle, die keine eigene Sprache gewählt haben.
 settings.admin_config.native_pdf	Send original PDFs to models	Original-PDFs an Modelle senden
 settings.admin_config.native_pdf_hint	Keeps attached PDFs and sends the whole file to models that can read PDFs, so they also see images, scans and layout. The provider then receives everything in the file, including embedded images, hidden text and metadata. When off, only the extracted text is kept and sent. PDFs attached while this is off are always sent as text.	Bewahrt angehängte PDFs auf und sendet die ganze Datei an Modelle, die PDFs lesen können, sodass sie auch Bilder, Scans und Layout sehen. Der Anbieter erhält dann alles in der Datei, auch eingebettete Bilder, versteckten Text und Metadaten. Ist die Option aus, wird nur der ausgelesene Text aufbewahrt und gesendet. PDFs, die angehängt wurden, während sie aus war, werden immer als Text gesendet.
@@ -2210,6 +2319,8 @@ settings.appearance.custom_themes	My Themes	Meine Themes
 settings.appearance.description	Customize the look and feel	Passen Sie das Aussehen an
 settings.appearance.display_mode	Display Mode	Anzeigemodus
 settings.appearance.display_mode_description	Choose light or dark mode, or follow your system	Wählen Sie den Hell- oder Dunkelmodus oder folgen Sie Ihrem System
+settings.appearance.easter_eggs	Easter eggs	Easter Eggs
+settings.appearance.easter_eggs_description	Small surprises in the interface, such as the Chonk cats on Mistral's Chonk models	Kleine Überraschungen in der Oberfläche, etwa die Chonk-Katzen bei den Chonk-Modellen von Mistral
 settings.appearance.import_theme	Import Theme	Theme importieren
 settings.appearance.language	Language	Sprache
 settings.appearance.language_de	German	Deutsch
@@ -2238,6 +2349,8 @@ settings.appearance.use_remend	Repair incomplete Markdown	Unvollständiges Markd
 settings.appearance.use_remend_description	Closes open formatting such as bold text or code blocks while streaming, so the reply does not jump	Schließt offene Formatierungen wie Fettdruck oder Codeblöcke während des Streamings, damit die Antwort nicht springt
 settings.back	Back	Zurück
 settings.budgets.actions	Actions	Aktionen
+settings.budgets.active_budgets	Active budgets	Aktive Budgets
+settings.budgets.active_budgets_description	Your current spend caps, enforcement rules, and upcoming reset schedules.	Deine aktuellen Ausgabenlimits, Durchsetzungsregeln und anstehenden Zurücksetzungen.
 settings.budgets.affected_users	affected	betroffen
 settings.budgets.all_kinds	All kinds	Alle Arten
 settings.budgets.amount	Amount	Betrag
@@ -2255,6 +2368,9 @@ settings.budgets.assignments	Assignments	Zuweisungen
 settings.budgets.budget	Budget	Budget
 settings.budgets.budget_count	budgets	Budgets
 settings.budgets.budget_count_label	Budgets: {count}	Budgets: {count}
+settings.budgets.composer_all_blocked	All available models are currently blocked by your budget ({reset}).	Alle verfügbaren Modelle sind derzeit durch dein Budget gesperrt ({reset}).
+settings.budgets.composer_blocked	Budget limit reached for this model ({reset}).	Budgetlimit für dieses Modell erreicht ({reset}).
+settings.budgets.composer_near_limit	You have used {percent}% of your budget ({reset}).	Du hast {percent} % deines Budgets verbraucht ({reset}).
 settings.budgets.create	Create budget	Budget erstellen
 settings.budgets.create_error	Failed to create budget	Budget konnte nicht erstellt werden
 settings.budgets.create_success	Budget created	Budget erstellt
@@ -2266,6 +2382,10 @@ settings.budgets.empty_description	Create a budget to limit what users and teams
 settings.budgets.empty_title	No budgets yet	Noch keine Budgets
 settings.budgets.enabled	Enabled	Aktiv
 settings.budgets.interval	Interval	Intervall
+settings.budgets.interval_daily	Daily	Täglich
+settings.budgets.interval_monthly	Monthly	Monatlich
+settings.budgets.interval_total	Total	Gesamt
+settings.budgets.interval_weekly	Weekly	Wöchentlich
 settings.budgets.kind	Kind	Art
 settings.budgets.kind_scope	Kind	Art
 settings.budgets.member_count	Members: {count}	Mitglieder: {count}
@@ -2278,7 +2398,11 @@ settings.budgets.no_team_budgets	No team budgets found	Keine Teambudgets gefunde
 settings.budgets.no_user_budgets	No user budgets found	Keine Benutzerbudgets gefunden
 settings.budgets.notes	Description	Beschreibung
 settings.budgets.on_exceed	Action	Aktion
-settings.budgets.reached	Budget reached	Budget erreicht
+settings.budgets.on_exceed_allow	Allow	Erlauben
+settings.budgets.on_exceed_block	Block	Blockieren
+settings.budgets.on_exceed_warn	Warn	Warnen
+settings.budgets.other_models_available	Other models are still available.	Andere Modelle sind weiterhin verfügbar.
+settings.budgets.reached_reset	Budget reached · {reset}	Budget erreicht · {reset}
 settings.budgets.reason	Reason	Grund
 settings.budgets.reason_placeholder	Optional note for the audit log	Optionale Notiz für das Audit-Log
 settings.budgets.remaining	Remaining	Verbleibend
@@ -2290,6 +2414,7 @@ settings.budgets.reset_error	Failed to reset budget	Budget konnte nicht zurückg
 settings.budgets.reset_keeps_history	Usage history is kept. This starts budget accounting from now for the selected scope.	Die Nutzungshistorie bleibt erhalten. Die Budgetberechnung startet für diesen Bereich ab jetzt neu.
 settings.budgets.reset_strategy	Reset	Zurücksetzen
 settings.budgets.reset_success	Budget reset	Budget zurückgesetzt
+settings.budgets.resets_at_label	Resets {date}	Zurücksetzung: {date}
 settings.budgets.rolling_window	Rolling window	Rollierendes Fenster
 settings.budgets.save_error	Failed to save budget	Budget konnte nicht gespeichert werden
 settings.budgets.save_success	Budget saved	Budget gespeichert
@@ -2297,7 +2422,11 @@ settings.budgets.scope	Scope	Bereich
 settings.budgets.search_teams	Search teams	Teams suchen
 settings.budgets.search_users	Search users	Benutzer suchen
 settings.budgets.settings	Settings	Einstellungen
+settings.budgets.spent_of	{spent} of {amount}	{spent} von {amount}
 settings.budgets.status	Status	Status
+settings.budgets.strategy_anchored	Anchored	Verankert
+settings.budgets.strategy_calendar	Calendar	Kalender
+settings.budgets.strategy_rolling	Rolling	Gleitend
 settings.budgets.tab_budgets	Budgets	Budgets
 settings.budgets.tab_history	History	Historie
 settings.budgets.tab_teams	Teams	Teams
@@ -2310,6 +2439,7 @@ settings.budgets.user	User	Benutzer
 settings.budgets.user_budget	user budget	Benutzerbudget
 settings.budgets.user_count	Users: {count}	Benutzer: {count}
 settings.budgets.users_with_budgets	users	Benutzer
+settings.budgets.view_usage	View usage	Nutzung ansehen
 settings.description	Manage your account preferences and configuration.	Verwalten Sie Ihre Kontoeinstellungen und Konfiguration.
 settings.errors.secret_required_for_new_host	The address points to a different host. Enter the key, secret or header values again so they are not sent there unnoticed.	Die Adresse zeigt auf einen anderen Host. Gib Schlüssel, Secret oder Header-Werte erneut ein, damit sie nicht unbemerkt dorthin gesendet werden.
 settings.groups.access	Access	Zugriff
@@ -2561,13 +2691,19 @@ settings.provider_allowlist.sync	Sync providers	Anbieter synchronisieren
 settings.provider_allowlist.sync_error	The providers could not be synced.	Die Anbieter konnten nicht synchronisiert werden.
 settings.provider_allowlist.sync_failed	{gateway} could not be reached. The previous list is kept.	{gateway} war nicht erreichbar. Die bisherige Liste bleibt erhalten.
 settings.provider_allowlist.synced_at	Last synced {time}	Zuletzt synchronisiert: {time}
-settings.providers.add_custom	Add Custom Provider	Benutzerdefinierten Anbieter hinzufügen
 settings.providers.add_provider	Add provider	Anbieter hinzufügen
 settings.providers.anthropic_description	Access Opus 4.5, Sonnet 4.5 and other Anthropic models	Greift auf Opus 4.5, Sonnet 4.5 und andere Anthropic-Modelle zu
 settings.providers.api_key	API Key	API-Schlüssel
 settings.providers.api_key_hint	Your API key is stored securely. If encryption is configured, it is encrypted at rest	Ihr API-Schlüssel wird sicher gespeichert. Wenn zudem die Verschlüsselung konfiguriert ist, wird er zudem verschlüsselt
 settings.providers.api_key_placeholder	Enter your API key	Geben Sie Ihren API-Schlüssel ein
+settings.providers.aws_access_key_id	Access key ID	Zugriffsschlüssel-ID
+settings.providers.aws_hint	The keys are stored encrypted and never shown again. The region and the base URL should match.	Die Schlüssel werden verschlüsselt gespeichert und nie wieder angezeigt. Region und Basis-URL sollten übereinstimmen.
+settings.providers.aws_keys	AWS access keys	AWS-Zugriffsschlüssel
+settings.providers.aws_region	AWS region	AWS-Region
+settings.providers.aws_secret_access_key	Secret access key	Geheimer Zugriffsschlüssel
+settings.providers.aws_stored	Access keys for {region} are stored. Enter new keys to replace them.	Zugriffsschlüssel für {region} gespeichert. Neue Schlüssel eintragen, um sie zu ersetzen.
 settings.providers.base_url	Base URL	Basis-URL
+settings.providers.bedrock_api_key	Bedrock API key	Bedrock-API-Schlüssel
 settings.providers.billing.admin_key	OpenAI Admin API key	OpenAI-Admin-API-Schlüssel
 settings.providers.billing.admin_key_hint	A separate organization Admin API key used only to read project costs.	Ein separater Organisations-Admin-Schlüssel, der nur zum Lesen der Projektkosten verwendet wird.
 settings.providers.billing.credits_remaining	{amount} credits remaining	{amount} Guthaben verbleibend
@@ -2577,7 +2713,6 @@ settings.providers.billing.failed	Last update failed	Letzte Aktualisierung fehlg
 settings.providers.billing.key_limit	Key limit: {amount}	Schlüssellimit: {amount}
 settings.providers.billing.local_month	{amount} this month	{amount} diesen Monat
 settings.providers.billing.local_only	OxideChat tracks local spend. This provider does not have a supported upstream billing integration.	OxideChat erfasst lokale Ausgaben. Für diesen Anbieter gibt es keine unterstützte Upstream-Abrechnungsintegration.
-settings.providers.billing.local_spent	Tracked by OxideChat: {amount}	Von OxideChat erfasst: {amount}
 settings.providers.billing.local_tracked	OxideChat tracked	Von OxideChat erfasst
 settings.providers.billing.management_key	OpenRouter management key (optional)	OpenRouter-Management-Schlüssel (optional)
 settings.providers.billing.management_key_hint	Use an account management key for account-wide purchased and used credits. Without one, the inference key reports key-level usage.	Ein Management-Schlüssel zeigt kontoweite Guthaben und Ausgaben. Ohne diesen werden Daten des Inferenzschlüssels verwendet.
@@ -2592,11 +2727,9 @@ settings.providers.billing.refresh_failed	Billing refresh failed	Abrechnungsaktu
 settings.providers.billing.remaining_threshold	{amount} remaining to the {threshold} threshold	{amount} bis zum Schwellenwert von {threshold}
 settings.providers.billing.remove	Remove billing connection	Abrechnungsverbindung entfernen
 settings.providers.billing.removed	Billing connection removed	Abrechnungsverbindung entfernt
-settings.providers.billing.saved	Billing settings saved	Abrechnungseinstellungen gespeichert
 settings.providers.billing.setup_required	Billing setup required	Abrechnung muss eingerichtet werden
 settings.providers.billing.spent_month	{amount} spent this month	{amount} diesen Monat ausgegeben
 settings.providers.billing.stale	Stale	Veraltet
-settings.providers.billing.tab	Billing	Abrechnung
 settings.providers.billing.threshold	Spend threshold	Ausgabenschwellenwert
 settings.providers.billing.title	Billing overview	Abrechnungsübersicht
 settings.providers.billing.unsupported	Unsupported by provider	Vom Anbieter nicht unterstützt
@@ -2606,11 +2739,14 @@ settings.providers.catalog_disabled_key	Disabled for this key	Für diesen Schlü
 settings.providers.catalog_empty	No catalog models found	Keine Katalogmodelle gefunden
 settings.providers.catalog_search	Search catalog models...	Katalogmodelle suchen...
 settings.providers.cloud.azure	Azure OpenAI / Microsoft Foundry	Azure OpenAI / Microsoft Foundry
-settings.providers.cloud.azure_hint	Use the API key of the resource and pick the deployment by protocol. Model IDs are your deployment names.	Den API-Schlüssel der Ressource verwenden und das Deployment nach Protokoll wählen. Modell-IDs sind die Namen deiner Deployments.
-settings.providers.cloud.bedrock	Claude on Amazon Bedrock	Claude auf Amazon Bedrock
-settings.providers.cloud.bedrock_hint	Uses a Bedrock API key on Bedrock Mantle; requests are not SigV4-signed. Allow the key to list models and invoke Claude in the chosen region.	Nutzt einen Bedrock-API-Schlüssel auf Bedrock Mantle; Anfragen werden nicht mit SigV4 signiert. Der Schlüssel muss in der gewählten Region Modelle auflisten und Claude aufrufen dürfen.
+settings.providers.cloud.azure_hint	Use the API key of the resource and pick the API by protocol. List your deployment names as models; the resource's model list does not show deployments.	Den API-Schlüssel der Ressource verwenden und die API nach Protokoll wählen. Trage deine Deployment-Namen als Modelle ein; die Modellliste der Ressource zeigt keine Deployments.
+settings.providers.cloud.azure_short	Responses, Chat or Claude in Foundry	Responses, Chat oder Claude in Foundry
+settings.providers.cloud.bedrock	Amazon Bedrock	Amazon Bedrock
+settings.providers.cloud.bedrock_hint	Bedrock Runtime calls models directly through the Bedrock API (Claude over Messages, other models over Converse) and discovers them itself; sign in with a Bedrock API key or AWS access keys. Bedrock Mantle uses a Bedrock API key without SigV4; list the Claude model IDs the key may invoke in the region there (such as anthropic.claude-sonnet-4-5).	Bedrock Runtime ruft Modelle direkt über die Bedrock-API auf (Claude über Messages, andere Modelle über Converse) und findet sie selbst; Anmeldung mit Bedrock-API-Schlüssel oder AWS-Zugriffsschlüsseln. Bedrock Mantle nutzt einen Bedrock-API-Schlüssel ohne SigV4; dort die Claude-Modell-IDs eintragen, die der Schlüssel in der Region aufrufen darf (etwa anthropic.claude-sonnet-4-5).
+settings.providers.cloud.bedrock_short	Bedrock Runtime or Bedrock Mantle	Bedrock Runtime oder Bedrock Mantle
 settings.providers.cloud.claude_workspace	Claude on Google Cloud (Anthropic-managed)	Claude auf Google Cloud (von Anthropic betrieben)
 settings.providers.cloud.claude_workspace_hint	Anthropic runs inference for this workspace, and its models are discovered. Inference can leave Google Cloud.	Anthropic führt die Inferenz für diesen Workspace aus, die Modelle werden abgefragt. Die Inferenz kann Google Cloud verlassen.
+settings.providers.cloud.claude_workspace_short	A Claude workspace run by Anthropic	Ein Claude-Workspace, betrieben von Anthropic
 settings.providers.cloud.field_dns	Dedicated endpoint DNS	DNS des dedizierten Endpunkts
 settings.providers.cloud.field_endpoint	Endpoint ID	Endpunkt-ID
 settings.providers.cloud.field_host	Resource host	Ressourcen-Host
@@ -2624,23 +2760,25 @@ settings.providers.cloud.group	Cloud providers	Cloud-Anbieter
 settings.providers.cloud.preview	Preview	Vorschau
 settings.providers.cloud.route_chat	Foundry models without Responses (Chat)	Foundry-Modelle ohne Responses (Chat)
 settings.providers.cloud.route_claude	Claude on Foundry (Messages)	Claude auf Foundry (Messages)
+settings.providers.cloud.route_mantle	Bedrock Mantle (Claude Messages, fixed model list)	Bedrock Mantle (Claude Messages, feste Modellliste)
 settings.providers.cloud.route_responses	Azure OpenAI or Foundry (Responses)	Azure OpenAI oder Foundry (Responses)
+settings.providers.cloud.route_runtime	Bedrock Runtime (Converse and Claude Messages)	Bedrock Runtime (Converse und Claude Messages)
 settings.providers.cloud.vertex_claude	Claude on Vertex AI	Claude auf Vertex AI
 settings.providers.cloud.vertex_claude_hint	Google-managed Claude through rawPredict. Add the exact model IDs enabled in Model Garden, such as claude-sonnet-4-6@default.	Von Google betriebenes Claude über rawPredict. Die genauen in Model Garden aktivierten Modell-IDs eintragen, etwa claude-sonnet-4-6@default.
+settings.providers.cloud.vertex_claude_short	Google-managed Claude, signed with Google credentials	Claude von Google, mit Google-Anmeldedaten
 settings.providers.cloud.vertex_dedicated	Dedicated Vertex AI deployment	Dediziertes Vertex-AI-Deployment
 settings.providers.cloud.vertex_dedicated_hint	A Model Garden dedicated endpoint that serves Chat Completions, such as vLLM or TGI. Copy the endpoint ID and dedicatedEndpointDns of the deployment; the model ID is the container's served model name.	Ein dedizierter Model-Garden-Endpunkt mit Chat Completions, etwa vLLM oder TGI. Endpunkt-ID und dedicatedEndpointDns des Deployments kopieren; die Modell-ID ist der Modellname, den der Container bereitstellt.
+settings.providers.cloud.vertex_dedicated_short	A Model Garden endpoint of your own	Ein eigener Model-Garden-Endpunkt
 settings.providers.cloud.vertex_gemini	Gemini on Vertex AI	Gemini auf Vertex AI
 settings.providers.cloud.vertex_gemini_hint	Gemini through the Interactions API on the global endpoint. Preview: not yet validated live. Add the model IDs available in the project.	Gemini über die Interactions API am globalen Endpunkt. Vorschau: noch nicht live geprüft. Die im Projekt verfügbaren Modell-IDs eintragen.
+settings.providers.cloud.vertex_gemini_short	Gemini on the global Vertex endpoint	Gemini am globalen Vertex-Endpunkt
 settings.providers.cloud.vertex_open	Open models on Vertex AI	Offene Modelle auf Vertex AI
 settings.providers.cloud.vertex_open_hint	Managed open models such as GLM through Chat Completions. Copy the full model ID from Model Garden, such as zai-org/glm-5.2-maas.	Verwaltete offene Modelle wie GLM über Chat Completions. Die vollständige Modell-ID aus Model Garden kopieren, etwa zai-org/glm-5.2-maas.
-settings.providers.configure	Configure	Konfigurieren
-settings.providers.configure_description	Enter your API credentials to enable this provider	Geben Sie Ihre API-Anmeldedaten ein, um diesen Anbieter zu aktivieren
-settings.providers.configured	Configured	Konfiguriert
+settings.providers.cloud.vertex_open_short	GLM, Llama and other managed open models	GLM, Llama und andere verwaltete offene Modelle
 settings.providers.cortecs_description	European inference for open models through Cortecs	Europäische Inferenz für offene Modelle über Cortecs
 settings.providers.delete_error	Failed to remove provider	Fehler beim Entfernen des Anbieters
 settings.providers.delete_success	Provider removed successfully	Anbieter erfolgreich entfernt
-settings.providers.description	Bring your own API keys for enhanced AI capabilities	Verwenden Sie Ihre eigenen API-Schlüssel für erweiterte AI-Funktionen
-settings.providers.edit	Configure	Konfigurieren
+settings.providers.description	Where OxideChat sends model requests. Open a provider to change its connection, endpoints, models and costs.	Wohin OxideChat Modellanfragen sendet. Öffne einen Anbieter, um Verbindung, Endpunkte, Modelle und Kosten zu ändern.
 settings.providers.enabled	Enable Provider	Anbieter aktivieren
 settings.providers.enabled_hint	Allow this provider to be used for AI requests	Diesen Anbieter für AI-Anfragen verwenden
 settings.providers.errors.name_reserved	The name "presets" is reserved for preset IDs. Choose another provider name.	Der Name „presets“ ist für Preset-IDs reserviert. Wähle einen anderen Anbieternamen.
@@ -2649,10 +2787,24 @@ settings.providers.google_auth_hint	Authenticate with the server's Google Applic
 settings.providers.google_description	Access Gemini 3 family and other Google AI models	Greift auf Gemini 3 Familie und andere Google-Modelle zu
 settings.providers.kind	API type	API-Typ
 settings.providers.kind_ANTHROPIC	Anthropic (Messages)	Anthropic (Messages)
+settings.providers.kind_BEDROCK	Amazon Bedrock	Amazon Bedrock
 settings.providers.kind_GOOGLE	Google Gemini	Google Gemini
 settings.providers.kind_OPENAI	OpenAI (Responses)	OpenAI (Responses)
 settings.providers.kind_OPENAI_COMPAT	OpenAI-compatible (Chat Completions)	OpenAI-kompatibel (Chat Completions)
 settings.providers.kind_hint	The protocol the provider speaks. It decides the adapter, model discovery and the native endpoint.	Das Protokoll, das der Anbieter spricht. Es bestimmt Adapter, Modellabfrage und den nativen Endpunkt.
+settings.providers.list.empty_description	Add a provider to make its models available in chat and the gateway.	Füge einen Anbieter hinzu, damit seine Modelle im Chat und im Gateway verfügbar sind.
+settings.providers.list.empty_title	No providers yet	Noch keine Anbieter
+settings.providers.list.enabled	Enabled	Aktiv
+settings.providers.list.filter_all	All	Alle
+settings.providers.list.filter_disabled	Disabled	Deaktiviert
+settings.providers.list.filter_enabled	Enabled	Aktiv
+settings.providers.list.no_match	No provider matches.	Kein Anbieter passt.
+settings.providers.list.provider	Provider	Anbieter
+settings.providers.list.search	Search providers or hosts	Anbieter oder Hosts suchen
+settings.providers.list.spend	Balance and spend	Guthaben und Ausgaben
+settings.providers.list.type	Type	Typ
+settings.providers.list.type_cloud	Google Cloud	Google Cloud
+settings.providers.list.type_hosted	Hosted API	Gehostete API
 settings.providers.mistral_description	Access Mistral Large, Codestral and other Mistral models	Greift auf Mistral Large, Codestral und andere Mistral-Modelle zu
 settings.providers.models_add	Add model	Modell hinzufügen
 settings.providers.models_alias	Name (optional)	Name (optional)
@@ -2664,6 +2816,9 @@ settings.providers.models_id	Model ID	Modell-ID
 settings.providers.models_inputs	Input	Eingabe
 settings.providers.models_invalid	Add at least one model. Every model needs an ID, and IDs and names must be unique.	Mindestens ein Modell eintragen. Jedes Modell braucht eine ID, und IDs und Namen müssen eindeutig sein.
 settings.providers.models_outputs	Output	Ausgabe
+settings.providers.models_protocol	Chat protocol	Chat-Protokoll
+settings.providers.models_protocol_default	Provider default	Standard des Anbieters
+settings.providers.models_protocol_hint	Use another protocol than the provider's for one model, such as Messages for Claude on Bedrock.	Pro Modell ein anderes Protokoll als das des Anbieters, etwa Messages für Claude auf Bedrock.
 settings.providers.models_remove	Remove model	Modell entfernen
 settings.providers.name	Display Name	Anzeigename
 settings.providers.openai_description	Access GPT-5.2, GPT-5.2-Codex and other OpenAI models	Greift auf GPT-5.2, GPT-5.2-Codex und andere OpenAI-Modelle zu
@@ -2671,20 +2826,17 @@ settings.providers.openrouter_description	Access a wide variety of models throug
 settings.providers.paths	Custom paths	Eigene Pfade
 settings.providers.paths_hint	Fill in a path only where the provider serves the endpoint somewhere other than the path shown.	Trage einen Pfad nur dort ein, wo der Anbieter den Endpunkt nicht unter dem angezeigten Pfad bereitstellt.
 settings.providers.paths_models	Model list	Modellliste
-settings.providers.protocols	Native endpoints	Native Endpunkte
-settings.providers.protocols_group_chat	Chat	Chat
+settings.providers.pricing_region	Processing region	Verarbeitungsregion
+settings.providers.pricing_region_hint	Where the provider processes requests. This vendor charges more for data residency or regional endpoints (usually 10%), and the price catalog adds that charge. Global unless the provider promises otherwise.	Wo der Anbieter Anfragen verarbeitet. Dieser Anbieter berechnet für Datenresidenz oder regionale Endpunkte einen Aufschlag (meist 10 %), den der Preiskatalog einrechnet. Global, wenn der Anbieter nichts anderes zusichert.
+settings.providers.pricing_region_per_request	Anthropic sets US-only processing per request (inference_geo). Pick US only if every request to this provider sets it.	Anthropic legt die Verarbeitung nur in den USA pro Anfrage fest (inference_geo). Wähle USA nur, wenn alle Anfragen dieses Anbieters es setzen.
 settings.providers.protocols_group_decisions	Decisions	Entscheidungen
-settings.providers.protocols_group_other	Other routes	Weitere Endpunkte
-settings.providers.protocols_hint	Chat requests in these protocols go to the provider unchanged, all others are converted to its own protocol. Decisions and other routes, such as embeddings, only go to providers that serve them here or through an API of their own.	Chat-Anfragen in diesen Protokollen gehen unverändert an den Anbieter, alle anderen werden in sein eigenes Protokoll umgewandelt. Decisions und andere Endpunkte wie Embeddings gehen nur an Anbieter, die sie hier oder über eine eigene API anbieten.
-settings.providers.protocols_make_own	Make own protocol	Als eigenes Protokoll
 settings.providers.protocols_none	Only the provider's own API	Nur die eigene API des Anbieters
-settings.providers.protocols_own	own protocol	eigenes Protokoll
 settings.providers.protocols_own_api	own API	eigene API
 settings.providers.region	Region	Region
+settings.providers.region_apac	Asia-Pacific	Asien-Pazifik
 settings.providers.region_eu	EU	EU
 settings.providers.region_global	Global	Global
 settings.providers.region_us	US	USA
-settings.providers.reported_cost	Reported cost	Gemeldete Kosten
 settings.providers.reported_cost_credits	Credits	Credits
 settings.providers.reported_cost_currency	Another currency	Andere Währung
 settings.providers.reported_cost_currency_code	Currency	Währung
@@ -2702,22 +2854,108 @@ settings.providers.reported_cost_usd	US dollars	US-Dollar
 settings.providers.reported_cost_usd_per_credit	US dollars per credit	US-Dollar pro Credit
 settings.providers.save_error	Failed to save provider configuration	Fehler beim Speichern der Anbieterkonfiguration
 settings.providers.save_success	Provider configuration saved successfully	Anbieterkonfiguration erfolgreich gespeichert
-settings.providers.syncing_provider	Syncing models	Synchronisiere Modelle
-settings.providers.syncing_provider_description	Models for this provider are being synced, this may take a moment	Modelle des Anbieters werden synchronisiert, dies kann einen Moment dauern
+settings.providers.setup.added	Added	Hinzugefügt
+settings.providers.setup.api_key_keep	Leave empty to keep the saved key. A new host needs the key again.	Leer lassen, um den gespeicherten Schlüssel zu behalten. Ein neuer Host braucht den Schlüssel erneut.
+settings.providers.setup.auth_aws	Sign requests with SigV4, for Bedrock Runtime	Anfragen mit SigV4 signieren, für Bedrock Runtime
+settings.providers.setup.auth_google	The server's credentials, for Google Cloud hosts	Die Anmeldedaten des Servers, für Google-Cloud-Hosts
+settings.providers.setup.auth_key	Sent with every request	Wird mit jeder Anfrage gesendet
+settings.providers.setup.auth_title	Sign-in	Anmeldung
+settings.providers.setup.aws_required	Enter the region, access key ID and secret access key.	Region, Zugriffsschlüssel-ID und geheimen Zugriffsschlüssel eintragen.
+settings.providers.setup.back	Back	Zurück
+settings.providers.setup.base_url_hint	Each route's path is added to it, such as /v1/chat/completions.	Der Pfad jeder Route wird angehängt, etwa /v1/chat/completions.
+settings.providers.setup.base_url_required	Enter the base URL	Gib die Basis-URL ein
+settings.providers.setup.bedrock_key_required	Enter a Bedrock API key to replace the AWS credentials.	Gib einen Bedrock-API-Schlüssel ein, um die AWS-Zugangsdaten zu ersetzen.
+settings.providers.setup.change	Change	Ändern
+settings.providers.setup.chat_default	Default	Standard
+settings.providers.setup.chat_description	Tick every chat API the provider serves. Requests in a ticked API go to it unchanged; all others are converted to the default.	Hake jede Chat-API an, die der Anbieter bedient. Anfragen in einer angehakten API gehen unverändert hin, alle anderen werden in die Standard-API umgewandelt.
+settings.providers.setup.chat_hint	Only an OpenAI-compatible server can change its default; other API types always use their own.	Nur ein OpenAI-kompatibler Server kann seinen Standard ändern; andere API-Typen nutzen immer ihre eigene.
+settings.providers.setup.chat_make_default	Make default	Als Standard
+settings.providers.setup.chat_title	Chat APIs	Chat-APIs
+settings.providers.setup.check_description	Asks the provider for its models with these settings. Nothing is saved.	Fragt den Anbieter mit diesen Einstellungen nach seinen Modellen. Es wird nichts gespeichert.
+settings.providers.setup.check_title	Connection check	Verbindungstest
+settings.providers.setup.choose_description	Pick what you want to connect. You can change everything later.	Wähle, was du verbinden möchtest. Du kannst später alles ändern.
+settings.providers.setup.choose_search	Search, e.g. Azure, vLLM, Claude	Suchen, z. B. Azure, vLLM, Claude
+settings.providers.setup.continue_connect	Continue	Weiter
+settings.providers.setup.continue_costs	Continue to costs	Weiter zu Kosten
+settings.providers.setup.continue_endpoints	Continue to endpoints	Weiter zu Endpunkten
+settings.providers.setup.continue_models	Continue to models	Weiter zu Modellen
+settings.providers.setup.continue_review	Continue to review	Weiter zur Prüfung
+settings.providers.setup.costs_credits	Reported in credits with a fixed value per credit	In Credits gemeldet, mit festem Wert pro Credit
+settings.providers.setup.costs_currency	Reported in another currency and converted with ECB rates	In einer anderen Währung gemeldet und mit EZB-Kursen umgerechnet
+settings.providers.setup.costs_off	Prices from the model catalog, per token	Preise aus dem Modellkatalog, pro Token
+settings.providers.setup.costs_title	Costs	Kosten
+settings.providers.setup.costs_usd	The provider reports each request's cost in US dollars	Der Anbieter meldet die Kosten jeder Anfrage in US-Dollar
+settings.providers.setup.custom	Custom server	Eigener Server
+settings.providers.setup.custom_description	vLLM, SGLang, LiteLLM, Ollama, LM Studio and other compatible servers	vLLM, SGLang, LiteLLM, Ollama, LM Studio und andere kompatible Server
+settings.providers.setup.delete_description	Its models disappear from every picker and its key is removed. Usage history stays.	Seine Modelle verschwinden aus jeder Auswahl und sein Schlüssel wird entfernt. Der Nutzungsverlauf bleibt.
+settings.providers.setup.delete_title	Delete provider?	Anbieter löschen?
+settings.providers.setup.endpoints_own_api	This provider speaks its own API, so there is nothing to pick.	Dieser Anbieter spricht seine eigene API, daher gibt es nichts zu wählen.
+settings.providers.setup.endpoints_title	Endpoints	Endpunkte
+settings.providers.setup.group_cloud	Cloud platforms	Cloud-Plattformen
+settings.providers.setup.group_cloud_description	Your own cloud account. Asks only for the project, region or resource.	Dein eigenes Cloud-Konto. Fragt nur nach Projekt, Region oder Ressource.
+settings.providers.setup.group_custom	Self-hosted and compatible servers	Selbst gehostete und kompatible Server
+settings.providers.setup.group_custom_description	Anything that speaks an OpenAI, Anthropic or Gemini API. You pick its endpoints step by step.	Alles, was eine OpenAI-, Anthropic- oder Gemini-API spricht. Du wählst seine Endpunkte Schritt für Schritt.
+settings.providers.setup.group_hosted	Hosted APIs	Gehostete APIs
+settings.providers.setup.group_hosted_description	Sign in with an API key. Endpoints, models and prices are set up for you.	Anmeldung mit API-Schlüssel. Endpunkte, Modelle und Preise sind schon eingerichtet.
+settings.providers.setup.group_media	Media and search	Medien und Suche
+settings.providers.setup.load_error	The provider could not be loaded.	Der Anbieter konnte nicht geladen werden.
+settings.providers.setup.models_description	Where the provider's model list comes from.	Woher die Modellliste des Anbieters kommt.
+settings.providers.setup.models_discover	Discover automatically	Automatisch abrufen
+settings.providers.setup.models_discover_hint	Asks the provider for its models on every sync.	Fragt den Anbieter bei jeder Synchronisierung nach seinen Modellen.
+settings.providers.setup.models_title	Models	Modelle
+settings.providers.setup.name_hint	Shown to users next to the provider's models.	Wird Nutzern neben den Modellen des Anbieters angezeigt.
+settings.providers.setup.name_required	Enter a name	Gib einen Namen ein
+settings.providers.setup.no_key	No key	Kein Schlüssel
+settings.providers.setup.not_found	This provider does not exist.	Diesen Anbieter gibt es nicht.
+settings.providers.setup.review_description	Check the settings before adding the provider. Models are synced right after.	Prüfe die Einstellungen, bevor du den Anbieter hinzufügst. Die Modelle werden direkt danach synchronisiert.
+settings.providers.setup.review_title	Review	Prüfen
+settings.providers.setup.route_built_in	built in	eingebaut
+settings.providers.setup.routes_description	Tick the routes this provider answers. Each is sent in the OpenAI format to the address shown.	Hake die Routen an, die dieser Anbieter beantwortet. Jede wird im OpenAI-Format an die angezeigte Adresse gesendet.
+settings.providers.setup.routes_title	Other routes	Weitere Routen
+settings.providers.setup.save	Add provider	Anbieter hinzufügen
+settings.providers.setup.step_choose	Choose	Auswahl
+settings.providers.setup.step_connect	Connect	Verbindung
+settings.providers.setup.step_costs	Costs	Kosten
+settings.providers.setup.step_endpoints	Endpoints	Endpunkte
+settings.providers.setup.step_models	Models	Modelle
+settings.providers.setup.step_review	Review	Prüfen
+settings.providers.setup.sync	Sync models	Modelle synchronisieren
+settings.providers.setup.tab_billing	Billing	Abrechnung
+settings.providers.setup.tab_catalog	Catalog	Katalog
+settings.providers.setup.tab_connection	Connection	Verbindung
+settings.providers.setup.tab_costs	Costs	Kosten
+settings.providers.setup.tab_endpoints	Endpoints	Endpunkte
+settings.providers.setup.tab_models	Models	Modelle
+settings.providers.setup.where_description	The address without the /v1/… part, and the API it speaks.	Die Adresse ohne den /v1/…-Teil und die API, die er spricht.
+settings.providers.setup.where_title	Where is it?	Wo ist er erreichbar?
 settings.providers.syncing_provider_failed	Could not sync models	Modelle konnten nicht synchronisiert werden
 settings.providers.syncing_provider_success	Models successfully synced	Modelle erfolgreich synchronisiert
 settings.providers.tab_catalog	Catalog	Katalog
-settings.providers.tab_settings	Settings	Einstellungen
 settings.providers.test	Test connection	Verbindung testen
 settings.providers.test_failed	Connection failed	Verbindung fehlgeschlagen
+settings.providers.test_fixed	The settings are valid. The fixed list of {count} models is not checked against the endpoint; send a request in the Playground to check the connection.	Die Einstellungen sind gültig. Die feste Liste mit {count} Modellen wird nicht beim Endpunkt geprüft; sende eine Anfrage im Playground, um die Verbindung zu prüfen.
 settings.providers.test_success	Connected, found {count} models	Verbunden, {count} Modelle gefunden
-settings.providers.title	BYOK AI Providers	BYOK AI-Anbieter
-settings.providers.toggling_provider	Toggling provider	Anbieter umschalten
-settings.providers.toggling_provider_description	Please wait while the provider is being toggled	Bitte warten Sie, während der Anbieter umgeschaltet wird
+settings.providers.title	Providers	Anbieter
 settings.providers.toggling_provider_success	Provider successfully toggled	Anbieter erfolgreich umgeschaltet
-settings.providers.vendor	Vendor	Anbieterprofil
-settings.providers.vendor_hint	The vendor slug for catalog prices and vendor behaviour, such as amazon-bedrock or google-vertex. Leave it empty to use the API type's.	Der Anbieter-Slug für Katalogpreise und anbieterspezifisches Verhalten, etwa amazon-bedrock oder google-vertex. Leer lassen, um den des API-Typs zu nutzen.
-settings.providers.vendor_placeholder	Automatic	Automatisch
+settings.providers.vendor	Price catalog and vendor profile	Preiskatalog und Anbieterprofil
+settings.providers.vendor_auto	Automatic	Automatisch
+settings.providers.vendor_auto_host	Automatic picks {vendor} from the host {host}.	Automatisch wählt {vendor} anhand des Hosts {host}.
+settings.providers.vendor_auto_kind	Automatic picks {vendor} from the API type.	Automatisch wählt {vendor} anhand des API-Typs.
+settings.providers.vendor_hint	Who runs this API? The vendor decides which catalog prices its models get and lets Omniference handle that vendor's quirks. Pick the company that hosts the API, not the model maker: Claude on Amazon Bedrock is amazon-bedrock, Claude on Vertex AI is google-vertex. For a self-hosted server, leave it on Automatic.	Wer betreibt diese API? Der Anbieter bestimmt, welche Katalogpreise seine Modelle bekommen, und lässt Omniference die Eigenheiten dieses Anbieters berücksichtigen. Wähle die Firma, die die API betreibt, nicht den Modellhersteller: Claude auf Amazon Bedrock ist amazon-bedrock, Claude auf Vertex AI ist google-vertex. Für einen selbst gehosteten Server bleibt es bei Automatisch.
+settings.providers.vendor_invalid	Slugs use lowercase letters, digits, dots, dashes and underscores.	Slugs bestehen aus Kleinbuchstaben, Ziffern, Punkten, Binde- und Unterstrichen.
+settings.providers.vendor_link_catalog	Browse vendors on models.dev	Anbieter auf models.dev ansehen
+settings.providers.vendor_link_profiles	What a vendor profile changes	Was ein Anbieterprofil ändert
+settings.providers.vendor_models	{count} models	{count} Modelle
+settings.providers.vendor_none	none	keiner
+settings.providers.vendor_profile_badge	Profile	Profil
+settings.providers.vendor_search	Search vendors or type a slug…	Anbieter suchen oder Slug eingeben …
+settings.providers.vendor_status_no_prices	models.dev lists no models for this vendor, so there are no catalog prices.	models.dev führt keine Modelle für diesen Anbieter, es gibt also keine Katalogpreise.
+settings.providers.vendor_status_none	No vendor: models of this provider get no catalog prices, so their cost is only known for prices you set under Settings → Models.	Kein Anbieter: Die Modelle dieses Anbieters bekommen keine Katalogpreise, ihre Kosten sind nur mit Preisen bekannt, die du unter Einstellungen → Modelle festlegst.
+settings.providers.vendor_status_prices	Prices for {count} models come from models.dev under {vendor}.	Preise für {count} Modelle kommen von models.dev unter {vendor}.
+settings.providers.vendor_status_profile	Omniference also adjusts requests for this vendor through its vendor profile.	Omniference passt Anfragen an diesen Anbieter zusätzlich über sein Anbieterprofil an.
+settings.providers.vendor_status_unknown	Omniference knows no vendor “{vendor}”: models get no catalog prices and requests are sent as usual. Check the spelling on models.dev.	Omniference kennt keinen Anbieter „{vendor}“: Die Modelle bekommen keine Katalogpreise und Anfragen werden normal gesendet. Prüfe die Schreibweise auf models.dev.
+settings.providers.vendor_unknown_short	not in the catalog	nicht im Katalog
+settings.providers.vendor_use	Use	Verwenden:
 settings.save_bar.discard	Discard changes	Änderungen verwerfen
 settings.save_bar.keep_editing	Keep editing	Weiter bearbeiten
 settings.save_bar.leave_description	If you continue, your changes will be lost.	Wenn du fortfährst, gehen deine Änderungen verloren.
