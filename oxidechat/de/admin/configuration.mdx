@@ -52,6 +52,9 @@ Angehängte Dateien zählen mit ihrem extrahierten Text. Aufbewahrte Original-PD
   <Step title="Entscheiden Sie über Original-PDFs">
     Aktivieren Sie **Original-PDFs an Modelle senden**, um angehängte PDFs aufzubewahren und die gesamte Datei an Modelle zu senden, die PDFs lesen können. Diese sehen dann auch Bilder, Scans und Layout. Der Anbieter erhält alles in der Datei, einschließlich eingebetteter Bilder, versteckten Texts und Metadaten. Ist die Option aus, werden nur der extrahierte Text behalten und gesendet. Mit ausgeschalteter Option angehängte PDFs werden immer als Text gesendet.
   </Step>
+  <Step title="Legen Sie fest, wie lange temporäre Chats aufbewahrt werden">
+    Geben Sie unter **Temporäre Chats aufbewahren (Stunden)** 1 bis 720 Stunden ein. Die Zeit zählt ab der letzten Nachricht. Standard sind 24.
+  </Step>
   <Step title="Richten Sie Chat-Titel ein">
     Aktivieren Sie **Chat-Titel erzeugen**, um jeden Chat nach der ersten Antwort mit einer kurzen Modellanfrage zu benennen. Wählen Sie dann ein **Titelmodell**. Ein kleines, günstiges Modell reicht aus. Lassen Sie es leer, wird das Modell des Chats verwendet.
   </Step>
@@ -92,6 +95,8 @@ Wenn das Speichern fehlschlägt, zeigt die Seite **Die Konfiguration konnte nich
 - Das Speichern wird mit einem Fehler abgelehnt, wenn der Dateispeicher-Wert keine ganze Zahl von mindestens 1 ist oder wenn ein Subagent-Grenzwert keine ganze Zahl in seinem Bereich ist.
 - Standard-Theme, Sprache, Standardmodell und Anbieter-Routing sind für jede angemeldete Person lesbar. Änderungen an der Konfiguration werden im Audit-Log protokolliert.
 - Eine Änderung der Sprache oder des Themes wird nach dem Speichern sofort in Ihrer eigenen Sitzung angewendet.
+- Die Zeit für temporäre Chats muss eine ganze Zahl von 1 bis 720 sein, sonst wird das Speichern abgelehnt. Eine kürzere Zeit gilt auch für bestehende temporäre Chats, eine längere ab deren nächster Nachricht. Auch ein ständig genutzter temporärer Chat wird 30 Tage nach dem Start gelöscht.
+- Temporäre Chats stehen in der Datenbank, bis sie gelöscht werden, und Ihre Backups können sie länger enthalten. Das ist keine Zero Data Retention. Der Schalter **Temporäre Chats nie speichern** lässt sich noch nicht aktivieren.
 
 ## Verwandte Seiten
 
