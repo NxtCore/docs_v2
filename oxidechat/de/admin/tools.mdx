@@ -42,7 +42,7 @@ Wenn Sie **Wissenssuche** hinzufügen, wird die Wissenssuche auch für Chats ein
 ### Einstellungen pro eingebautem Tool
 
 - **Web Search**: ein API-Schlüssel (beim Tippen verborgen) und ein Anbieter (`staan`, `exa` oder `tavily`).
-  - **Staan** durchsucht den Markt der Sprache des Benutzers und liefert höchstens 10 Ergebnisse pro Suche. Jede Suche kostet zwei Staan-Credits, weil sie die passenden Textstellen jeder Seite enthält. Das Crawlen nutzt Staans Fetch API, die in der Beta ist: Lassen Sie sie zuerst von Staan für Ihr Konto freischalten.
+  - **Staan** durchsucht den Markt der Sprache des Benutzers und liefert höchstens 10 Ergebnisse pro Suche. Die Ergebnisse enthalten kurze Vorschautexte; um eine Seite zu lesen, crawlt das Modell sie. Das Crawlen nutzt Staans Fetch API, die in der Beta ist: Lassen Sie sie zuerst von Staan für Ihr Konto freischalten.
   - **Exa** hat zusätzlich eine Region, die nur erscheint, wenn `exa` ausgewählt ist: `eu` nutzt den EU-Endpunkt und braucht den Schlüssel eines EU-Teams, `global` nutzt den globalen Endpunkt.
 - **Bildgenerierung**: ein **Bildmodell**, gewählt aus den aktivierten Bildmodellen.
 - **Subagents** und **Wissenssuche**: keine Einstellungen.
