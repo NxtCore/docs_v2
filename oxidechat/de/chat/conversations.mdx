@@ -1,6 +1,6 @@
 ---
 title: "Chats und Nachrichten"
-description: "Starten Sie einen Chat, stoppen oder bearbeiten Sie eine Antwort, verzweigen Sie eine Unterhaltung und ordnen Sie Ihre Chats in Arbeitsbereichen."
+description: "Starten Sie einen Chat, stoppen oder bearbeiten Sie eine Antwort, verzweigen Sie eine Unterhaltung, nutzen Sie einen temporären Chat, teilen Sie einen Chat und ordnen Sie Ihre Chats in Arbeitsbereichen."
 ---
 
 Ein Chat ist eine Unterhaltung mit einem Modell. OxideChat speichert jede Nachricht, sodass Sie die Seite neu laden oder später zurückkehren und weitermachen können. Sie können eine Nachricht bearbeiten, eine neue Antwort anfordern oder in einen neuen Chat verzweigen, ohne das Original zu verlieren.
@@ -22,6 +22,30 @@ Ein Chat ist eine Unterhaltung mit einem Modell. OxideChat speichert jede Nachri
 Der Chat wird erstellt, sobald Sie die erste Nachricht senden. Er landet im ausgewählten Arbeitsbereich, und die Seite wechselt zum Chat. Die Antwort erscheint Wort für Wort, während das Modell sie schreibt. Wenn sie fertig ist, ist das Nachrichtenfeld für Ihre nächste Nachricht bereit.
 
 Wenn das Modell einen Fehler meldet, wird statt einer Antwort ein Fehler angezeigt, zum Beispiel **Die Anfrage an das Modell ist fehlgeschlagen. Versuchen Sie es erneut oder wählen Sie ein anderes Modell.** Ihr Text bleibt im Nachrichtenfeld, sodass Sie ihn erneut senden können.
+
+## Einen temporären Chat verwenden
+
+Ein temporärer Chat erscheint weder in Ihrer Chatliste noch in der Suche, und OxideChat löscht ihn einige Zeit nach Ihrer letzten Nachricht. Standard sind 24 Stunden; ein Administrator kann das ändern.
+
+<Steps>
+  <Step title="Einschalten">
+    Klicken Sie auf der Startseite über dem Nachrichtenfeld auf **Temporärer Chat**. Die Seite bestätigt, dass er aktiv ist, und zeigt, wie lange der Chat aufbewahrt wird.
+  </Step>
+  <Step title="Nachricht senden">
+    Der Chat öffnet sich mit einer Leiste, die die verbleibende Zeit zeigt, zum Beispiel **Temporärer Chat — wird in 24 Stunden gelöscht, sofern er nicht gespeichert wird.** Mit jeder neuen Nachricht beginnt die Zeit von vorn.
+  </Step>
+  <Step title="Behalten oder löschen">
+    Klicken Sie auf **Chat speichern**, um ihn dauerhaft in Ihre Chatliste zu übernehmen, oder auf **Löschen**, um ihn sofort zu entfernen.
+  </Step>
+</Steps>
+
+- Ein temporärer Chat bekommt keinen automatischen Titel und lässt sich nicht teilen. Speichern Sie ihn zuerst.
+- Ein Zweig eines temporären Chats ist ebenfalls temporär und beginnt mit derselben verbleibenden Zeit.
+- Auch ein Chat, den Sie laufend nutzen, wird 30 Tage nach dem Start gelöscht, sofern Sie ihn nicht speichern.
+- Ein temporärer Chat ist gespeichert, bis er gelöscht wird. Backups der Installation können ihn länger enthalten, und der Modellanbieter erhält Ihre Nachrichten wie in jedem anderen Chat.
+- Wenn Sie die Seite verlassen, wird der Chat nicht gelöscht, er steht aber nicht in der Chatliste. Sie kommen über die Adresse der Seite zurück, zum Beispiel über den Browserverlauf.
+- Dateien und Bilder eines gelöschten Chats werden innerhalb von etwa einem Tag entfernt, sofern kein anderer Chat sie noch nutzt.
+- Wenn Sie einen abgelaufenen Chat öffnen, landen Sie auf der Startseite und sehen **Dieser Chat existiert nicht mehr. Temporäre Chats werden nach Ablauf gelöscht.**
 
 ## Eine Antwort stoppen
 
@@ -99,6 +123,7 @@ Automatische Titel werden über Ihr eigenes Budget abgerechnet. Ist Ihr Budget a
 | **Umbenennen** | Fragt **Neuen Titel eingeben:** ab und speichert Ihren Titel. |
 | **Verschieben nach...** | Verschiebt den Chat in einen anderen Arbeitsbereich. |
 | **Archivieren** / **Aus Archiv entnehmen** | Blendet den Chat aus der Liste aus bzw. holt ihn zurück. |
+| **Teilen** | Erstellt einen Link zu einer schreibgeschützten Kopie des Chats. |
 | **Exportieren** | Exportiert den Chat. |
 | **Löschen** | Löscht den Chat, nachdem Sie bestätigt haben. |
 
@@ -106,6 +131,31 @@ Die Liste gruppiert Chats nach ihrer letzten Aktivität: **Angeheftet**, **Heute
 
 <Warning>
 **Löschen** entfernt den Chat endgültig. Die App fragt: **Möchten Sie diesen Chat wirklich löschen? Dies kann nicht rückgängig gemacht werden.**
+</Warning>
+
+## Einen Chat teilen
+
+Ein Freigabelink zeigt eine schreibgeschützte Kopie des Chats, wie er beim Erstellen des Links war. Spätere Nachrichten kommen nicht von selbst hinzu.
+
+<Steps>
+  <Step title="Den Dialog öffnen">
+    Öffnen Sie das Kontextmenü des Chats und klicken Sie auf **Teilen**.
+  </Step>
+  <Step title="Festlegen, wer den Chat sieht">
+    Mit **Angemeldete Benutzer** können alle mit einem Konto in Ihrem OxideChat den Link öffnen. **Öffentlicher Link** funktioniert für jede Person, die den Link hat, auch ohne Anmeldung.
+  </Step>
+  <Step title="Den Link erstellen">
+    Klicken Sie auf **Freigabelink erstellen**. Der Link wird kopiert. Mit **Link kopieren** kopieren Sie ihn erneut.
+  </Step>
+</Steps>
+
+- **Schnappschuss aktualisieren** ersetzt die Kopie durch den aktuellen Chat. Der Link bleibt gleich.
+- **Link widerrufen** löscht die Kopie, und der Link funktioniert nicht mehr. Eine neue Freigabe bekommt einen neuen Link.
+- Die Kopie enthält Ihre Nachrichten, die Antworten, die Modellnamen und den Chat-Titel. Dateien erscheinen nur mit ihrem Namen, Bilder nur mit ihrer Anzahl. Tool-Schritte, Überlegungen, Kosten, andere Versionen einer Nachricht und blockierte Nachrichten fehlen. Ihr Name wird nicht angezeigt.
+- Wenn Sie den Chat löschen, endet die Freigabe. Solange ein Administrator Ihr Konto deaktiviert hat, funktionieren Ihre Links nicht.
+
+<Warning>
+Mit einem öffentlichen Link kann jede Person die Kopie lesen. Prüfen Sie den Chat auf vertrauliche Inhalte, bevor Sie ihn teilen.
 </Warning>
 
 ## Arbeitsbereiche verwenden
@@ -146,7 +196,7 @@ Ein Administrator kann Sicherheitsregeln festlegen, die Ihre Nachricht prüfen, 
 ## Gut zu wissen
 
 - Nachrichten und Antworten bleiben nach dem Neuladen der Seite erhalten.
-- Die Chats in Ihrer Liste sind nur für Sie sichtbar.
+- Die Chats in Ihrer Liste sind nur für Sie sichtbar, solange Sie sie nicht teilen.
 - Einen Chat in einen Arbeitsbereich zu verschieben oder dort einen Chat anzulegen, funktioniert nur in Ihren eigenen Arbeitsbereichen.
 - Chats, die von einem Subagenten gestartet wurden, können nicht bearbeitet, neu generiert oder verzweigt werden. Öffnen Sie sie über die Navigation oben, die mit **Gestartet aus** beginnt.
 - Arena-Antworten können nicht neu generiert werden. Senden Sie stattdessen eine neue Nachricht.

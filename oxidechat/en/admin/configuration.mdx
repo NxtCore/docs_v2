@@ -52,6 +52,9 @@ Attached files count with their extracted text. Kept original PDFs count with th
   <Step title="Decide on original PDFs">
     Turn **Send original PDFs to models** on to keep attached PDFs and send the whole file to models that can read PDFs. They then also see images, scans and layout. The provider receives everything in the file, including embedded images, hidden text and metadata. When it is off, only the extracted text is kept and sent. PDFs attached while it was off are always sent as text.
   </Step>
+  <Step title="Set how long temporary chats are kept">
+    Enter 1 to 720 hours in **Keep temporary chats for (hours)**. The time counts from the last message. The default is 24.
+  </Step>
   <Step title="Set up chat titles">
     Turn **Generate chat titles** on to name each chat with a short model request after the first reply. Then choose a **Title model**. A small, cheap model is enough. If you leave it empty, the chat's own model is used.
   </Step>
@@ -89,7 +92,9 @@ If saving fails, the page shows **Could not save the configuration**. The bar st
 
 - The default model, title model and subagent model lists show the models you manage under [Models](/oxidechat/en/admin/models).
 - If you select a reasoning model as **Title model**, a warning appears: titles are slower and cost more, and can be missing when the thinking uses up the reply. A small model without reasoning works best.
-- Saving is refused with an error if the storage value is not a whole number of at least 1, or if a subagent limit is not a whole number in its range.
+- Saving is refused with an error if the storage value is not a whole number of at least 1, or if a subagent limit or the time for temporary chats is not a whole number in its range.
+- A shorter time for temporary chats also applies to existing ones. A longer one applies from their next message. Even a temporary chat in constant use is deleted 30 days after it was started.
+- Temporary chats are stored in the database until they are deleted, and your backups can keep them longer. This is not zero data retention. The switch **Never store temporary chats** cannot be turned on yet.
 - The default theme, language, default model and provider routing are readable by every signed-in user. Changing the configuration is recorded in the audit log.
 - A change of the language or theme is applied to your own session right after saving.
 

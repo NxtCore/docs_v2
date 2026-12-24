@@ -178,6 +178,7 @@ chat.context_menu.move_to	Move to...	Verschieben nach...
 chat.context_menu.pin	Pin	Anheften
 chat.context_menu.rename	Rename	Umbenennen
 chat.context_menu.rename_prompt	Enter new title:	Neuen Titel eingeben:
+chat.context_menu.share	Share	Teilen
 chat.context_menu.unarchive	Unarchive	Aus Archiv entnehmen
 chat.context_menu.unpin	Unpin	Lösen
 chat.empty_state.desc_1	Ask me anything about code, math, or creative writing.	Fragen Sie mich alles über Code, Mathematik oder kreatives Schreiben.
@@ -190,7 +191,9 @@ chat.empty_state.greeting_evening	Good evening	Guten Abend
 chat.empty_state.greeting_morning	Good morning	Guten Morgen
 chat.empty_state.username_default	there	dort
 chat.errors.attachment_not_found	An attached file was not found.	Eine angehängte Datei wurde nicht gefunden.
+chat.errors.chat_not_found	This chat no longer exists. Temporary chats are deleted when they expire.	Dieser Chat existiert nicht mehr. Temporäre Chats werden nach Ablauf gelöscht.
 chat.errors.context_too_large	This chat with its attached files is about {tokens} tokens, more than the model's context window of {limit}. Remove a file or use a knowledge base instead.	Dieser Chat ist mit den angehängten Dateien etwa {tokens} Tokens lang, mehr als das Kontextfenster des Modells von {limit}. Entferne eine Datei oder nutze stattdessen eine Wissensdatenbank.
+chat.errors.delete_failed	The chat could not be deleted. Try again.	Der Chat konnte nicht gelöscht werden. Bitte erneut versuchen.
 chat.errors.knowledge_image_model_not_allowed	This chat contains knowledge that the configured image model may not see, so no image was generated.	Dieser Chat enthält Wissen, das das eingestellte Bildmodell nicht sehen darf, daher wurde kein Bild erzeugt.
 chat.errors.knowledge_model_not_allowed	This chat contains knowledge that this model or provider may not see. Pick an allowed model or start a new chat.	Dieser Chat enthält Wissen, das dieses Modell oder dieser Anbieter nicht sehen darf. Wähle ein erlaubtes Modell oder starte einen neuen Chat.
 chat.errors.knowledge_search_failed	The knowledge search failed: {reason}	Die Wissenssuche ist fehlgeschlagen: {reason}
@@ -311,7 +314,42 @@ chat.sampling.save	Save	Speichern
 chat.sampling.save_failed	Sampling settings could not be saved	Sampling-Einstellungen konnten nicht gespeichert werden
 chat.sampling.saved	Sampling settings saved	Sampling-Einstellungen gespeichert
 chat.sampling.title	Sampling	Sampling
+chat.share.copied	Link copied	Link kopiert
+chat.share.copy	Copy link	Link kopieren
+chat.share.copy_failed	The link could not be copied. Copy it from the field instead.	Der Link konnte nicht kopiert werden. Er lässt sich aus dem Feld kopieren.
+chat.share.create	Create share link	Freigabelink erstellen
+chat.share.description	Create a read-only snapshot of the active conversation branch. Files appear by name only. Images, tool steps and the model's reasoning are not shared.	Erstellt einen schreibgeschützten Schnappschuss des aktiven Gesprächsverlaufs. Dateien erscheinen nur mit ihrem Namen. Bilder, Tool-Schritte und die Überlegungen des Modells werden nicht geteilt.
+chat.share.error	The share link could not be changed. Try again.	Der Freigabelink konnte nicht geändert werden. Bitte erneut versuchen.
+chat.share.refresh	Update snapshot	Schnappschuss aktualisieren
+chat.share.refreshed	Snapshot updated	Schnappschuss aktualisiert
+chat.share.revoke	Revoke link	Link widerrufen
+chat.share.revoked	Share link revoked	Freigabelink widerrufen
+chat.share.snapshot_note	Shared links are immutable snapshots. Later messages only appear if you update the snapshot.	Freigaben sind unveränderliche Schnappschüsse. Spätere Nachrichten erscheinen erst nach einer Aktualisierung.
+chat.share.title	Share chat	Chat teilen
+chat.share.viewer_auth_required_desc	This shared conversation is only accessible to signed-in users.	Dieser geteilte Chat ist nur für angemeldete Benutzer sichtbar.
+chat.share.viewer_auth_required_title	Sign in required	Anmeldung erforderlich
+chat.share.viewer_badge	Shared snapshot	Geteilter Schnappschuss
+chat.share.viewer_error_desc	Something went wrong. Check your connection and try again.	Etwas ist schiefgelaufen. Bitte die Verbindung prüfen und erneut versuchen.
+chat.share.viewer_error_title	Shared conversation could not be loaded	Geteilter Chat konnte nicht geladen werden
+chat.share.viewer_file	File not included: {name}	Datei nicht enthalten: {name}
+chat.share.viewer_images	Images not included: {count}	Nicht enthaltene Bilder: {count}
+chat.share.viewer_not_found_desc	This share link does not exist, has been revoked, or the original chat was deleted.	Dieser Link existiert nicht, wurde widerrufen oder der ursprüngliche Chat wurde gelöscht.
+chat.share.viewer_not_found_title	Shared conversation not found	Geteilter Chat nicht gefunden
+chat.share.viewer_open_app	Open {app}	Zu {app}
+chat.share.viewer_readonly	Read-only view	Schreibgeschützte Ansicht
+chat.share.viewer_sign_in	Sign in	Anmelden
+chat.share.visibility	Visibility	Sichtbarkeit
+chat.share.visibility_authenticated	Signed-in users	Angemeldete Benutzer
+chat.share.visibility_authenticated_desc	Only signed-in members of this instance can view this link.	Nur angemeldete Mitglieder dieser Instanz können den Link ansehen.
+chat.share.visibility_public	Public link	Öffentlicher Link
+chat.share.visibility_public_desc	Anyone with this link can view the snapshot without signing in.	Jeder mit diesem Link kann den Schnappschuss ohne Anmeldung ansehen.
 chat.streaming_message.assistant	Assistant	Assistent
+chat.temporary.active_hint	Temporary chat on — hidden from history and deleted {time} after the last message.	Temporärer Chat aktiv — erscheint nicht im Verlauf und wird automatisch gelöscht. Frist nach der letzten Nachricht: {time}.
+chat.temporary.banner	Temporary chat — will be deleted {time} unless you save it.	Temporärer Chat — wird {time} gelöscht, sofern er nicht gespeichert wird.
+chat.temporary.save	Save chat	Chat speichern
+chat.temporary.save_failed	The chat could not be saved. It may have expired.	Der Chat konnte nicht gespeichert werden. Möglicherweise ist er abgelaufen.
+chat.temporary.saved	Chat saved to history	Chat im Verlauf gespeichert
+chat.temporary.toggle	Temporary chat	Temporärer Chat
 chat.tool_execution.arguments	Arguments	Argumente
 chat.tool_execution.complete	Complete	Abgeschlossen
 chat.tool_execution.completed_in	Completed in {ms}ms	Abgeschlossen in {ms}ms
@@ -340,6 +378,7 @@ chat.tool_selector.tools	tools	Werkzeuge
 chat.tool_selector.unknown_server	Unknown MCP server	Unbekannter MCP-Server
 common.cancel	Cancel	Abbrechen
 common.close	Close	Schließen
+common.coming_soon	Coming soon	Demnächst
 common.copied	Copied	Kopiert
 common.copy_to_clipboard	Copied to clipboard	In die Zwischenablage kopiert
 common.create	Create	Erstellen
@@ -2078,6 +2117,11 @@ settings.admin_config.tabs.chat	Chat	Chat
 settings.admin_config.tabs.general	General	Allgemein
 settings.admin_config.tabs.providers	Provider routing	Anbieter-Routing
 settings.admin_config.tabs.sign_in	Sign-in	Anmeldung
+settings.admin_config.temporary_never_store	Never store temporary chats	Temporäre Chats nie speichern
+settings.admin_config.temporary_never_store_hint	Will keep temporary chats only in the browser, so that OxideChat stores no text, files or images from them. Until this is available, they are stored for the time set above.	Hält temporäre Chats künftig nur im Browser, sodass OxideChat weder Text noch Dateien oder Bilder daraus speichert. Bis das verfügbar ist, werden sie für die oben eingestellte Zeit gespeichert.
+settings.admin_config.temporary_retention	Keep temporary chats for (hours)	Temporäre Chats aufbewahren (Stunden)
+settings.admin_config.temporary_retention_hint	Time after the last message until a temporary chat is deleted, 1 to 720 hours. Even a chat in constant use is deleted 30 days after it was started. Until then its text is in the database, and backups can keep it longer. A shorter time also applies to existing temporary chats.	Zeit nach der letzten Nachricht, bis ein temporärer Chat gelöscht wird, 1 bis 720 Stunden. Auch ein ständig genutzter Chat wird 30 Tage nach dem Start gelöscht. Bis dahin steht sein Text in der Datenbank, und Backups können ihn länger enthalten. Eine kürzere Zeit gilt auch für bestehende temporäre Chats.
+settings.admin_config.temporary_retention_invalid	Temporary chats can be kept for 1 to 720 whole hours.	Temporäre Chats können 1 bis 720 ganze Stunden aufbewahrt werden.
 settings.admin_config.title_generation	Generate chat titles	Chat-Titel erzeugen
 settings.admin_config.title_generation_hint	After the first reply, a short model request names the chat. It counts against the budget of the user who wrote the message.	Nach der ersten Antwort benennt eine kurze Modellanfrage den Chat. Sie zählt zum Budget des Benutzers, der die Nachricht geschrieben hat.
 settings.admin_config.title_model	Title model	Titelmodell
