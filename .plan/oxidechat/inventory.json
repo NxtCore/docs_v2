@@ -165,11 +165,14 @@
         "src/routes/public/messages.rs",
         "src/routes/public/streaming.rs",
         "src/routes/public/workspaces.rs",
-        "src/types/chat/runner/title.rs"
+        "src/types/chat/runner/title.rs",
+        "src/types/chat/shares.rs",
+        "frontend/pages/share/[token].vue"
       ],
       "specs": [
         "chat.spec.ts",
-        "chat-message-actions.spec.ts"
+        "chat-message-actions.spec.ts",
+        "chat-shares.spec.ts"
       ],
       "permissions": [],
       "env": [],
