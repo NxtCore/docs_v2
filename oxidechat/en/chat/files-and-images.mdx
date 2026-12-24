@@ -57,7 +57,7 @@ OxideChat reads the text inside a PDF. It does not read scanned pages as picture
 - Reading a file stops after 30 seconds. Many files read at the same moment can also make OxideChat ask you to try again in a moment.
 - You can upload at most 60 files per hour. Images, attachments and knowledge uploads all count. After that you see **You uploaded too many files in the last hour. Try again later.**
 - An administrator can limit the storage per person. By default there is no limit. A file counts with its extracted text. A kept original PDF counts with its size too. Images count with their size. When a new file does not fit, you see **Your stored files use up all of your storage. Attached files no chat uses any more are deleted after a day.**
-- Document attachments you never sent, or that no chat uses any more, are deleted after one day.
+- Files and images you never sent, or that no chat uses any more, are deleted after one day.
 - A refused file does not appear as a chip. **Send message** stays off while there is no text and no attached file, and while a file is still being read.
 - The text of all attached files counts toward the model's context window. If a chat gets too long, you see **This chat with its attached files is about {tokens} tokens, more than the model's context window of {limit}. Remove a file or use a knowledge base instead.** For a first message, no empty chat is created, and your text and files stay in the message box.
 - Files you attach are private to you. Only you can open your images.
@@ -72,4 +72,3 @@ OxideChat reads the text inside a PDF. It does not read scanned pages as picture
 </CardGroup>
 
 {/* OPEN: Can users download or open an attached document from a sent message? The sources show only a name chip (message attachment), no bytes served for documents. */}
-{/* OPEN: Are images that were uploaded but never sent deleted automatically? The cleanup job covers only document attachments, so uploaded images appear to stay. */}
