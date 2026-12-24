@@ -18,7 +18,7 @@ Built-in tools show up in the list as dashed cards with a **Template** badge unt
 
 | Tool | What it does |
 | --- | --- |
-| Web Search | Searches the web with Exa or Tavily and can crawl a single page. |
+| Web Search | Searches the web with Staan, Exa or Tavily and can crawl a single page. |
 | Image Generation | Generates and edits images with an image model you choose. |
 | Subagents | Lets the chat model hand tasks to subagents that work in parallel, each in its own chat. |
 | Knowledge Search | Searches the knowledge bases attached to the chat and cites their excerpts. |
@@ -41,7 +41,9 @@ Adding **Knowledge Search** also turns knowledge search on for chats. Set up con
 
 ### Settings per built-in tool
 
-- **Web Search**: an API key (hidden as you type), a provider (`exa` or `tavily`) and a region. The region only applies to Exa: `eu` uses the EU endpoint and needs the key of an EU team, `global` uses the global endpoint.
+- **Web Search**: an API key (hidden as you type) and a provider (`staan`, `exa` or `tavily`).
+  - **Staan** searches the market of the user's language and returns at most 10 results per search. Each search costs two Staan credits, because it includes the matching passages of every page. Crawling uses Staan's Fetch API, which is in beta: ask Staan to enable it for your account first.
+  - **Exa** also has a region, which only shows when `exa` is selected: `eu` uses the EU endpoint and needs the key of an EU team, `global` uses the global endpoint.
 - **Image Generation**: an **Image model**, chosen from the enabled image models.
 - **Subagents** and **Knowledge Search**: no settings.
 

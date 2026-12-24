@@ -18,7 +18,7 @@ Eingebaute Tools erscheinen in der Liste als gestrichelte Karten mit dem Badge *
 
 | Tool | Was es tut |
 | --- | --- |
-| Web Search | Durchsucht das Web mit Exa oder Tavily und kann eine einzelne Seite crawlen. |
+| Web Search | Durchsucht das Web mit Staan, Exa oder Tavily und kann eine einzelne Seite crawlen. |
 | Bildgenerierung | Erzeugt und bearbeitet Bilder mit einem Bildmodell Ihrer Wahl. |
 | Subagents | Lässt das Chat-Modell Aufgaben an Subagents übergeben, die parallel arbeiten, jeweils in einem eigenen Chat. |
 | Wissenssuche | Durchsucht die Wissensdatenbanken des Chats und zitiert deren Auszüge. |
@@ -41,7 +41,9 @@ Wenn Sie **Wissenssuche** hinzufügen, wird die Wissenssuche auch für Chats ein
 
 ### Einstellungen pro eingebautem Tool
 
-- **Web Search**: ein API-Schlüssel (beim Tippen verborgen), ein Anbieter (`exa` oder `tavily`) und eine Region. Die Region gilt nur für Exa: `eu` nutzt den EU-Endpunkt und braucht den Schlüssel eines EU-Teams, `global` nutzt den globalen Endpunkt.
+- **Web Search**: ein API-Schlüssel (beim Tippen verborgen) und ein Anbieter (`staan`, `exa` oder `tavily`).
+  - **Staan** durchsucht den Markt der Sprache des Benutzers und liefert höchstens 10 Ergebnisse pro Suche. Jede Suche kostet zwei Staan-Credits, weil sie die passenden Textstellen jeder Seite enthält. Das Crawlen nutzt Staans Fetch API, die in der Beta ist: Lassen Sie sie zuerst von Staan für Ihr Konto freischalten.
+  - **Exa** hat zusätzlich eine Region, die nur erscheint, wenn `exa` ausgewählt ist: `eu` nutzt den EU-Endpunkt und braucht den Schlüssel eines EU-Teams, `global` nutzt den globalen Endpunkt.
 - **Bildgenerierung**: ein **Bildmodell**, gewählt aus den aktivierten Bildmodellen.
 - **Subagents** und **Wissenssuche**: keine Einstellungen.
 
