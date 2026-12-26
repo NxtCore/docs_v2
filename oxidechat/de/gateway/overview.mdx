@@ -42,8 +42,12 @@ Jeder Endpunkt bedient einen Modelltyp.
 | --- | --- |
 | `POST /openai/v1/chat/completions` | `chat` |
 | `POST /openai/v1/responses` | `chat` |
+| `POST /openai/v1/completions` | `chat` |
+| `POST /openai/v1/fim/completions` | `chat` |
 | `POST /openai/v1/embeddings` | `embedding` |
 | `POST /openai/v1/rerank` | `reranking` |
+| `POST /openai/v1/moderations` | `moderation` |
+| `POST /openai/v1/chat/moderations` | `moderation` |
 | `POST /openai/v1/decisions` | `decision` |
 | `POST /openai/v1/systemone` | `systemone` |
 | `POST /openai/v1/images/generations` | `image` |
@@ -51,22 +55,26 @@ Jeder Endpunkt bedient einen Modelltyp.
 | `POST /openai/v1/audio/transcriptions` | `transcription` |
 | `POST /openai/v1/audio/translations` | `transcription` |
 | `POST /openai/v1/audio/speech` | `speech` |
+| `POST /openai/v1/videos` | `video` |
 | `GET /openai/v1/models` | Listet die Modelle auf, die Ihr Schlüssel aufrufen kann |
 
-Bildbearbeitungen, Transkriptionen und Übersetzungen erwarten Multipart-Formulardaten. Die übrigen `POST`-Routen erwarten JSON.
+Bildbearbeitungen, Transkriptionen und Übersetzungen erwarten Multipart-Formulardaten. Videos akzeptieren beides. Die übrigen `POST`-Routen erwarten JSON.
+
+Die Routen zum [Zählen von Tokens, für gespeicherte Antworten und Unterhaltungen](/oxidechat/de/gateway/chat-api) und für [Videoaufträge](/oxidechat/de/gateway/media-api#video-erzeugen) führen kein Modell aus. Sie sind kostenlos, verbrauchen Ihr Anfragelimit und werden nicht protokolliert.
 
 ## Anthropic-Endpunkte
 
 | Route | Modelltyp |
 | --- | --- |
 | `POST /anthropic/v1/messages` | `chat` |
+| `POST /anthropic/v1/messages/count_tokens` | Zählt die Eingabe-Tokens einer Anfrage |
 | `GET /anthropic/v1/models` | Listet die Modelle auf, die Ihr Schlüssel aufrufen kann |
 
 Das Gateway leitet die Header `anthropic-version` und `anthropic-beta` weiter. Fehler auf diesen Routen werden im Fehlerformat von Anthropic zurückgegeben.
 
 ## Verfügbare Modelle auflisten
 
-`GET /models` gibt nur die Modelle zurück, die Ihr Schlüssel verwenden darf. Hängen Sie `?type=` an, um nach Modelltyp zu filtern. Gültige Typen sind `chat`, `embedding`, `reranking`, `transcription`, `speech`, `image`, `decision` und `systemone`. Jeder andere Wert liefert einen `400`-Fehler.
+`GET /models` gibt nur die Modelle zurück, die Ihr Schlüssel verwenden darf. Hängen Sie `?type=` an, um nach Modelltyp zu filtern. Gültige Typen sind `chat`, `embedding`, `reranking`, `transcription`, `speech`, `image`, `video`, `decision`, `systemone`, `ocr` und `moderation`. Jeder andere Wert liefert einen `400`-Fehler.
 
 Modelllisten werden nicht im Anfrageprotokoll gespeichert.
 
@@ -95,7 +103,7 @@ Nachdem die Anfrage abgeschlossen ist, wird die Reservierung durch die tatsächl
 
 - Authentifizierungsversuche werden pro Client-IP begrenzt, bevor der Schlüssel geprüft wird. Wiederholte fehlgeschlagene Versuche mit demselben Schlüssel-Präfix werden mit `429` und einem `Retry-After`-Header abgelehnt.
 - Presets funktionieren nur auf `/chat/completions` und `/responses`. Auf den Anthropic-Endpunkten sind sie nicht verfügbar.
-- `/rerank` akzeptiert das Anfrageformat von Jina, Cohere v1 und vLLM.
+- `/rerank` akzeptiert das Anfrageformat von Jina, Cohere v1 und vLLM, auch für Modelle von Cohere und Amazon Bedrock. Das Gateway wandelt die Anfrage für sie um.
 - `/audio/speech` kann streamen, wenn Sie `stream_format` auf `sse` setzen. `/audio/transcriptions` und `/audio/translations` streamen, wenn Sie `stream` auf `true` setzen.
 - Eine Anfrage ohne `model` auf `/responses` liefert `400` mit der Meldung „Missing required parameter: 'model'.“.
 - Benutzer mit der Berechtigung **Alle API-Schlüssel, Gateway-Einstellungen der Teams, Anfrage-Metadaten und Gateway-Ereignisse ansehen** (`admin.developer.view`) sehen im Bereich **Entwickler** zwei weitere Tabs: **Gateway-Modelle** und **Gateway-Steuerung**.

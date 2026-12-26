@@ -22,6 +22,14 @@ Ein fehlender, fehlerhafter, unbekannter oder widerrufener Schlüssel liefert `4
 | --- | --- | --- |
 | `POST` | `/openai/v1/chat/completions` | Chat-Completions, mit oder ohne Streaming |
 | `POST` | `/openai/v1/responses` | Responses API |
+| `POST` | `/openai/v1/responses/input_tokens` | Eingabe-Tokens einer Responses-Anfrage zählen |
+| `GET`, `DELETE` | `/openai/v1/responses/{id}` | Eine gespeicherte Antwort lesen oder löschen |
+| `POST` | `/openai/v1/responses/{id}/cancel` | Eine Hintergrundantwort abbrechen |
+| `GET` | `/openai/v1/responses/{id}/input_items` | Die Eingabe einer gespeicherten Antwort auflisten |
+| `POST` | `/openai/v1/conversations` | Eine Unterhaltung anlegen |
+| `GET`, `POST`, `DELETE` | `/openai/v1/conversations/{id}` | Eine Unterhaltung lesen, ändern oder löschen |
+| `GET`, `POST` | `/openai/v1/conversations/{id}/items` | Einträge einer Unterhaltung auflisten oder hinzufügen |
+| `GET`, `DELETE` | `/openai/v1/conversations/{id}/items/{item}` | Einen Eintrag lesen oder löschen |
 | `GET` | `/openai/v1/models` | Modelle auflisten, die Ihr Schlüssel verwenden kann |
 
 Weitere Routen unter demselben Präfix (Embeddings, Bilder, Audio und so weiter) sind unter [Medien und weitere APIs](/oxidechat/de/gateway/media-api) beschrieben. Unbekannte Pfade und falsche Methoden liefern einen OpenAI-artigen Fehler `404` bzw. `405`.
@@ -47,12 +55,41 @@ curl https://<your-oxidechat-host>/openai/v1/chat/completions \
 
 `POST /openai/v1/responses` funktioniert wie Chat-Completions mit der Anfragestruktur der OpenAI Responses API. `model` ist erforderlich. Ohne diesen Parameter erhalten Sie `400` mit dem Code `missing_required_parameter`. `stream` und `prompt_cache_key` verhalten sich wie oben.
 
+### Tokens zählen
+
+`POST /openai/v1/responses/input_tokens` nimmt den Body einer Responses-Anfrage entgegen und liefert ihre `input_tokens`, ohne sie auszuführen. Der Anbieter zählt selbst, deshalb entspricht die Zahl der späteren Abrechnung. Ein Anbieter ohne Token-Zähler antwortet mit `400`. Das Gateway liefert nie eine Schätzung.
+
+Das Zählen ist kostenlos. Es verbraucht Ihr Anfragelimit, aber kein Budget, und es wird nicht im Anfrageprotokoll gespeichert. [Guardrails](/oxidechat/de/admin/guardrails) prüfen den Prompt trotzdem, weil er an den Anbieter gesendet wird. Ein Gateway-Modell wird für sein erstes Ziel gezählt.
+
+### Gespeicherte Antworten und Hintergrundmodus
+
+Anbieter mit gespeicherten Antworten bewahren eine Antwort auf, außer Sie senden `store: false`. Sie können sie später lesen oder mit `previous_response_id` fortsetzen. OpenAI stellt diese Routen bereit. Bei anderen Anbietern kreuzt ein Administrator **Gespeicherte Antworten** bei den Endpunkten des Anbieters an, wenn der Server sie hat.
+
+Setzen Sie `"background": true`, um sofort eine Rückmeldung zu erhalten und das Ergebnis später abzuholen:
+
+```bash
+curl https://<your-oxidechat-host>/openai/v1/responses \
+  -H "Authorization: Bearer $OXIDECHAT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "<model id from /models>", "input": "Write a long report", "background": true}'
+```
+
+Rufen Sie danach `GET /responses/{id}` auf, bis `status` nicht mehr `queued` oder `in_progress` ist. Die Anfrage wird abgerechnet und erscheint im Anfrageprotokoll, sobald die Antwort fertig ist. Bis dahin bleiben die geschätzten Kosten in Ihren Budgets reserviert. Eine laufende Antwort kann nicht gelöscht werden (`409`). Brechen Sie sie zuerst ab.
+
+### Unterhaltungen
+
+Eine Unterhaltung bewahrt die Nachrichten mehrerer Antworten beim Anbieter auf. Legen Sie eine an und senden Sie ihre ID als `conversation` in einer Responses-Anfrage.
+
+Eine neue Unterhaltung nennt kein Modell. Kann Ihr Team mehrere Anbieter mit Unterhaltungen verwenden, nennen Sie einen im Header `x-oxide-provider`. Ohne ihn erhalten Sie `400` mit dem Code `provider_required` und der Liste der Anbieter.
+
+Nur Sie können Ihre gespeicherten Antworten und Unterhaltungen verwenden: Alle Ihre Schlüssel im selben Team teilen sie, jeder andere Schlüssel erhält `404`. Ein Schlüssel eines Dienstkontos sieht nur seine eigenen. Das Gateway vergisst gespeicherte Antworten nach 30 Tagen. Diese Aufrufe sind kostenlos, verbrauchen Ihr Anfragelimit und werden nicht im Anfrageprotokoll gespeichert.
+
 ### Modelle auflisten
 
 `GET /openai/v1/models` gibt die aktivierten Modelle zurück, die Ihr Schlüssel verwenden darf, als OpenAI-Listenobjekt (`object: "list"`, `data: [...]`).
 
 <ParamField query="type" type="string">
-  Gibt nur Modelle eines Typs zurück. Erlaubte Werte: `chat`, `embedding`, `reranking`, `transcription`, `speech`, `image`, `decision`, `systemone`, `ocr`. Jeder andere Wert liefert `400` mit dem Code `invalid_type`.
+  Gibt nur Modelle eines Typs zurück. Erlaubte Werte: `chat`, `embedding`, `reranking`, `transcription`, `speech`, `image`, `video`, `decision`, `systemone`, `ocr`, `moderation`. Jeder andere Wert liefert `400` mit dem Code `invalid_type`.
 </ParamField>
 
 ```bash
@@ -101,6 +138,9 @@ Fehler verwenden das OpenAI-Format: `{"error": {"message", "type", "code"}}`.
 | `403` | `insufficient_scope` | Dem Schlüssel fehlt der Scope für diese Route. |
 | `403` | — | Eine Guardrails-Regel hat die Anfrage blockiert. Die Antwort enthält `x-oxide-guard: blocked`. |
 | `404` | `model_not_found` | Unbekanntes Modell, ein Modell, das Ihr Schlüssel nicht verwenden darf, oder ein Preset auf einer Route, die keine Presets akzeptiert. |
+| `400` | `provider_required` | Eine neue Unterhaltung braucht einen Anbieter, siehe [Unterhaltungen](#unterhaltungen). |
+| `404` | `not_found` | Unbekannte gespeicherte Antwort, Unterhaltung oder unbekannter Videoauftrag, oder sie gehören jemand anderem. |
+| `409` | `still_running` | Eine Hintergrundantwort oder ein Videoauftrag läuft noch und kann nicht gelöscht werden. |
 | `429` | `budget_exceeded` (Typ `insufficient_quota`) | Das Budget des Schlüssels ist aufgebraucht und auf Blockieren eingestellt. |
 | `429` | `requests_limit_exceeded`, `tokens_limit_exceeded`, `concurrency_limit_exceeded` | Ein Limit des Schlüssels wurde erreicht. Warten Sie die Zeit aus `retry-after`. |
 | `429` | `rate_limit_exceeded` | Zu viele Anfragen von Ihrer IP oder zu viele fehlgeschlagene Authentifizierungen für diesen Schlüssel (siehe unten). |

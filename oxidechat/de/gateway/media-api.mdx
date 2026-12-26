@@ -1,18 +1,22 @@
 ---
-title: "Embeddings, Bilder, Audio und mehr"
-description: "Rufen Sie das OpenAI-kompatible Gateway für Embeddings, Rerank, Decisions, System One, Bilder und Audio auf."
+title: "Embeddings, Bilder, Audio, Video und mehr"
+description: "Rufen Sie das OpenAI-kompatible Gateway für Textvervollständigung, Embeddings, Rerank, Moderation, Decisions, System One, Bilder, Audio und Video auf."
 ---
 
 Neben Chat stellt das Gateway Nicht-Chat-Modelle unter demselben Basispfad bereit, `/openai/v1`. Sie senden denselben Bearer-API-Schlüssel und erhalten dieselben Zugriffsprüfungen, Abrechnung und Anfrageprotokolle wie bei Chat.
 
 ## Endpunkte
 
-Alle Endpunkte verwenden `POST` und benötigen `Authorization: Bearer <key>`.
+Alle Endpunkte benötigen `Authorization: Bearer <key>` und verwenden `POST`, außer den Aufrufen zu einem [Videoauftrag](#video-erzeugen).
 
 | Pfad | Body | Verwendung |
 | --- | --- | --- |
+| `/completions` | JSON | Einen Prompt mit einem Textvervollständigungsmodell fortsetzen |
+| `/fim/completions` | JSON | Den Code zwischen einem Prompt und einem Suffix ergänzen (Mistral) |
 | `/embeddings` | JSON | Text in Vektoren umwandeln |
 | `/rerank` | JSON | Dokumente anhand einer Anfrage sortieren |
+| `/moderations` | JSON | Texte oder Bilder auf schädliche Inhalte prüfen |
+| `/chat/moderations` | JSON | Eine Unterhaltung auf schädliche Inhalte prüfen (Mistral) |
 | `/decisions` | JSON | Ja/Nein-artige Fragen zu einer Eingabe stellen |
 | `/systemone` | JSON | Ein System-One-Modell nativ aufrufen |
 | `/images/generations` | JSON | Ein Bild aus einem Prompt erzeugen |
@@ -20,8 +24,9 @@ Alle Endpunkte verwenden `POST` und benötigen `Authorization: Bearer <key>`.
 | `/audio/transcriptions` | Multipart-Formular | Sprache in Text umwandeln |
 | `/audio/translations` | Multipart-Formular | Sprache in Text übersetzen |
 | `/audio/speech` | JSON | Text in Sprache umwandeln (liefert `audio/mpeg`) |
+| `/videos` | JSON oder Multipart-Formular | Einen Videoauftrag starten |
 
-Jede Anfrage muss ein `model`-Feld enthalten. Fehlt es, antwortet das Gateway mit `400` und dem Code `missing_required_parameter`.
+Jede Anfrage muss ein `model`-Feld enthalten, außer `/moderations`: Ohne Modell verwendet die Route wie bei OpenAI `omni-moderation-latest`, und Ihr Schlüssel muss dieses Modell verwenden dürfen. Fehlt `model` auf einer anderen Route, antwortet das Gateway mit `400` und dem Code `missing_required_parameter`.
 
 ## Endpunkt aufrufen
 
@@ -38,6 +43,20 @@ curl $BASE/openai/v1/rerank \
   -H "Authorization: Bearer $KEY" \
   -H "Content-Type: application/json" \
   -d '{"model": "<model id>", "query": "oxide", "documents": ["iron", "rust"]}'
+```
+
+```bash Fill in the middle
+curl $BASE/openai/v1/fim/completions \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "<model id>", "prompt": "def add(", "suffix": "return a + b"}'
+```
+
+```bash Moderation
+curl $BASE/openai/v1/moderations \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "<model id>", "input": ["first text", "second text"]}'
 ```
 
 ```bash Decisions
@@ -71,9 +90,56 @@ curl $BASE/openai/v1/audio/speech \
 
 Verwenden Sie `GET /openai/v1/models`, um Modell-IDs aufzulisten. Der Query-Parameter `type` filtert die Liste (zum Beispiel `?type=systemone`). Ein unbekannter Typ liefert `400` mit dem Code `invalid_type`.
 
+## Text vervollständigen
+
+`/completions` und `/fim/completions` benötigen ein Chat-Modell, dessen Anbieter die Route selbst bereitstellt. Das Gateway wandelt eine Vervollständigung nicht in eine Chat-Anfrage um.
+
+| Anbieter | Route |
+| --- | --- |
+| OpenAI, OpenRouter, DeepSeek | `/completions` |
+| Mistral | `/fim/completions` |
+| Ihr eigener OpenAI-kompatibler Server (zum Beispiel vLLM) | Jede Route, die Sie bei den Endpunkten des Anbieters ankreuzen |
+
+- OpenRouter sendet den Prompt als Chat-Nachricht an das Modell. `suffix` wird dort nicht unterstützt, deshalb lehnt das Gateway eine Anfrage mit `suffix` mit `400` ab.
+- Beide Routen streamen, wenn Sie `stream` auf `true` setzen.
+- [Guardrails](/oxidechat/de/admin/guardrails) prüfen den Prompt und das Suffix.
+
+## Video erzeugen
+
+Ein Video dauert Minuten. `POST /videos` startet deshalb nur einen Auftrag. Sie fragen den Auftrag ab und laden danach das Video herunter.
+
+<Steps>
+  <Step title="Auftrag starten">
+    Senden Sie `model` und `prompt`. `seconds` und `size` sind optional. Um von einem Bild auszugehen, senden Sie ein Multipart-Formular mit dem Bild als `input_reference`.
+
+    ```bash
+    curl $BASE/openai/v1/videos \
+      -H "Authorization: Bearer $KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"model": "<model id>", "prompt": "a rusty gear turning", "seconds": "8"}'
+    ```
+
+    Die Antwort enthält die `id` des Auftrags und einen `status`, zum Beispiel `queued`.
+  </Step>
+  <Step title="Auftrag abfragen">
+    Rufen Sie `GET /videos/{id}` auf, bis `status` den Wert `completed` oder `failed` hat.
+  </Step>
+  <Step title="Video herunterladen">
+    `GET /videos/{id}/content` liefert die Videodatei. Speichern Sie sie bald: Wie lange sie aufbewahrt wird, bestimmt der Anbieter.
+  </Step>
+  <Step title="Löschen (optional)">
+    `DELETE /videos/{id}` löscht das Video beim Anbieter. Ein laufender Auftrag kann nicht gelöscht werden und liefert `409`.
+  </Step>
+</Steps>
+
+Nur Sie sehen Ihre Aufträge: Alle Ihre Schlüssel im selben Team können sie lesen, andere Schlüssel erhalten `404`. Ein Schlüssel eines Dienstkontos sieht nur seine eigenen Aufträge.
+
+Der Auftrag wird pro Videosekunde abgerechnet, sobald er abgeschlossen ist. Ein fehlgeschlagener Auftrag ist kostenlos. Bis dahin bleiben die geschätzten Kosten in Ihren Budgets reserviert, und die Anfrage erscheint erst nach dem Ende des Auftrags im Protokoll.
+
 ## Antworten
 
 - `/embeddings` liefert die Vektoren in `data`, einen Eintrag pro Eingabe.
+- `/moderations` und `/chat/moderations` liefern `results`, jeweils mit `flagged` und den Werten pro Kategorie.
 - `/rerank` liefert einen Eintrag pro Dokument in `results`.
 - `/decisions` liefert `answers`, eine Antwort pro Frage. Eine `predicate`-Frage enthält eine `probability`.
 - `/systemone` nimmt einen `state` und eine Zuordnung benannter `questions` entgegen und liefert `answers` mit denselben Namen als Schlüssel.
@@ -84,17 +150,19 @@ Jede Antwort enthält einen `x-request-id`-Header. Verwenden Sie ihn, um den Auf
 
 ## Abrechnung und Protokolle
 
-Jeder Aufruf wird vor der Ausführung gegen die Limits des Schlüssels geprüft und danach anhand der Preise des Modells abgerechnet. Die Preiseinheit hängt vom Modelltyp ab: Tokens für Embeddings, Decisions und System One; Suchen für Rerank; pro Anfrage plus Tokens für Bilder; Audiosekunden für Transkription; Zeichen für Sprachausgabe.
+Jeder Aufruf wird vor der Ausführung gegen die Limits des Schlüssels geprüft und danach anhand der Preise des Modells abgerechnet. Die Preiseinheit hängt vom Modelltyp ab: Tokens für Embeddings, Decisions und System One; Suchen für Rerank; pro Anfrage plus Tokens für Bilder; Audiosekunden für Transkription; Zeichen für Sprachausgabe; Sekunden für Video. Moderation ist bei den Anbietern kostenlos.
 
-Protokollierte Anfragetypen sind `gateway.embeddings`, `gateway.rerank`, `gateway.decisions`, `gateway.systemone`, `gateway.image_generations`, `gateway.image_edits`, `gateway.transcriptions`, `gateway.translations` und `gateway.speech`.
+Protokollierte Anfragetypen sind `gateway.completions`, `gateway.fim`, `gateway.embeddings`, `gateway.rerank`, `gateway.moderations`, `gateway.chat_moderations`, `gateway.decisions`, `gateway.systemone`, `gateway.image_generations`, `gateway.image_edits`, `gateway.transcriptions`, `gateway.translations`, `gateway.speech` und `gateway.videos`.
 
 ## Fallback über Ziele hinweg
 
 Wenn das `model`, das Sie senden, ein Gateway-Modell mit mehreren Zielen ist, probiert das Gateway die Ziele der Reihe nach. Schlägt eines fehl, wechselt es zum nächsten. Der Antwort-Header `x-oxide-model` nennt das Modell, das geantwortet hat. Das Protokoll speichert sowohl das Gateway-Modell als auch das Modell, das den Aufruf bedient hat.
 
+Bei Videos gilt das nur, während der Auftrag gestartet wird. Ein Auftrag, der später fehlschlägt, wird nicht bei einem anderen Ziel neu gestartet.
+
 ## Gut zu wissen
 
-- Upload-Routen (`/images/edits`, `/audio/transcriptions`, `/audio/translations`) akzeptieren Bodies bis 25 MB. Die anderen Routen dieser Seite akzeptieren bis 8 MB.
+- Upload-Routen (`/images/edits`, `/audio/transcriptions`, `/audio/translations` und `/videos` mit einem Formular) akzeptieren Bodies bis 25 MB. Die anderen Routen dieser Seite akzeptieren bis 8 MB.
 - Ein Modell erscheint nur unter einem Typ, und eine Route akzeptiert es nur, wenn der Typ des Modells passt. Prüfen Sie **Entwickler → Endpunkte** und **Entwickler → Modelle**. Der Typfilter unter **Entwickler → Modelle** listet die Typen der dort angezeigten Modelle sowie **Alle Typen**.
 - Nur Chat-Modelle haben in **Entwickler → Modelle** einen Try-Link. Nicht-Chat-Modelle haben keinen.
 - Wenn der Anbieter eines Ziels das passende Protokoll nicht aktiviert hat, überspringt das Gateway dieses Ziel und wechselt zum nächsten.
