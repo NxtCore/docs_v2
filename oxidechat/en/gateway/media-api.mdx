@@ -1,18 +1,22 @@
 ---
-title: "Embeddings, images, audio and more"
-description: "Call the OpenAI-compatible Gateway for embeddings, rerank, decisions, System One, images and audio."
+title: "Embeddings, images, audio, video and more"
+description: "Call the OpenAI-compatible Gateway for text completions, embeddings, rerank, moderation, decisions, System One, images, audio and video."
 ---
 
 Besides chat, the Gateway serves non-chat models under the same base path, `/openai/v1`. You send the same Bearer API key and get the same admission checks, billing and request logs as for chat.
 
 ## Endpoints
 
-All endpoints use `POST` and need `Authorization: Bearer <key>`.
+All endpoints need `Authorization: Bearer <key>` and use `POST`, except the calls on a [video job](#generate-a-video).
 
 | Path | Body | Use |
 | --- | --- | --- |
+| `/completions` | JSON | Continue a prompt with a text completion model |
+| `/fim/completions` | JSON | Fill in the code between a prompt and a suffix (Mistral) |
 | `/embeddings` | JSON | Turn text into vectors |
 | `/rerank` | JSON | Rank documents against a query |
+| `/moderations` | JSON | Check texts or images for harmful content |
+| `/chat/moderations` | JSON | Check a conversation for harmful content (Mistral) |
 | `/decisions` | JSON | Ask yes/no style questions about an input |
 | `/systemone` | JSON | Call a System One model natively |
 | `/images/generations` | JSON | Generate an image from a prompt |
@@ -20,8 +24,9 @@ All endpoints use `POST` and need `Authorization: Bearer <key>`.
 | `/audio/transcriptions` | multipart form | Speech to text |
 | `/audio/translations` | multipart form | Translate speech into text |
 | `/audio/speech` | JSON | Text to speech (returns `audio/mpeg`) |
+| `/videos` | JSON or multipart form | Start a video job |
 
-Every request must contain a `model` field. Without it, the Gateway answers `400` with the code `missing_required_parameter`.
+Every request must contain a `model` field, except `/moderations`: without a model it uses `omni-moderation-latest`, as OpenAI does, and your key must be able to use that model. If `model` is missing on another route, the Gateway answers `400` with the code `missing_required_parameter`.
 
 ## Call an endpoint
 
@@ -38,6 +43,20 @@ curl $BASE/openai/v1/rerank \
   -H "Authorization: Bearer $KEY" \
   -H "Content-Type: application/json" \
   -d '{"model": "<model id>", "query": "oxide", "documents": ["iron", "rust"]}'
+```
+
+```bash Fill in the middle
+curl $BASE/openai/v1/fim/completions \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "<model id>", "prompt": "def add(", "suffix": "return a + b"}'
+```
+
+```bash Moderation
+curl $BASE/openai/v1/moderations \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "<model id>", "input": ["first text", "second text"]}'
 ```
 
 ```bash Decisions
@@ -71,9 +90,56 @@ curl $BASE/openai/v1/audio/speech \
 
 Use `GET /openai/v1/models` to list model IDs. The `type` query parameter filters the list (for example `?type=systemone`). An unknown type returns `400` with the code `invalid_type`.
 
+## Complete text
+
+`/completions` and `/fim/completions` need a chat model whose provider serves that route itself. The Gateway does not turn a completion into a chat request.
+
+| Provider | Route |
+| --- | --- |
+| OpenAI, OpenRouter, DeepSeek | `/completions` |
+| Mistral | `/fim/completions` |
+| Your own OpenAI-compatible server (vLLM, for example) | Each route you tick on the provider's endpoints |
+
+- OpenRouter sends the prompt to the model as a chat message. It does not support `suffix`, so the Gateway refuses a request with one with `400`.
+- Both routes stream when you set `stream` to `true`.
+- [Guardrails](/oxidechat/en/admin/guardrails) check the prompt and the suffix.
+
+## Generate a video
+
+A video takes minutes, so `POST /videos` only starts a job. You poll the job and then download the video.
+
+<Steps>
+  <Step title="Start the job">
+    Send `model` and `prompt`. `seconds` and `size` are optional. To start from an image, send a multipart form with the image as `input_reference`.
+
+    ```bash
+    curl $BASE/openai/v1/videos \
+      -H "Authorization: Bearer $KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"model": "<model id>", "prompt": "a rusty gear turning", "seconds": "8"}'
+    ```
+
+    The answer contains the job's `id` and a `status`, such as `queued`.
+  </Step>
+  <Step title="Poll it">
+    Call `GET /videos/{id}` until `status` is `completed` or `failed`.
+  </Step>
+  <Step title="Download the video">
+    `GET /videos/{id}/content` returns the video file. Save it soon: how long it is kept is up to the provider.
+  </Step>
+  <Step title="Delete it (optional)">
+    `DELETE /videos/{id}` deletes the video at the provider. A job that is still running cannot be deleted and returns `409`.
+  </Step>
+</Steps>
+
+Only you can see your jobs: all your keys in the same team can read them, other keys get `404`. A service account key sees only its own jobs.
+
+The job is billed per second of video when it is completed. A failed job is free. Until then, the estimated cost stays reserved in your budgets, and the request appears in the log only when the job has ended.
+
 ## Responses
 
 - `/embeddings` returns the vectors in `data`, one entry per input.
+- `/moderations` and `/chat/moderations` return `results`, each with `flagged` and the scores per category.
 - `/rerank` returns one entry per document in `results`.
 - `/decisions` returns `answers`, one per question. A `predicate` question includes a `probability`.
 - `/systemone` takes a `state` and a map of named `questions`, and returns `answers` keyed by the same names.
@@ -84,17 +150,19 @@ Every response carries an `x-request-id` header. Use it to find the call in your
 
 ## Billing and logs
 
-Each call is checked against the key's limits before it runs, then billed from the model's pricing. The price unit depends on the model type: tokens for embeddings, decisions and System One; searches for rerank; per request plus tokens for images; audio seconds for transcription; characters for speech.
+Each call is checked against the key's limits before it runs, then billed from the model's pricing. The price unit depends on the model type: tokens for embeddings, decisions and System One; searches for rerank; per request plus tokens for images; audio seconds for transcription; characters for speech; seconds for video. Moderation is free at the providers.
 
-Logged request types are `gateway.embeddings`, `gateway.rerank`, `gateway.decisions`, `gateway.systemone`, `gateway.image_generations`, `gateway.image_edits`, `gateway.transcriptions`, `gateway.translations` and `gateway.speech`.
+Logged request types are `gateway.completions`, `gateway.fim`, `gateway.embeddings`, `gateway.rerank`, `gateway.moderations`, `gateway.chat_moderations`, `gateway.decisions`, `gateway.systemone`, `gateway.image_generations`, `gateway.image_edits`, `gateway.transcriptions`, `gateway.translations`, `gateway.speech` and `gateway.videos`.
 
 ## Fallback across targets
 
 If the `model` you send is a Gateway model with several targets, the Gateway tries the targets in order. When one fails, it moves on to the next. The response header `x-oxide-model` names the model that answered, and the log records both the Gateway model and the model that served the call.
 
+For videos this applies only while the job is being started. A job that fails later is not started again elsewhere.
+
 ## Good to know
 
-- Upload routes (`/images/edits`, `/audio/transcriptions`, `/audio/translations`) accept bodies up to 25 MB. The other routes in this page accept up to 8 MB.
+- Upload routes (`/images/edits`, `/audio/transcriptions`, `/audio/translations`, and `/videos` with a form) accept bodies up to 25 MB. The other routes in this page accept up to 8 MB.
 - A model only appears under a type, and a route only accepts it, if the model's type matches. Check **Developer → Endpoints** and **Developer → Models**. The type filter on **Developer → Models** lists the types of the models shown there, plus **All types**.
 - Only chat models have a try link in **Developer → Models**. Non-chat models do not.
 - If a target's provider does not have the matching protocol enabled, the Gateway skips that target and moves on to the next one.

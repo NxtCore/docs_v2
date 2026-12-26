@@ -90,6 +90,7 @@ Die fertigen Anbieter zeigen nur die Felder, die für sie sinnvoll sind: den API
 | **Claude auf Vertex AI** | **Projekt-ID**, **Standort** (beginnt mit `global`) | **Anthropic (Messages)**, Anbieterprofil `google-vertex`, **Google-Cloud-Anmeldedaten** eingeschaltet, **Feste Modellliste** eingeschaltet. |
 | **Claude auf Google Cloud (von Anthropic betrieben)** | **Projekt-ID**, **Claude-Workspace-ID** | **Anthropic (Messages)**, Anbieterprofil `anthropic`, **Google-Cloud-Anmeldedaten** eingeschaltet. Modelle werden automatisch erkannt. |
 | **Gemini auf Vertex AI** (**Vorschau**) | **Projekt-ID** | **Google Gemini** am globalen Endpunkt, **Google-Cloud-Anmeldedaten** eingeschaltet, **Feste Modellliste** eingeschaltet. |
+| **Veo auf Vertex AI** | **Projekt-ID**, **Standort** (beginnt mit `us-central1`) | **Google Gemini** mit Google-Cloud-Anmeldedaten, fester Modellliste und dem Videopfad Ihres Projekts. |
 | **Offene Modelle auf Vertex AI** | **Projekt-ID**, **Standort** (beginnt mit `global`) | **OpenAI-kompatibel (Chat Completions)** mit **Google-Cloud-Anmeldedaten** und einer festen Modellliste. |
 | **Dediziertes Vertex-AI-Deployment** | **Projekt-ID**, **Region**, **Endpunkt-ID**, **DNS des dedizierten Endpunkts** | **OpenAI-kompatibel (Chat Completions)** mit **Google-Cloud-Anmeldedaten** und einer festen Modellliste. |
 
@@ -118,6 +119,7 @@ Sie setzt den API-Typ auf **OpenAI-kompatibel (Chat Completions)**, das Chat-Pro
 - **Claude auf Vertex AI**: Google betreibt Claude. Tragen Sie die genauen Modell-IDs ein, die in Model Garden aktiviert sind, etwa `claude-sonnet-4-6@default`.
 - **Claude auf Google Cloud (von Anthropic betrieben)**: Anthropic führt die Inferenz für Ihren Claude-Workspace aus. Die Inferenz kann Google Cloud verlassen.
 - **Gemini auf Vertex AI**: verwendet die Interactions-API am globalen Endpunkt. Es ist eine Vorschau und wurde nicht live geprüft. Tragen Sie die im Projekt verfügbaren Modell-IDs ein.
+- **Veo auf Vertex AI**: Googles Videomodelle, aufgerufen als [Videoaufträge](/oxidechat/de/gateway/media-api#video-erzeugen). Das wurde nicht live geprüft. Tragen Sie die genauen Modell-IDs ein, etwa `veo-3.1-generate-001`.
 - **Offene Modelle auf Vertex AI**: verwaltete offene Modelle wie GLM, über Chat Completions. Kopieren Sie die vollständige Modell-ID aus Model Garden, etwa `zai-org/glm-5.2-maas`.
 - **Dediziertes Vertex-AI-Deployment**: ein dedizierter Model-Garden-Endpunkt, der Chat Completions bereitstellt, etwa vLLM oder TGI. Kopieren Sie die Endpunkt-ID und den `dedicatedEndpointDns` des Deployments. Die Modell-ID ist der Modellname, den der Container bereitstellt.
 
@@ -131,7 +133,7 @@ Für jedes Modell:
 
 - **Modell-ID**: die ID, die der Anbieter erwartet.
 - **Name (optional)**: der Name, den OxideChat statt der ID für das Modell anzeigt und verwendet. Der Anbieter erhält weiterhin die Modell-ID.
-- **Fähigkeiten und Modalitäten**: wählen Sie aus **Fähigkeiten** (`TOOLS`, `REASONING`, `EMBEDDINGS`, `RERANK`, `IMAGE_GENERATION`, `SPEECH_TO_TEXT`, `TEXT_TO_SPEECH`, `OCR`, `DECISION`), **Eingabe** (`TEXT`, `IMAGE`, `FILE`, `AUDIO`, `VIDEO`) und **Ausgabe** (`TEXT`, `IMAGE`, `AUDIO`, `EMBEDDINGS`).
+- **Fähigkeiten und Modalitäten**: wählen Sie aus **Fähigkeiten** (`TOOLS`, `REASONING`, `EMBEDDINGS`, `RERANK`, `IMAGE_GENERATION`, `SPEECH_TO_TEXT`, `TEXT_TO_SPEECH`, `OCR`, `MODERATION`, `VIDEO_GENERATION`, `DECISION`), **Eingabe** (`TEXT`, `IMAGE`, `FILE`, `AUDIO`, `VIDEO`) und **Ausgabe** (`TEXT`, `IMAGE`, `AUDIO`, `EMBEDDINGS`).
 
 Katalogpreise und manuelle Preise gelten für die **Modell-ID**, nicht für den Namen, sodass ein umbenanntes Modell seinen Preis behält.
 

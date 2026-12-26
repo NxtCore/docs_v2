@@ -42,8 +42,12 @@ Each endpoint serves one model type.
 | --- | --- |
 | `POST /openai/v1/chat/completions` | `chat` |
 | `POST /openai/v1/responses` | `chat` |
+| `POST /openai/v1/completions` | `chat` |
+| `POST /openai/v1/fim/completions` | `chat` |
 | `POST /openai/v1/embeddings` | `embedding` |
 | `POST /openai/v1/rerank` | `reranking` |
+| `POST /openai/v1/moderations` | `moderation` |
+| `POST /openai/v1/chat/moderations` | `moderation` |
 | `POST /openai/v1/decisions` | `decision` |
 | `POST /openai/v1/systemone` | `systemone` |
 | `POST /openai/v1/images/generations` | `image` |
@@ -51,22 +55,26 @@ Each endpoint serves one model type.
 | `POST /openai/v1/audio/transcriptions` | `transcription` |
 | `POST /openai/v1/audio/translations` | `transcription` |
 | `POST /openai/v1/audio/speech` | `speech` |
+| `POST /openai/v1/videos` | `video` |
 | `GET /openai/v1/models` | Lists the models your key can call |
 
-Image edits, transcriptions and translations take multipart form data. The other `POST` routes take JSON.
+Image edits, transcriptions and translations take multipart form data. Videos take either. The other `POST` routes take JSON.
+
+Routes for [counting tokens, stored responses and conversations](/oxidechat/en/gateway/chat-api) and for [video jobs](/oxidechat/en/gateway/media-api#generate-a-video) run no model. They are free, use up your request limit and are not logged.
 
 ## Anthropic endpoints
 
 | Route | Model type |
 | --- | --- |
 | `POST /anthropic/v1/messages` | `chat` |
+| `POST /anthropic/v1/messages/count_tokens` | Counts the input tokens of a request |
 | `GET /anthropic/v1/models` | Lists the models your key can call |
 
 The gateway forwards the `anthropic-version` and `anthropic-beta` headers. Errors on these routes come back in Anthropic's error format.
 
 ## List the models you can call
 
-`GET /models` returns only the models your key may use. Add `?type=` to filter by model type. Valid types are `chat`, `embedding`, `reranking`, `transcription`, `speech`, `image`, `decision` and `systemone`. Any other value returns a `400` error.
+`GET /models` returns only the models your key may use. Add `?type=` to filter by model type. Valid types are `chat`, `embedding`, `reranking`, `transcription`, `speech`, `image`, `video`, `decision`, `systemone`, `ocr` and `moderation`. Any other value returns a `400` error.
 
 Model listings are not written to the request log.
 
@@ -95,7 +103,7 @@ After the request finishes, the reservation is replaced by the actual cost. Ever
 
 - Authentication attempts are rate limited by client IP before the key is checked. Repeated failed attempts with the same key prefix are refused with `429` and a `Retry-After` header.
 - Presets work only on `/chat/completions` and `/responses`. They are not available on the Anthropic endpoints.
-- `/rerank` accepts the Jina, Cohere v1 and vLLM request shape.
+- `/rerank` accepts the Jina, Cohere v1 and vLLM request shape, also for models of Cohere and Amazon Bedrock. The Gateway converts the request for them.
 - `/audio/speech` can stream when you set `stream_format` to `sse`. `/audio/transcriptions` and `/audio/translations` stream when you set `stream` to `true`.
 - A request without a `model` on `/responses` returns `400` with "Missing required parameter: 'model'."
 - Users with the permission **View all API keys, team gateway settings, request metadata and gateway events** (`admin.developer.view`) see two more tabs in the **Developer** area: **Gateway models** and **Gateway controls**.
