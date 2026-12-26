@@ -278,6 +278,29 @@
       "notes": "Image upload, file attachments (text, code, HTML, PDF), limits (25 MiB, uploads per hour, storage quota), scanned PDFs, native PDF."
     },
     {
+      "slug": "chat/images",
+      "group": "chat",
+      "title": {
+        "en": "Images page",
+        "de": "Seite „Bilder“"
+      },
+      "audience": "user",
+      "sources": [
+        "src/routes/public/images.rs",
+        "src/types/images/"
+      ],
+      "specs": [
+        "images.spec.ts"
+      ],
+      "permissions": [],
+      "env": [],
+      "agents_md": [
+        "Images page"
+      ],
+      "ui": [],
+      "notes": "Pictures and SVGs, chat models for SVGs, versions, area, actions, SVG editor."
+    },
+    {
       "slug": "chat/tools",
       "group": "chat",
       "title": {

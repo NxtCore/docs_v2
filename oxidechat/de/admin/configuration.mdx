@@ -10,7 +10,7 @@ Die Seite **Konfiguration** enthält die installationsweiten Einstellungen. Die 
 - **Installationseinstellungen ansehen** (`admin.config.view`) öffnet die Seite.
 - **Installationseinstellungen und Anmeldeanbieter ändern** (`admin.config.edit`) erlaubt Ihnen, Werte zu ändern und zu speichern. Ohne diese Berechtigung sind die Felder nur lesbar.
 
-Öffnen Sie die Seite unter **Einstellungen → Konfiguration**. Sie hat vier Tabs: **Allgemein**, **Chat**, **Anbieter-Routing** und **Anmeldung**. Ein Link mit `?tab=` in der Adresse öffnet einen bestimmten Tab (`general`, `chat`, `providers`, `sign_in`).
+Öffnen Sie die Seite unter **Einstellungen → Konfiguration**. Sie hat fünf Tabs: **Allgemein**, **Chat**, **Bilder**, **Anbieter-Routing** und **Anmeldung**. Ein Link mit `?tab=` in der Adresse öffnet einen bestimmten Tab (`general`, `chat`, `images`, `providers`, `sign_in`).
 
 ## Allgemeine Einstellungen ändern
 
@@ -72,6 +72,24 @@ Angehängte Dateien zählen mit ihrem extrahierten Text. Aufbewahrte Original-PD
 <Warning>
 Chat-Titel und Subagent-Titel kosten je eine Modellanfrage. Diese zählt auf das Budget der Person, die die Nachricht geschrieben hat. Jeder Subagent zählt ebenfalls auf das Budget dieser Person.
 </Warning>
+
+## Seite „Bilder“ aktivieren
+
+Die [Seite „Bilder“](/oxidechat/de/chat/images) ist standardmäßig deaktiviert.
+
+<Steps>
+  <Step title="Öffnen Sie den Tab „Bilder“">
+    Gehen Sie zu **Einstellungen → Konfiguration → Bilder**.
+  </Step>
+  <Step title="Aktivieren Sie die Seite">
+    Aktivieren Sie **Seite „Bilder“**. Unter **Wer sie verwenden darf** lassen Sie alle zu oder wählen Teams und Benutzer aus.
+  </Step>
+  <Step title="Speichern Sie">
+    Klicken Sie in der Speicherleiste auf **Speichern**.
+  </Step>
+</Steps>
+
+Die Seite bietet jedes aktivierte Bildmodell an, das die Teams der Person verwenden dürfen, von jedem Anbieter, der Bilder erstellt, und Chatmodelle für SVGs. Was ein Modell kann, stammt aus öffentlichen Modelllisten und wird beim Synchronisieren seines Anbieters aktualisiert. Die erlaubten vorgelagerten Anbieter, Guardrails und Budgets gelten auch hier.
 
 ## Änderungen speichern oder verwerfen
 
