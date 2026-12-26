@@ -13,8 +13,8 @@ Verwenden Sie für Ihren Client eine dieser Basis-URLs.
 
 | Endpunkt | Basis-URL | Routen |
 | --- | --- | --- |
-| OpenAI-kompatibel | `https://your-oxidechat-host/openai/v1` | `POST /chat/completions`, `POST /responses`, `POST /embeddings`, `POST /rerank`, `POST /decisions`, `POST /systemone`, `POST /images/generations`, `POST /images/edits`, `POST /audio/transcriptions`, `POST /audio/translations`, `POST /audio/speech`, `GET /models` |
-| Anthropic Messages | `https://your-oxidechat-host/anthropic/v1` | `POST /messages`, `GET /models` |
+| OpenAI-kompatibel | `https://your-oxidechat-host/openai/v1` | `POST /chat/completions`, `POST /responses`, `POST /completions`, `POST /fim/completions`, `POST /embeddings`, `POST /rerank`, `POST /moderations`, `POST /chat/moderations`, `POST /decisions`, `POST /systemone`, `POST /images/generations`, `POST /images/edits`, `POST /audio/transcriptions`, `POST /audio/translations`, `POST /audio/speech`, `POST /videos`, `GET /models` |
+| Anthropic Messages | `https://your-oxidechat-host/anthropic/v1` | `POST /messages`, `POST /messages/count_tokens`, `GET /models` |
 
 `GET /models` auf einer der beiden Basis-URLs listet die Modelle auf, die Ihr Schlüssel aufrufen kann.
 

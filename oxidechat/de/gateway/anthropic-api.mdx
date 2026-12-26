@@ -12,6 +12,7 @@ Basis-URL: `https://your-oxidechat-host/anthropic/v1`
 | Methode | Pfad | Zweck |
 | --- | --- | --- |
 | `POST` | `/messages` | Senden Sie eine Messages-Anfrage. |
+| `POST` | `/messages/count_tokens` | Zählen Sie die Eingabe-Tokens einer Messages-Anfrage. |
 | `GET` | `/models` | Listet die Modelle auf, die Ihr Schlüssel aufrufen kann. |
 
 Jeder andere Pfad liefert einen Fehler „nicht gefunden“. Eine falsche Methode auf einem bekannten Pfad liefert einen Fehler „Methode nicht erlaubt“. Beide verwenden die Fehlerstruktur der Anthropic-API.
@@ -49,6 +50,10 @@ Der Body folgt dem Anthropic-Messages-Format. Das Gateway ersetzt das von Ihnen 
 <Info>
 Die Header `anthropic-version` und `anthropic-beta` werden unverändert weitergeleitet.
 </Info>
+
+## Tokens zählen
+
+`POST /messages/count_tokens` nimmt den Body einer Messages-Anfrage entgegen und liefert ihre `input_tokens`, ohne sie auszuführen. Der Anbieter zählt selbst, deshalb antwortet ein Anbieter ohne Token-Zähler mit `400`. Das Zählen ist kostenlos, verbraucht Ihr Anfragelimit, aber kein Budget, und wird nicht im Anfrageprotokoll gespeichert.
 
 ## Modelle auflisten
 

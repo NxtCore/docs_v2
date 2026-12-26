@@ -22,6 +22,14 @@ A missing, malformed, unknown or revoked key returns `401` with error code `inva
 | --- | --- | --- |
 | `POST` | `/openai/v1/chat/completions` | Chat completions, streaming or not |
 | `POST` | `/openai/v1/responses` | Responses API |
+| `POST` | `/openai/v1/responses/input_tokens` | Count the input tokens of a Responses request |
+| `GET`, `DELETE` | `/openai/v1/responses/{id}` | Read or delete a stored response |
+| `POST` | `/openai/v1/responses/{id}/cancel` | Cancel a background response |
+| `GET` | `/openai/v1/responses/{id}/input_items` | List the input of a stored response |
+| `POST` | `/openai/v1/conversations` | Create a conversation |
+| `GET`, `POST`, `DELETE` | `/openai/v1/conversations/{id}` | Read, change or delete a conversation |
+| `GET`, `POST` | `/openai/v1/conversations/{id}/items` | List or add the items of a conversation |
+| `GET`, `DELETE` | `/openai/v1/conversations/{id}/items/{item}` | Read or delete one item |
 | `GET` | `/openai/v1/models` | List the models your key can use |
 
 Other routes under the same prefix (embeddings, images, audio and so on) are described in [Media and other APIs](/oxidechat/en/gateway/media-api). Unknown paths and wrong methods return an OpenAI-style `404` or `405` error.
@@ -47,12 +55,41 @@ curl https://<your-oxidechat-host>/openai/v1/chat/completions \
 
 `POST /openai/v1/responses` works like chat completions with the OpenAI Responses request shape. `model` is required; without it you get `400` with code `missing_required_parameter`. `stream` and `prompt_cache_key` behave as above.
 
+### Count tokens
+
+`POST /openai/v1/responses/input_tokens` takes the body of a Responses request and returns its `input_tokens` without running it. The provider counts, so the number matches what you would be billed. A provider without a token counter answers `400`. The Gateway never returns an estimate.
+
+Counting is free. It uses up your request limit but no budget, and it is not written to the request log. [Guardrails](/oxidechat/en/admin/guardrails) still check the prompt, because it is sent to the provider. A Gateway model is counted for its first target.
+
+### Stored responses and background mode
+
+Providers with stored responses keep a response unless you send `store: false`. You can read it later, or continue it with `previous_response_id`. OpenAI serves these routes. For other providers, an administrator ticks **Stored responses** on the provider's endpoints if the server has them.
+
+Set `"background": true` to get an answer at once and collect the result later:
+
+```bash
+curl https://<your-oxidechat-host>/openai/v1/responses \
+  -H "Authorization: Bearer $OXIDECHAT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "<model id from /models>", "input": "Write a long report", "background": true}'
+```
+
+Then call `GET /responses/{id}` until `status` is no longer `queued` or `in_progress`. The request is billed and appears in the request log when the response has finished. Until then, its estimated cost stays reserved in your budgets. A running response cannot be deleted (`409`). Cancel it first.
+
+### Conversations
+
+A conversation keeps the messages of several responses at the provider. Create one, then send its ID as `conversation` in a Responses request.
+
+A new conversation names no model. If your team can use several providers with conversations, name one in the `x-oxide-provider` header. Without it you get `400` with the code `provider_required` and the list of providers.
+
+Only you can use your stored responses and conversations: all your keys in the same team share them, every other key gets `404`. A service account key sees only its own. The Gateway forgets stored responses after 30 days. These calls are free, use up your request limit and are not written to the request log.
+
 ### List models
 
 `GET /openai/v1/models` returns the enabled models your key may use, as an OpenAI list object (`object: "list"`, `data: [...]`).
 
 <ParamField query="type" type="string">
-  Return only models of one type. Allowed values: `chat`, `embedding`, `reranking`, `transcription`, `speech`, `image`, `decision`, `systemone`, `ocr`. Any other value returns `400` with code `invalid_type`.
+  Return only models of one type. Allowed values: `chat`, `embedding`, `reranking`, `transcription`, `speech`, `image`, `video`, `decision`, `systemone`, `ocr`, `moderation`. Any other value returns `400` with code `invalid_type`.
 </ParamField>
 
 ```bash
@@ -101,6 +138,9 @@ Errors use the OpenAI shape: `{"error": {"message", "type", "code"}}`.
 | `403` | `insufficient_scope` | The key lacks the scope for this route. |
 | `403` | — | A Guardrails rule blocked the request. The response carries `x-oxide-guard: blocked`. |
 | `404` | `model_not_found` | Unknown model, a model your key may not use, or a preset on a route that does not accept presets. |
+| `400` | `provider_required` | A new conversation needs a provider, see [Conversations](#conversations). |
+| `404` | `not_found` | Unknown stored response, conversation or video job, or one that belongs to someone else. |
+| `409` | `still_running` | A background response or video job is still running and cannot be deleted. |
 | `429` | `budget_exceeded` (type `insufficient_quota`) | The key's budget is used up and set to block. |
 | `429` | `requests_limit_exceeded`, `tokens_limit_exceeded`, `concurrency_limit_exceeded` | A key limit was reached. Wait for `retry-after`. |
 | `429` | `rate_limit_exceeded` | Too many requests from your IP, or too many failed authentications for that key (see below). |

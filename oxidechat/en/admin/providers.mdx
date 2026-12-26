@@ -90,6 +90,7 @@ The ready-made providers only show the fields that make sense for them: the API 
 | **Claude on Vertex AI** | **Project ID**, **Location** (starts as `global`) | **Anthropic (Messages)**, vendor `google-vertex`, Google Cloud credentials on, fixed model list on. |
 | **Claude on Google Cloud (Anthropic-managed)** | **Project ID**, **Claude workspace ID** | **Anthropic (Messages)**, vendor `anthropic`, Google Cloud credentials on. Models are discovered. |
 | **Gemini on Vertex AI** (**Preview**) | **Project ID** | **Google Gemini** on the global endpoint, Google Cloud credentials on, fixed model list on. |
+| **Veo on Vertex AI** | **Project ID**, **Location** (starts as `us-central1`) | **Google Gemini** with Google Cloud credentials, a fixed model list and the video path of your project. |
 | **Open models on Vertex AI** | **Project ID**, **Location** (starts as `global`) | **OpenAI-compatible (Chat Completions)** with Google Cloud credentials and a fixed model list. |
 | **Dedicated Vertex AI deployment** | **Project ID**, **Region**, **Endpoint ID**, **Dedicated endpoint DNS** | **OpenAI-compatible (Chat Completions)** with Google Cloud credentials and a fixed model list. |
 
@@ -118,6 +119,7 @@ It sets the API type to **OpenAI-compatible (Chat Completions)**, the chat proto
 - **Claude on Vertex AI**: Google runs Claude. Add the exact model IDs enabled in Model Garden, such as `claude-sonnet-4-6@default`.
 - **Claude on Google Cloud (Anthropic-managed)**: Anthropic runs inference for your Claude workspace. Inference can leave Google Cloud.
 - **Gemini on Vertex AI**: uses the Interactions API on the global endpoint. It is a preview and has not been validated live. Add the model IDs available in the project.
+- **Veo on Vertex AI**: Google's video models, called as [video jobs](/oxidechat/en/gateway/media-api#generate-a-video). It has not been validated live. Add the exact model IDs, such as `veo-3.1-generate-001`.
 - **Open models on Vertex AI**: managed open models such as GLM, through Chat Completions. Copy the full model ID from Model Garden, such as `zai-org/glm-5.2-maas`.
 - **Dedicated Vertex AI deployment**: a Model Garden dedicated endpoint that serves Chat Completions, such as vLLM or TGI. Copy the endpoint ID and the `dedicatedEndpointDns` of the deployment. The model ID is the model name the container serves.
 
@@ -131,7 +133,7 @@ For each model:
 
 - **Model ID**: the ID the provider expects.
 - **Name (optional)**: the name OxideChat shows and uses for the model instead of the ID. The provider still receives the model ID.
-- **Capabilities and modalities**: choose from **Capabilities** (`TOOLS`, `REASONING`, `EMBEDDINGS`, `RERANK`, `IMAGE_GENERATION`, `SPEECH_TO_TEXT`, `TEXT_TO_SPEECH`, `OCR`, `DECISION`), **Input** (`TEXT`, `IMAGE`, `FILE`, `AUDIO`, `VIDEO`) and **Output** (`TEXT`, `IMAGE`, `AUDIO`, `EMBEDDINGS`).
+- **Capabilities and modalities**: choose from **Capabilities** (`TOOLS`, `REASONING`, `EMBEDDINGS`, `RERANK`, `IMAGE_GENERATION`, `SPEECH_TO_TEXT`, `TEXT_TO_SPEECH`, `OCR`, `MODERATION`, `VIDEO_GENERATION`, `DECISION`), **Input** (`TEXT`, `IMAGE`, `FILE`, `AUDIO`, `VIDEO`) and **Output** (`TEXT`, `IMAGE`, `AUDIO`, `EMBEDDINGS`).
 
 Catalog prices and manual price overrides use the **Model ID**, not the name, so a renamed model keeps its price.
 
