@@ -16,10 +16,7 @@ Everyone who can open the **Developer** area. The **Playground** needs an active
     Go to **Developer → Playground**. If you have no active key with the write scope, the page tells you so and offers **Create key**.
   </Step>
   <Step title="Select a key">
-    Pick a key under **API key**. The page shows a masked version of it.
-  </Step>
-  <Step title="Paste the key secret">
-    Paste the full key into **Key secret**. Full keys are only shown at creation. The secret stays on this page and is never stored. Once it is accepted, the page shows **Secret available until you reload this page**. Click **Forget** to remove it.
+    Pick one of your own active keys under **API key**. The page shows a masked version of it. You don't need the key's secret: the Playground uses your signed-in session, and the key's team, model access, limits and budgets apply. Service-account keys can't be used here.
   </Step>
   <Step title="Select a model">
     Pick a model under **Model**. The list holds the chat models that the key's team grants.
@@ -135,7 +132,8 @@ Go to **Developer → Usage**. The page is titled **My Usage** and shows token a
 
 ## Good to know
 
-- The Playground sends requests through the real gateway.
+- The Playground sends requests through the real gateway. Requests count against the chosen key's budgets and rate limits and appear in the request logs.
+- If your session has expired, the answer shows **Your session has expired. Sign in again in another tab, then retry.**
 - If your teams grant no models, the **Models** page shows **This team grants no models**. If you are in no team, it says **You are not a member of any team.**
 - If the page fails to load, an error with **Refresh** appears.
 
@@ -150,4 +148,3 @@ Go to **Developer → Usage**. The page is titled **My Usage** and shows token a
 
 {/* OPEN: Which Developer menu entries are visible to which roles or permissions? The page sources show no permission checks. */}
 {/* OPEN: What do the Overview, Trends and Explore tabs on the Usage page show in detail? Only their names are visible from these sources. */}
-{/* OPEN: Do Playground requests count against budgets and rate limits, and do they appear in the request logs? The sources do not say. */}

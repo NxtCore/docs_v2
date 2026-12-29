@@ -690,7 +690,6 @@ developer.playground.details_empty	Send a request to inspect it here.	Sende eine
 developer.playground.empty	Send a message to see the answer, its latency and token usage.	Sende eine Nachricht, um die Antwort, ihre Latenz und den Tokenverbrauch zu sehen.
 developer.playground.error	The request failed	Die Anfrage ist fehlgeschlagen
 developer.playground.finish	Finish: {value}	Ende: {value}
-developer.playground.forget	Forget	Vergessen
 developer.playground.key	API key	API-Schlüssel
 developer.playground.lang_curl	curl	curl
 developer.playground.lang_javascript	JavaScript	JavaScript
@@ -707,6 +706,8 @@ developer.playground.request	Request	Anfrage
 developer.playground.response_headers	Response headers	Antwort-Header
 developer.playground.retry	Retry	Wiederholen
 developer.playground.send	Send	Senden
+developer.playground.session_auth_hint	Authenticated via your signed-in session using this key's limits and logs.	Über deine angemeldete Sitzung authentifiziert – Limits und Protokolle dieses Schlüssels gelten.
+developer.playground.session_expired	Your session has expired. Sign in again in another tab, then retry.	Deine Sitzung ist abgelaufen. Melde dich in einem anderen Tab wieder an und versuche es erneut.
 developer.playground.shortcut	Ctrl+Enter to send	Strg+Enter zum Senden
 developer.playground.stop	Stop	Stopp
 developer.playground.stopped	Stopped	Gestoppt
@@ -718,10 +719,6 @@ developer.playground.tab_code	Code	Code
 developer.playground.tab_details	Request details	Anfragedetails
 developer.playground.temperature	Temperature	Temperatur
 developer.playground.title	Playground	Playground
-developer.playground.token	Key secret	Geheimer Schlüssel
-developer.playground.token_hint	Full keys are only shown at creation. The secret stays in this page and is never stored.	Vollständige Schlüssel werden nur bei der Erstellung angezeigt. Das Geheimnis bleibt auf dieser Seite und wird nie gespeichert.
-developer.playground.token_known	Secret available until you reload this page	Geheimnis verfügbar, bis du diese Seite neu lädst
-developer.playground.token_placeholder	Paste the full key	Vollständigen Schlüssel einfügen
 developer.playground.tokens	{input} in / {output} out	{input} rein / {output} raus
 developer.playground.total	Total {value}	Gesamt {value}
 developer.playground.ttft	First token {value}	Erstes Token {value}

@@ -16,10 +16,7 @@ Alle, die den Bereich **Entwickler** öffnen können. Der **Playground** benöti
     Gehen Sie zu **Entwickler → Playground**. Wenn Sie keinen aktiven Schlüssel mit der Schreibberechtigung haben, zeigt die Seite das an und bietet **Schlüssel erstellen** an.
   </Step>
   <Step title="Schlüssel auswählen">
-    Wählen Sie unter **API-Schlüssel** einen Schlüssel aus. Die Seite zeigt eine maskierte Version davon.
-  </Step>
-  <Step title="Geheimen Schlüssel eingeben">
-    Fügen Sie den vollständigen Schlüssel in **Geheimer Schlüssel** ein. Vollständige Schlüssel werden nur bei der Erstellung angezeigt. Das Geheimnis bleibt auf dieser Seite und wird nicht gespeichert. Sobald es akzeptiert wurde, zeigt die Seite **Geheimnis verfügbar, bis Sie diese Seite neu laden**. Klicken Sie auf **Vergessen**, um es zu entfernen.
+    Wählen Sie unter **API-Schlüssel** einen Ihrer eigenen aktiven Schlüssel aus. Die Seite zeigt eine maskierte Version davon. Das Geheimnis des Schlüssels brauchen Sie nicht: Der Playground nutzt Ihre angemeldete Sitzung, und es gelten Team, Modellzugriff, Limits und Budgets des Schlüssels. Dienstkonto-Schlüssel können hier nicht verwendet werden.
   </Step>
   <Step title="Modell auswählen">
     Wählen Sie unter **Modell** ein Modell aus. Die Liste enthält die Chat-Modelle, die das Team des Schlüssels freigibt.
@@ -135,7 +132,8 @@ Gehen Sie zu **Entwickler → Nutzung**. Die Seite trägt den Titel **Meine Nutz
 
 ## Gut zu wissen
 
-- Der Playground sendet Anfragen über das echte Gateway.
+- Der Playground sendet Anfragen über das echte Gateway. Anfragen zählen gegen die Budgets und Ratenbegrenzungen des gewählten Schlüssels und erscheinen im Anfragenprotokoll.
+- Ist Ihre Sitzung abgelaufen, zeigt die Antwort **Deine Sitzung ist abgelaufen. Melde dich in einem anderen Tab wieder an und versuche es erneut.**
 - Wenn Ihre Teams keine Modelle freigeben, zeigt die Seite **Modelle** **Dieses Team gewährt keine Modelle**. Wenn Sie in keinem Team sind, steht dort **Sie sind in keinem Team Mitglied.**
 - Wenn die Seite nicht lädt, erscheint ein Fehler mit **Aktualisieren**.
 
@@ -150,4 +148,3 @@ Gehen Sie zu **Entwickler → Nutzung**. Die Seite trägt den Titel **Meine Nutz
 
 {/* OPEN: Which Developer menu entries are visible to which roles or permissions? The page sources show no permission checks. */}
 {/* OPEN: What do the Overview, Trends and Explore tabs on the Usage page show in detail? Only their names are visible from these sources. */}
-{/* OPEN: Do Playground requests count against budgets and rate limits, and do they appear in the request logs? The sources do not say. */}
