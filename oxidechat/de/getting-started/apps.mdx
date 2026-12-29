@@ -1,0 +1,43 @@
+---
+title: "Installierte App verbinden"
+description: "Verbinden Sie die Desktop- oder Mobil-App mit Ihrem OxideChat-Server, wechseln Sie den Server und verwalten Sie lokale Zugriffe."
+---
+
+Sie können die experimentelle App für Desktop, Android oder iOS verwenden, wenn Ihr Administrator eine kompatible Version bereitstellt. Die App lädt die Benutzeroberfläche von Ihrem Server. Im Browser können Sie OxideChat ohne Installation nutzen.
+
+## Mit dem Server verbinden
+
+<Steps>
+  <Step title="Serveradresse eingeben">
+    Geben Sie unter **Serveradresse** die HTTPS-Adresse ein, die Sie im Browser öffnen, zum Beispiel `https://chat.example.com`. Lassen Sie Pfade wie `/auth/login` weg.
+  </Step>
+  <Step title="Verbindung herstellen">
+    Wählen Sie **Verbinden**. Die App prüft die Signatur und Kompatibilität der heruntergeladenen Oberfläche. Wenn die Website funktioniert, die App aber keine Verbindung herstellen kann, fragen Sie Ihren Administrator, ob der Server [eine signierte Oberfläche bereitstellt](/oxidechat/de/self-hosting/docker#installierte-apps-unterstützen).
+  </Step>
+  <Step title="App unter iOS erneut öffnen">
+    Schließen Sie OxideChat im App-Umschalter und öffnen Sie die App erneut, wenn Sie dazu aufgefordert werden. Wiederholen Sie diesen Schritt unter iOS nach einem Serverwechsel, einem Update oder der Wiederherstellung der Oberfläche.
+  </Step>
+  <Step title="Anmelden">
+    Verwenden Sie Ihre E-Mail-Adresse und Ihr Passwort. Falls Ihre Organisation einen externen Anmeldeanbieter voraussetzt, [melden Sie sich im Browser an](/oxidechat/de/getting-started/sign-in). Die Anmeldung über einen Anbieter öffnet sich im Browser und die Sitzung bleibt dort.
+  </Step>
+</Steps>
+
+## Lokalen Zugriff erlauben oder ablehnen
+
+Wenn ein Tool einen [lokalen MCP-Server](/oxidechat/de/chat/mcp-servers) erreichen möchte, zeigt die App dessen Adresse an. Wählen Sie **Erlauben** nur, wenn Sie den Dienst kennen und Ihrem OxideChat-Server vertrauen, dessen Tools aufzurufen. Andernfalls wählen Sie **Nicht erlauben**.
+
+Die App speichert die Freigabe für diese lokale Adresse auf diesem Gerät und für den ausgewählten OxideChat-Server. Eine Ablehnung gilt bis zum Neustart der App.
+
+## Server wechseln oder abmelden
+
+Wählen Sie **Server wechseln** im Benutzermenü, auf dem Ladebildschirm oder auf der Anmeldeseite. Sie können eine andere Adresse eingeben oder unter **Deine Server** einen bisherigen Server auswählen.
+
+<Warning>
+Beim Abmelden oder Serverwechsel löscht die App lokale Chatentwürfe und die Auswahl des Arbeitsbereichs. Kopieren Sie vorher alle Texte, die Sie behalten möchten. Falls die App die Löschung nicht speichern kann, prüfen Sie den freien Speicherplatz und versuchen Sie es vor dem Schließen erneut. Wenn Sie die App nur schließen, bleiben Entwürfe unverschlüsselt auf dem Gerät.
+</Warning>
+
+## Gut zu wissen
+
+- Melden Sie sich nach einem Neustart erneut an. Die App hält die Sitzung im Arbeitsspeicher.
+- Die App sucht beim Start und im Betrieb alle zehn Minuten nach Änderungen der Oberfläche. Wählen Sie **Neu laden**, wenn Sie dazu aufgefordert werden. Falls eine neue Oberfläche nicht startet, versucht die App, die letzte funktionierende Version für diesen Server wiederherzustellen.
+- Nutzen Sie für interaktive HTML-Vorschauen den Browser. Auf dem Smartphone können Sie Bilder und exportierte Dateien im Browser speichern.

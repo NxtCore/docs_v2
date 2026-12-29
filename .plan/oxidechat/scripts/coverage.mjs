@@ -26,7 +26,7 @@ const problems = [];
 const check = (label, items, field, ignored = {}) => {
   for (const i of items) if (!(i in ignored) && !covers(field, i)) problems.push(`${label} not documented: ${i}`);
 };
-check('frontend page', walk('frontend/pages').filter(f => f.endsWith('.vue')), 'sources', ig.frontend_pages);
+check('frontend page', walk('frontend/pages').filter(f => f.endsWith('.tsx')), 'sources', ig.frontend_pages);
 check('route file', walk('src/routes').filter(f => f.endsWith('.rs')), 'sources', ig.routes);
 check('e2e spec', readdirSync(join(app, 'e2e/tests')).filter(f => f.endsWith('.ts')), 'specs', ig.specs);
 check('permission', [...read('src/types/permissions/mod.rs').matchAll(/= "([a-z.]+)"/g)].map(m => m[1]), 'permissions');
