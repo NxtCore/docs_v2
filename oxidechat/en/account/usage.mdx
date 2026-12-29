@@ -13,6 +13,8 @@ If a budget applies to you, your remaining amount shows in the menu that opens w
 - When you have used 90% or more of a budget, the bar and the amount turn red.
 - If no budget applies to you, nothing is shown.
 
+Click the amount to open **Active budgets**. It lists every budget with what you have spent, what is left, when it resets and what happens when it is used up: **Block**, **Warn** or **Allow**. Click **View usage** to open your usage page.
+
 ## Keep the budget visible in the sidebar
 
 <Steps>
@@ -46,13 +48,13 @@ Your choice is remembered in this browser and stays after you reload the page. T
   </Step>
 </Steps>
 
-The page shows only your own usage.
+The page shows only your own usage. If budgets apply to you, **Active budgets** at the top shows each one with its interval, what is left and when it resets. A rolling budget has no fixed reset date: spending drops out of it as it gets older.
 
 ## Good to know
 
-- Your remaining budget updates after each reply you receive in a chat.
+- Your remaining budget updates after each reply you receive in a chat, and when a budget resets.
 - If loading the usage data fails, an error message appears.
-- When a budget that blocks models is used up, those models are marked **Budget reached** in the model picker.
+- When a budget that blocks models is used up, those models are marked **Budget reached** in the model picker, and a notice above the message box says when the budget resets. If a message is refused because the budget ran out, its text goes back into the message box.
 - Administrators set budgets. See [Budgets](/oxidechat/en/admin/budgets).
 
 ## Related
@@ -66,5 +68,4 @@ The page shows only your own usage.
   </Card>
 </CardGroup>
 
-{/* OPEN: What exactly happens when a budget is used up and set to block: are chat requests rejected, and until when (reset or admin change)? The frontend only shows a "Budget reached" marker in the model picker. Server behaviour is not in the sources. */}
 {/* OPEN: What happens when a budget is set to warn? The sources show the option but not its effect. */}

@@ -61,6 +61,9 @@ Attached files count with their extracted text. Kept original PDFs count with th
   <Step title="Set the subagent model and titles">
     Choose a **Default subagent model**. It runs subagents when the chat model picks no model and the user fixed none for the chat. Empty means **The chat's model**. Turn **Generate subagent titles** on to name subagent chats with a short model request instead of their shortened task.
   </Step>
+  <Step title="Offer conversation starters">
+    Under **Default conversation starters**, enter up to four prompts of at most 300 characters each. They appear as buttons under the message box of a new chat, and a click sends the prompt. Click **Enable starters** or **Restore defaults** to use the built-in ones, which follow each user's language. Click **Disable starters** to show none. Starters are off until you turn them on.
+  </Step>
   <Step title="Save">
     Click **Save** in the save bar.
   </Step>
@@ -88,6 +91,7 @@ If saving fails, the page shows **Could not save the configuration**. The bar st
 ## Good to know
 
 - The default model, title model and subagent model lists show the models you manage under [Models](/oxidechat/en/admin/models).
+- Default conversation starters appear only with regular models. A preset shows its own starters, or none if it has none.
 - If you select a reasoning model as **Title model**, a warning appears: titles are slower and cost more, and can be missing when the thinking uses up the reply. A small model without reasoning works best.
 - Saving is refused with an error if the storage value is not a whole number of at least 1, or if a subagent limit is not a whole number in its range.
 - The default theme, language, default model and provider routing are readable by every signed-in user. Changing the configuration is recorded in the audit log.

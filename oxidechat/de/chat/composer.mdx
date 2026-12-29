@@ -9,6 +9,12 @@ Die Leiste unter dem Nachrichtenfeld enthält die Regler, die bestimmen, wie das
 
 Je nach Auswahl sehen Sie [Ankündigungen oder Störungsmeldungen](/oxidechat/de/admin/notices). Wenn Sie in einer Arena zuerst eine Antwort auswählen müssen, steht diese Aufforderung ganz oben. Die übrigen Hinweise folgen nach Schweregrad. Klappen Sie die Liste auf, um die anderen zu lesen. Ein ausgeblendeter Hinweis bleibt in diesem Browser verborgen, bis er geändert wird. Kritische Hinweise lassen sich nicht ausblenden.
 
+Drei Hinweise betreffen Sie selbst und keinen Anbieter:
+
+- **Du hast 90 % deines Budgets verbraucht** erscheint, sobald Sie 90 % eines Budgets verbraucht haben. Sie können den Hinweis ausblenden.
+- **Budgetlimit für dieses Modell erreicht** oder **Alle verfügbaren Modelle sind derzeit durch dein Budget gesperrt** erscheint, wenn ein Budget Sie sperrt. Der Hinweis nennt den Zeitpunkt der Zurücksetzung und verschwindet danach. Klicken Sie auf **Nutzung ansehen**, um Ihre Budgets zu sehen.
+- **Derzeit sind keine Modelle verfügbar** erscheint, wenn Sie kein Modell zum Chatten haben. Wenden Sie sich an einen Administrator. Personen, die Anbieter einrichten dürfen, sehen stattdessen die Schaltfläche **Anbieter hinzufügen**.
+
 ## Modell auswählen
 
 <Steps>
@@ -27,7 +33,7 @@ Jede Zeile zeigt den Namen des Modells, seine Modell-ID und seine Kontextgröße
 
 Die Leiste zeigt den Modellnamen ohne Anbieterpräfix wie `Acme Labs: `. Fahren Sie mit der Maus darüber, um den vollständigen Namen zu sehen.
 
-Ist Ihr Budget für ein Modell aufgebraucht, ist die Zeile ausgegraut und zeigt **Budget erreicht**. Sie können sie nicht auswählen.
+Ist Ihr Budget für ein Modell aufgebraucht, ist die Zeile ausgegraut und zeigt **Budget erreicht** mit dem Datum der Zurücksetzung. Bis dahin können Sie sie nicht auswählen.
 
 ## Favoriten und ein Standardmodell markieren
 
@@ -35,6 +41,20 @@ Ist Ihr Budget für ein Modell aufgebraucht, ist die Zeile ausgegraut und zeigt 
 - Klicken Sie auf das Lesezeichen einer Zeile (**Als Standardmodell festlegen**), um das Modell für neue Chats festzulegen. Klicken Sie erneut darauf, um den Standard zu entfernen.
 
 Presets und Arenen in der Liste haben denselben Stern und dasselbe Lesezeichen.
+
+## Tastenkürzel verwenden
+
+Drücken Sie `?` außerhalb eines Textfelds oder `Strg`+`/` an beliebiger Stelle im Chat, um **Tastenkürzel** zu öffnen. Auf einem Mac verwenden Sie `Cmd` statt `Strg`.
+
+| Tastenkürzel | Wirkung |
+| --- | --- |
+| `Strg`+`Umschalt`+`O` | Neuen Chat starten |
+| `Esc` | Generierung stoppen. Ist ein Menü oder Dialog offen, wird nur dieses geschlossen. |
+| `/` | Nachrichteneingabe fokussieren |
+| `?` oder `Strg`+`/` | Tastenkürzel anzeigen |
+| `Strg`+`B` | Seitenleiste ein- oder ausblenden |
+| `Enter` | Nachricht senden |
+| `Umschalt`+`Enter` | Neue Zeile einfügen |
 
 ## Chat-Einstellungen öffnen
 
@@ -116,6 +136,7 @@ Der Ring neben der Senden-Schaltfläche zeigt, wie viel vom Kontext des Modells 
 ## Gut zu wissen
 
 - Das Modell, die Reasoning-Stufe und der Anbieter, die Sie wählen, gelten für Ihre nächste Nachricht.
+- Noch nicht gesendeter Text bleibt in diesem Browser erhalten, für jeden Chat getrennt. Er ist nach dem Neuladen der Seite oder einem Chatwechsel noch da und wird entfernt, wenn Sie ihn senden, den Chat löschen oder sich abmelden. Anhänge bleiben nicht erhalten.
 - Reasoning- und Anbieterauswahl erscheinen als Chips auf der Einstellungsschaltfläche nur, solange sie gesetzt sind.
 - Kann ein Modell keine Bilder lesen, erscheint beim Anhängen eines Bildes die Meldung **Das ausgewählte Modell kann keine Bilder lesen.**
 - Passt nichts zur Suche, erscheint **Keine Modelle gefunden**.

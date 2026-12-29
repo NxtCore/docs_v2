@@ -61,6 +61,9 @@ Angehängte Dateien zählen mit ihrem extrahierten Text. Aufbewahrte Original-PD
   <Step title="Legen Sie das Subagent-Modell und die Titel fest">
     Wählen Sie ein **Standard-Subagent-Modell**. Es führt Subagenten aus, wenn das Modell des Chats kein Modell wählt und für den Chat kein Modell festgelegt ist. Leer bedeutet **Das Modell des Chats**. Aktivieren Sie **Subagent-Titel erzeugen**, um Subagent-Chats mit einer kurzen Modellanfrage statt mit ihrer gekürzten Aufgabe zu benennen.
   </Step>
+  <Step title="Bieten Sie Gesprächsstarter an">
+    Unter **Standard-Gesprächsstarter** geben Sie bis zu vier Vorschläge mit jeweils höchstens 300 Zeichen ein. Sie erscheinen als Schaltflächen unter dem Nachrichtenfeld eines neuen Chats, und ein Klick sendet den Vorschlag ab. Klicken Sie auf **Starter aktivieren** oder **Standard wiederherstellen**, um die eingebauten Vorschläge zu verwenden, die der Sprache der jeweiligen Person folgen. Klicken Sie auf **Starter deaktivieren**, um keine anzuzeigen. Starter sind aus, bis Sie sie einschalten.
+  </Step>
   <Step title="Speichern Sie">
     Klicken Sie in der Speicherleiste auf **Speichern**.
   </Step>
@@ -88,6 +91,7 @@ Wenn das Speichern fehlschlägt, zeigt die Seite **Die Konfiguration konnte nich
 ## Gut zu wissen
 
 - Die Listen für Standardmodell, Titelmodell und Subagent-Modell zeigen die Modelle, die Sie unter [Modelle](/oxidechat/de/admin/models) verwalten.
+- Standard-Gesprächsstarter erscheinen nur bei regulären Modellen. Ein Preset zeigt seine eigenen Starter oder keine, wenn es keine hat.
 - Wenn Sie ein Reasoning-Modell als **Titelmodell** wählen, erscheint eine Warnung: Titel werden langsamer und kosten mehr, und sie können fehlen, wenn das Nachdenken die Antwort aufbraucht. Ein kleines Modell ohne Reasoning funktioniert am besten.
 - Das Speichern wird mit einem Fehler abgelehnt, wenn der Dateispeicher-Wert keine ganze Zahl von mindestens 1 ist oder wenn ein Subagent-Grenzwert keine ganze Zahl in seinem Bereich ist.
 - Standard-Theme, Sprache, Standardmodell und Anbieter-Routing sind für jede angemeldete Person lesbar. Änderungen an der Konfiguration werden im Audit-Log protokolliert.
