@@ -33,6 +33,7 @@
                     "pages": [
                       "oxidechat/en/introduction",
                       "oxidechat/en/getting-started/sign-in",
+                      "oxidechat/en/getting-started/apps",
                       "oxidechat/en/getting-started/concepts"
                     ]
                   },
@@ -149,6 +150,7 @@
                     "pages": [
                       "oxidechat/de/introduction",
                       "oxidechat/de/getting-started/sign-in",
+                      "oxidechat/de/getting-started/apps",
                       "oxidechat/de/getting-started/concepts"
                     ]
                   },

@@ -1,0 +1,43 @@
+---
+title: "Connect an installed app"
+description: "Connect a desktop or mobile app to your OxideChat server, change servers and manage local access."
+---
+
+Use the experimental desktop, Android or iOS app if your administrator provides a compatible build. The app downloads its interface from your server. You can also use OxideChat in the browser without installing anything.
+
+## Connect to your server
+
+<Steps>
+  <Step title="Enter the server address">
+    In **Server address**, enter the HTTPS address you open in a browser, for example `https://chat.example.com`. Use the root address without a path such as `/auth/login`.
+  </Step>
+  <Step title="Connect">
+    Choose **Connect**. The app checks the signature and compatibility of the downloaded interface. If the website works but the app cannot connect, ask your administrator whether the server [provides a signed interface](/oxidechat/en/self-hosting/docker#support-installed-apps).
+  </Step>
+  <Step title="Reopen the app on iOS">
+    Close OxideChat in the app switcher and open it again when prompted. Repeat this step after switching servers or updating or restoring the interface on iOS.
+  </Step>
+  <Step title="Sign in">
+    Use your email address and password. If your organisation requires an external sign-in provider, [use the browser to sign in](/oxidechat/en/getting-started/sign-in). A provider login opens in the browser and the session stays there.
+  </Step>
+</Steps>
+
+## Decide whether to allow local access
+
+When a tool needs to contact a [local MCP server](/oxidechat/en/chat/mcp-servers), the app shows the address. Choose **Allow** only if you recognise that service and trust your OxideChat server to call its tools. Otherwise choose **Don’t allow**.
+
+The app remembers approval for that local address on this device for the selected OxideChat server. A refusal lasts until you restart the app.
+
+## Change servers or sign out
+
+Choose **Change server** in the user menu, on the loading screen or on the sign-in page. You can enter another address or select a previous server under **Your servers**.
+
+<Warning>
+Signing out or changing servers clears local chat drafts and the selected workspace. Copy any text you want to keep first. If the app cannot save the deletions, check the available storage and retry before closing it. Closing the app leaves regular draft text on the device unencrypted. Unsent text in a temporary chat stays in memory and is lost when the app restarts.
+</Warning>
+
+## Good to know
+
+- After a restart, sign in again. The app keeps the session in memory.
+- The app checks for interface changes at startup and every ten minutes while running. Choose **Reload** when prompted to apply a change. If a new interface fails to start, the app tries to restore the previous working version for this server.
+- Use the browser for interactive HTML previews. On a phone, use the browser to save images and exported files.

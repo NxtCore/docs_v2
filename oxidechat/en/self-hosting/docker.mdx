@@ -55,6 +55,33 @@ Both services restart automatically unless you stop them. The application port i
 | `oxidechat-uploads` | `/app/uploads` | Uploaded images when `IMAGE_STORAGE_TYPE=file`. |
 | `postgres-data` | `/var/lib/postgresql/data` | The database. |
 
+## Support installed apps
+
+The Docker image serves the SolidJS web app by default. If you build from source and need the previous Nuxt frontend, build with `docker build --build-arg WEB=nuxt .`. This changes the browser frontend independently of the [installed apps](/oxidechat/en/getting-started/apps).
+
+Tagged releases include a signed app interface. A custom build without signing credentials serves browsers only. If you build your own apps, their trusted root must match the signing certificate for the app ID `app.nxtcore.oxidechat`. Rebuild and reinstall test apps that use an earlier ID or signing root.
+
+To include a signed interface when building from the repository root, keep the release certificate and release key outside the checkout. Adjust the paths to your signing files.
+
+```bash
+docker build \
+  --build-arg NSH_RELEASE_CERT="$(cat "$HOME/.oxidechat-signing/nsh/release.cert")" \
+  --secret id=nsh_release_key,src="$HOME/.oxidechat-signing/nsh/release.secret" \
+  -t oxidechat .
+```
+
+Keep the root key offline. Use separate signing credentials for tests. The release workflow reads the variable `NSH_RELEASE_CERT` and secret `NSH_RELEASE_KEY` from the protected `release` environment. The test image uses `NSH_TEST_RELEASE_CERT` and `NSH_TEST_RELEASE_KEY` and falls back to a browser-only image if either is missing.
+
+Check that the [reverse proxy](/oxidechat/en/self-hosting/reverse-proxy) serves both files from the same HTTPS address as the web app, without redirects or a sign-in page.
+
+```bash
+curl -fsS https://chat.example.com/app/interface.json
+curl -fsS https://chat.example.com/app/interface.nshpkg -o interface.nshpkg
+sha256sum interface.nshpkg
+```
+
+Compare the checksum with `sha256` in the JSON file. The installed app also checks the signature and runtime compatibility. A 404 on either path can indicate a browser-only build or a missing proxy route.
+
 ## Update
 
 What must survive an update:

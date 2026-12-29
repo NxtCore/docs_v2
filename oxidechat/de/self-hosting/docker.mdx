@@ -55,6 +55,33 @@ Beide Dienste starten automatisch neu, sofern Sie sie nicht anhalten. Der Anwend
 | `oxidechat-uploads` | `/app/uploads` | Hochgeladene Bilder, wenn `IMAGE_STORAGE_TYPE=file` gesetzt ist. |
 | `postgres-data` | `/var/lib/postgresql/data` | Die Datenbank. |
 
+## Installierte Apps unterstützen
+
+Das Docker-Image stellt standardmäßig die SolidJS-Web-App bereit. Wenn Sie das Image selbst bauen und das bisherige Nuxt-Frontend benötigen, verwenden Sie `docker build --build-arg WEB=nuxt .`. Diese Auswahl ändert die Oberfläche im Browser unabhängig von den [installierten Apps](/oxidechat/de/getting-started/apps).
+
+Release-Images mit Versions-Tag enthalten eine signierte App-Oberfläche. Ein eigener Build ohne Signaturdaten unterstützt nur Browser. Wenn Sie eigene Apps bauen, muss deren Vertrauensanker zum Signaturzertifikat für die App-ID `app.nxtcore.oxidechat` passen. Bauen und installieren Sie Test-Apps mit einer früheren ID oder einem früheren Vertrauensanker neu.
+
+Um eine signierte Oberfläche einzubinden, speichern Sie das Release-Zertifikat und den Release-Schlüssel außerhalb des Repositorys. Passen Sie die Pfade an und führen Sie den Build im Stammverzeichnis des Repositorys aus.
+
+```bash
+docker build \
+  --build-arg NSH_RELEASE_CERT="$(cat "$HOME/.oxidechat-signing/nsh/release.cert")" \
+  --secret id=nsh_release_key,src="$HOME/.oxidechat-signing/nsh/release.secret" \
+  -t oxidechat .
+```
+
+Bewahren Sie den Root-Schlüssel offline auf. Verwenden Sie für Tests eigene Signaturdaten. Der Release-Workflow liest die Variable `NSH_RELEASE_CERT` und das Secret `NSH_RELEASE_KEY` aus der geschützten Umgebung `release`. Das Test-Image verwendet `NSH_TEST_RELEASE_CERT` und `NSH_TEST_RELEASE_KEY`. Fehlt einer der beiden Werte, unterstützt das Image nur Browser.
+
+Prüfen Sie, ob der [Reverse Proxy](/oxidechat/de/self-hosting/reverse-proxy) beide Dateien unter derselben HTTPS-Adresse wie die Web-App ausliefert, ohne Weiterleitung oder Anmeldeseite.
+
+```bash
+curl -fsS https://chat.example.com/app/interface.json
+curl -fsS https://chat.example.com/app/interface.nshpkg -o interface.nshpkg
+sha256sum interface.nshpkg
+```
+
+Vergleichen Sie die Prüfsumme mit `sha256` in der JSON-Datei. Die installierte App prüft zusätzlich die Signatur und die Kompatibilität der Laufzeitumgebung. Ein 404-Fehler bei einem der Pfade kann auf ein reines Browser-Image oder eine fehlende Proxy-Route hinweisen.
+
 ## Aktualisieren
 
 Diese Daten müssen ein Update überstehen:

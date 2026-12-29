@@ -40,8 +40,8 @@
   },
   "ignore": {
     "frontend_pages": {
-      "frontend/pages/settings.vue": "layout only",
-      "frontend/pages/settings/router-preview.vue": "unreleased router preview"
+      "frontend/pages/settings.tsx": "layout only",
+      "frontend/pages/settings/router-preview.tsx": "unreleased router preview"
     },
     "routes": {
       "src/routes/mod.rs": "router",
@@ -92,9 +92,12 @@
       },
       "audience": "everyone",
       "sources": [
-        "README.md"
+        "README.md",
+        "frontend/pages/not-found.tsx"
       ],
-      "specs": [],
+      "specs": [
+        "accessibility.spec.ts"
+      ],
       "permissions": [],
       "env": [],
       "agents_md": [],
@@ -110,9 +113,9 @@
       },
       "audience": "user",
       "sources": [
-        "frontend/pages/auth/login.vue",
-        "frontend/pages/auth/register.vue",
-        "frontend/pages/auth/error.vue",
+        "frontend/pages/auth/login.tsx",
+        "frontend/pages/auth/register.tsx",
+        "frontend/pages/auth/error.tsx",
         "src/routes/public/auth.rs",
         "src/routes/public/oauth.rs"
       ],
@@ -128,6 +131,33 @@
         "/auth/register"
       ],
       "notes": "Email/password, sign-in providers, what happens when registration is off."
+    },
+    {
+      "slug": "getting-started/apps",
+      "group": "getting-started",
+      "title": {
+        "en": "Connect an installed app",
+        "de": "Installierte App verbinden"
+      },
+      "audience": "user",
+      "sources": [
+        "frontend/README.md",
+        "frontend/shell.tsx",
+        "frontend/lib/shell-text.ts",
+        "frontend/lib/change-server.ts",
+        "frontend/lib/local-access.ts",
+        "frontend/stores/index.ts"
+      ],
+      "specs": [
+        "chat-navigation.spec.ts"
+      ],
+      "permissions": [],
+      "env": [],
+      "agents_md": [
+        "frontend/ contains NSH and SolidJS"
+      ],
+      "ui": [],
+      "notes": "Connect, change servers, approve local tools, clear drafts and understand mobile limitations."
     },
     {
       "slug": "getting-started/concepts",
@@ -159,17 +189,20 @@
       },
       "audience": "user",
       "sources": [
-        "frontend/pages/index.vue",
-        "frontend/pages/chats/[id].vue",
+        "frontend/pages/index.tsx",
+        "frontend/pages/chats/[id].tsx",
         "src/routes/public/chats.rs",
         "src/routes/public/messages.rs",
         "src/routes/public/streaming.rs",
         "src/routes/public/workspaces.rs",
-        "src/types/chat/runner/title.rs"
+        "src/types/chat/runner/title.rs",
+        "frontend/pages/share/[token].tsx"
       ],
       "specs": [
         "chat.spec.ts",
-        "chat-message-actions.spec.ts"
+        "chat-message-actions.spec.ts",
+        "chat-history.spec.ts",
+        "chat-shares.spec.ts"
       ],
       "permissions": [],
       "env": [],
@@ -188,9 +221,9 @@
       },
       "audience": "user",
       "sources": [
-        "frontend/components/chat/ChatComposer.vue",
-        "frontend/components/chat/ChatSettingsMenu.vue",
-        "frontend/components/ModelPickerPopover.vue",
+        "frontend/components/chat/ChatComposer.tsx",
+        "frontend/components/chat/ChatSettingsMenu.tsx",
+        "frontend/components/ModelPickerPopover.tsx",
         "src/routes/public/models.rs",
         "src/routes/public/providers.rs"
       ],
@@ -199,7 +232,10 @@
         "model-picker.spec.ts",
         "chat-sampling.spec.ts",
         "model-description.spec.ts",
-        "title-model-warning.spec.ts"
+        "title-model-warning.spec.ts",
+        "chat-onboarding.spec.ts",
+        "chat-stream-errors.spec.ts",
+        "interactive-ui.spec.ts"
       ],
       "permissions": [],
       "env": [],
@@ -222,10 +258,14 @@
       "sources": [
         "src/routes/public/files.rs",
         "src/types/chat/attachments.rs",
-        "src/types/files.rs"
+        "src/types/files.rs",
+        "frontend/pages/images/index.tsx",
+        "frontend/pages/images/[id].tsx",
+        "src/routes/public/images.rs"
       ],
       "specs": [
-        "chat-attachments.spec.ts"
+        "chat-attachments.spec.ts",
+        "images.spec.ts"
       ],
       "permissions": [],
       "env": [],
@@ -247,7 +287,7 @@
       "audience": "user",
       "sources": [
         "src/routes/public/tools.rs",
-        "frontend/components/chat/ToolSelector.vue"
+        "frontend/components/chat/ToolSelector.tsx"
       ],
       "specs": [],
       "permissions": [],
@@ -266,9 +306,9 @@
       "audience": "user",
       "sources": [
         "src/routes/public/mcp.rs",
-        "frontend/components/mcp/McpManagerDialog.vue",
-        "frontend/components/mcp/McpAccounts.vue",
-        "frontend/utils/localMcp.ts"
+        "frontend/components/mcp/McpManagerDialog.tsx",
+        "frontend/components/mcp/McpAccounts.tsx",
+        "legacy/utils/localMcp.ts"
       ],
       "specs": [
         "local-mcp.spec.ts",
@@ -290,7 +330,7 @@
       "audience": "user",
       "sources": [
         "src/types/rag/retrieval.rs",
-        "frontend/components/chat/ChatSettingsMenu.vue"
+        "frontend/components/chat/ChatSettingsMenu.tsx"
       ],
       "specs": [
         "knowledge.spec.ts"
@@ -331,7 +371,7 @@
       },
       "audience": "user",
       "sources": [
-        "frontend/components/chat/PresetLevelSelector.vue"
+        "frontend/components/chat/PresetLevelSelector.tsx"
       ],
       "specs": [
         "preset-levels.spec.ts"
@@ -371,15 +411,17 @@
       },
       "audience": "user",
       "sources": [
-        "frontend/pages/settings/profile.vue",
-        "frontend/pages/settings/sessions.vue",
-        "frontend/pages/settings/appearance.vue",
+        "frontend/pages/settings/profile.tsx",
+        "frontend/pages/settings/sessions.tsx",
+        "frontend/pages/settings/appearance.tsx",
         "src/routes/public/users.rs",
         "src/routes/public/preferences.rs"
       ],
       "specs": [
         "settings.spec.ts",
-        "chat-appearance.spec.ts"
+        "chat-appearance.spec.ts",
+        "settings-theme-import.spec.ts",
+        "easter-eggs.spec.ts"
       ],
       "permissions": [
         "settings.appearance.edit",
@@ -403,7 +445,7 @@
       },
       "audience": "user",
       "sources": [
-        "frontend/pages/settings/usage.vue"
+        "frontend/pages/settings/usage.tsx"
       ],
       "specs": [
         "sidebar-budget.spec.ts",
@@ -424,8 +466,8 @@
       },
       "audience": "user",
       "sources": [
-        "frontend/pages/settings/presets/index.vue",
-        "frontend/pages/settings/presets/[id].vue",
+        "frontend/pages/settings/presets/index.tsx",
+        "frontend/pages/settings/presets/[id].tsx",
         "src/routes/public/presets.rs"
       ],
       "specs": [
@@ -452,8 +494,8 @@
       },
       "audience": "user",
       "sources": [
-        "frontend/pages/settings/knowledge/index.vue",
-        "frontend/pages/settings/knowledge/[id].vue",
+        "frontend/pages/settings/knowledge/index.tsx",
+        "frontend/pages/settings/knowledge/[id].tsx",
         "src/routes/public/knowledge.rs",
         "src/types/rag/documents.rs"
       ],
@@ -480,7 +522,7 @@
       },
       "audience": "admin",
       "sources": [
-        "frontend/pages/auth/setup.vue"
+        "frontend/pages/auth/setup.tsx"
       ],
       "specs": [],
       "permissions": [],
@@ -498,7 +540,7 @@
       },
       "audience": "admin",
       "sources": [
-        "frontend/pages/settings/admin-config.vue",
+        "frontend/pages/settings/admin-config.tsx",
         "src/routes/admin/config.rs",
         "src/config.rs"
       ],
@@ -552,11 +594,13 @@
       },
       "audience": "admin",
       "sources": [
-        "frontend/pages/settings/providers.vue",
+        "frontend/pages/settings/providers/index.tsx",
         "src/routes/admin/providers.rs",
         "src/routes/admin/provider_billing.rs",
-        "frontend/utils/cloudProviders.ts",
-        "frontend/components/settings/ProviderModelsEditor.vue"
+        "legacy/utils/cloudProviders.ts",
+        "frontend/components/settings/ProviderModelsEditor.tsx",
+        "frontend/pages/settings/providers/new.tsx",
+        "frontend/pages/settings/providers/[id].tsx"
       ],
       "specs": [
         "native-endpoints.spec.ts",
@@ -587,7 +631,7 @@
       },
       "audience": "admin",
       "sources": [
-        "frontend/pages/settings/notices.vue",
+        "frontend/pages/settings/notices.tsx",
         "src/routes/admin/notices.rs",
         "src/routes/public/notices.rs",
         "src/types/notices/",
@@ -619,8 +663,8 @@
       },
       "audience": "admin",
       "sources": [
-        "frontend/pages/settings/models/index.vue",
-        "frontend/pages/settings/models/[id].vue",
+        "frontend/pages/settings/models/index.tsx",
+        "frontend/pages/settings/models/[id].tsx",
         "src/routes/admin/models.rs",
         "src/routes/admin/catalog.rs"
       ],
@@ -689,8 +733,8 @@
       },
       "audience": "admin",
       "sources": [
-        "frontend/pages/settings/users/index.vue",
-        "frontend/pages/settings/users/[id].vue",
+        "frontend/pages/settings/users/index.tsx",
+        "frontend/pages/settings/users/[id].tsx",
         "src/routes/admin/users.rs"
       ],
       "specs": [
@@ -719,7 +763,7 @@
       },
       "audience": "admin",
       "sources": [
-        "frontend/pages/settings/scim.vue",
+        "frontend/pages/settings/scim.tsx",
         "src/routes/admin/scim.rs",
         "src/routes/public/scim.rs",
         "src/types/scim/"
@@ -751,7 +795,7 @@
       },
       "audience": "admin",
       "sources": [
-        "frontend/pages/settings/teams.vue",
+        "frontend/pages/settings/teams.tsx",
         "src/routes/admin/teams.rs"
       ],
       "specs": [
@@ -777,7 +821,7 @@
       },
       "audience": "admin",
       "sources": [
-        "frontend/pages/settings/roles.vue",
+        "frontend/pages/settings/roles.tsx",
         "src/routes/admin/roles.rs"
       ],
       "specs": [
@@ -801,10 +845,12 @@
       },
       "audience": "admin",
       "sources": [
-        "frontend/pages/settings/budgets.vue",
+        "frontend/pages/settings/budgets.tsx",
         "src/routes/admin/budgets.rs"
       ],
-      "specs": [],
+      "specs": [
+        "settings-budgets.spec.ts"
+      ],
       "permissions": [
         "admin.budgets.view",
         "admin.budgets.edit"
@@ -826,7 +872,7 @@
       },
       "audience": "admin",
       "sources": [
-        "frontend/pages/settings/analytics.vue",
+        "frontend/pages/settings/analytics.tsx",
         "src/routes/admin/analytics.rs"
       ],
       "specs": [],
@@ -849,7 +895,7 @@
       },
       "audience": "admin",
       "sources": [
-        "frontend/pages/settings/tools/index.vue",
+        "frontend/pages/settings/tools/index.tsx",
         "src/routes/admin/tools.rs"
       ],
       "specs": [
@@ -876,8 +922,8 @@
       "audience": "admin",
       "sources": [
         "src/routes/admin/mcp.rs",
-        "frontend/components/mcp/McpServerEditDialog.vue",
-        "frontend/components/mcp/McpOAuthFields.vue"
+        "frontend/components/mcp/McpServerEditDialog.tsx",
+        "frontend/components/mcp/McpOAuthFields.tsx"
       ],
       "specs": [],
       "permissions": [],
@@ -895,8 +941,8 @@
       },
       "audience": "admin",
       "sources": [
-        "frontend/pages/settings/tools/knowledge.vue",
-        "frontend/pages/settings/knowledge-setup.vue",
+        "frontend/pages/settings/tools/knowledge.tsx",
+        "frontend/pages/settings/knowledge-setup.tsx",
         "src/routes/admin/rag.rs"
       ],
       "specs": [
@@ -944,9 +990,9 @@
       },
       "audience": "admin",
       "sources": [
-        "frontend/pages/settings/admin-presets.vue",
-        "frontend/pages/settings/arenas/index.vue",
-        "frontend/pages/settings/arenas/[id].vue",
+        "frontend/pages/settings/admin-presets.tsx",
+        "frontend/pages/settings/arenas/index.tsx",
+        "frontend/pages/settings/arenas/[id].tsx",
         "src/routes/admin/presets.rs"
       ],
       "specs": [
@@ -970,8 +1016,8 @@
       },
       "audience": "admin",
       "sources": [
-        "frontend/pages/settings/guardrails/index.vue",
-        "frontend/pages/settings/guardrails/[id].vue",
+        "frontend/pages/settings/guardrails/index.tsx",
+        "frontend/pages/settings/guardrails/[id].tsx",
         "src/routes/admin/guard.rs"
       ],
       "specs": [
@@ -1001,7 +1047,7 @@
       },
       "audience": "admin",
       "sources": [
-        "frontend/pages/settings/translations.vue",
+        "frontend/pages/settings/translations.tsx",
         "src/routes/admin/i18n.rs"
       ],
       "specs": [],
@@ -1025,9 +1071,9 @@
       },
       "audience": "developer",
       "sources": [
-        "frontend/pages/developer.vue",
-        "frontend/pages/developer/endpoints.vue",
-        "frontend/utils/developer.ts",
+        "frontend/pages/developer.tsx",
+        "frontend/pages/developer/endpoints.tsx",
+        "legacy/utils/developer.ts",
         "src/routes/public/openai.rs",
         "src/routes/gateway/mod.rs"
       ],
@@ -1050,12 +1096,13 @@
       },
       "audience": "developer",
       "sources": [
-        "frontend/pages/developer/keys.vue",
+        "frontend/pages/developer/keys.tsx",
         "src/routes/public/developer.rs",
         "src/types/gateway/keys.rs"
       ],
       "specs": [
-        "developer.spec.ts"
+        "developer.spec.ts",
+        "developer-keys.spec.ts"
       ],
       "permissions": [],
       "env": [],
@@ -1074,7 +1121,7 @@
       },
       "audience": "developer",
       "sources": [
-        "frontend/utils/developer.ts"
+        "legacy/utils/developer.ts"
       ],
       "specs": [],
       "permissions": [],
@@ -1093,7 +1140,9 @@
       "audience": "developer",
       "sources": [
         "src/routes/public/openai.rs",
-        "src/types/gateway/admission.rs"
+        "src/types/gateway/admission.rs",
+        "src/routes/gateway/stored.rs",
+        "src/routes/gateway/tokens.rs"
       ],
       "specs": [
         "gateway.spec.ts"
@@ -1139,7 +1188,8 @@
       },
       "audience": "developer",
       "sources": [
-        "src/routes/gateway/media.rs"
+        "src/routes/gateway/media.rs",
+        "src/routes/gateway/videos.rs"
       ],
       "specs": [
         "gateway-media.spec.ts"
@@ -1159,8 +1209,8 @@
       },
       "audience": "admin",
       "sources": [
-        "frontend/pages/developer/gateway-models/index.vue",
-        "frontend/pages/developer/gateway-models/[id].vue",
+        "frontend/pages/developer/gateway-models/index.tsx",
+        "frontend/pages/developer/gateway-models/[id].tsx",
         "src/routes/admin/gateway_models.rs"
       ],
       "specs": [
@@ -1185,10 +1235,10 @@
       },
       "audience": "developer",
       "sources": [
-        "frontend/pages/developer/playground.vue",
-        "frontend/pages/developer/models.vue",
-        "frontend/pages/developer/logs.vue",
-        "frontend/pages/developer/usage.vue"
+        "frontend/pages/developer/playground.tsx",
+        "frontend/pages/developer/models.tsx",
+        "frontend/pages/developer/logs.tsx",
+        "frontend/pages/developer/usage.tsx"
       ],
       "specs": [],
       "permissions": [],
@@ -1206,7 +1256,7 @@
       },
       "audience": "admin",
       "sources": [
-        "frontend/pages/developer/gateway-admin.vue",
+        "frontend/pages/developer/gateway-admin.tsx",
         "src/routes/admin/gateway.rs"
       ],
       "specs": [],
@@ -1234,7 +1284,10 @@
         "docker-compose.yml",
         "Dockerfile",
         "README.md",
-        ".env.example"
+        ".env.example",
+        "frontend/README.md",
+        ".github/workflows/docker-build.yml",
+        ".github/workflows/nsh-test-image.yml"
       ],
       "specs": [],
       "permissions": [],
@@ -1243,7 +1296,7 @@
         "The Docker image sets"
       ],
       "ui": [],
-      "notes": "docker compose setup, volumes, first start, updating the image. Verifying the image: keyless cosign signature (certificate identity of the release workflow on a v* tag, GitHub OIDC issuer), SLSA provenance and SPDX SBOM per platform, looking up a version's digest and pinning tag@digest; there is no latest tag: OXIDECHAT_VERSION in .env picks the release (or release@digest) and Compose refuses to start without it; a tag can be moved, a digest cannot. Keep the README's warning about images older than 0.4.2 or an .env setting OXIDECHAT_DATA_DIR=./.data (copy /app/.data/master.key out before updating) and that downgrading after a migration is not supported. Include the full verification and provenance commands and put the key warning before the update steps."
+      "notes": "docker compose setup, volumes, first start, updating the image. Verifying the image: keyless cosign signature (certificate identity of the release workflow on a v* tag, GitHub OIDC issuer), SLSA provenance and SPDX SBOM per platform, looking up a version's digest and pinning tag@digest; there is no latest tag: OXIDECHAT_VERSION in .env picks the release (or release@digest) and Compose refuses to start without it; a tag can be moved, a digest cannot. Keep the README's warning about images older than 0.4.2 or an .env setting OXIDECHAT_DATA_DIR=./.data (copy /app/.data/master.key out before updating) and that downgrading after a migration is not supported. Include the full verification and provenance commands and put the key warning before the update steps. Browser defaults, signed app interface, proxy checks and test signing."
     },
     {
       "slug": "self-hosting/configuration",
