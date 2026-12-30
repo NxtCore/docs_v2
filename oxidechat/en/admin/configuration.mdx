@@ -73,21 +73,23 @@ Attached files count with their extracted text. Kept original PDFs count with th
 Chat titles and subagent titles each cost a model request. It counts against the budget of the user who wrote the message. Every subagent counts against that user's budget too.
 </Warning>
 
-## Turn on the Images page
+## Limit or turn off the Images page
 
-The [Images page](/oxidechat/en/chat/images) is off by default.
+The [Images page](/oxidechat/en/chat/images) is on for everyone by default.
 
 <Steps>
   <Step title="Open the Images tab">
     Go to **Settings → Configuration → Images**.
   </Step>
-  <Step title="Turn the page on">
-    Turn **Images page** on. Under **Who can use it**, keep everyone or choose teams and users.
+  <Step title="Choose who can use it">
+    Under **Who can use it**, keep everyone or choose teams and users. To hide the page from everyone, turn **Images page** off.
   </Step>
   <Step title="Save">
     Click **Save** in the save bar.
   </Step>
 </Steps>
+
+Images stay stored when someone loses access.
 
 The page offers every enabled image model the user's teams may use, from any provider that serves images, and chat models for SVGs. What a model offers comes from public model lists and is updated when you sync its provider. The allowed upstream providers, guardrails and budgets apply here too.
 
