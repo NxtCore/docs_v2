@@ -1,6 +1,6 @@
 ---
 title: "Embeddings, images, audio, video and more"
-description: "Call the OpenAI-compatible Gateway for text completions, embeddings, rerank, moderation, decisions, System One, images, audio and video."
+description: "Call the OpenAI-compatible Gateway for text completions, embeddings, rerank, document reading (OCR), moderation, decisions, System One, images, audio and video."
 ---
 
 Besides chat, the Gateway serves non-chat models under the same base path, `/openai/v1`. You send the same Bearer API key and get the same admission checks, billing and request logs as for chat.
@@ -15,6 +15,7 @@ All endpoints need `Authorization: Bearer <key>` and use `POST`, except the call
 | `/fim/completions` | JSON | Fill in the code between a prompt and a suffix (Mistral) |
 | `/embeddings` | JSON | Turn text into vectors |
 | `/rerank` | JSON | Rank documents against a query |
+| `/ocr` | JSON | Read the text of a PDF or an image (Mistral) |
 | `/moderations` | JSON | Check texts or images for harmful content |
 | `/chat/moderations` | JSON | Check a conversation for harmful content (Mistral) |
 | `/decisions` | JSON | Ask yes/no style questions about an input |
@@ -43,6 +44,14 @@ curl $BASE/openai/v1/rerank \
   -H "Authorization: Bearer $KEY" \
   -H "Content-Type: application/json" \
   -d '{"model": "<model id>", "query": "oxide", "documents": ["iron", "rust"]}'
+```
+
+```bash OCR
+curl $BASE/openai/v1/ocr \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "<model id>",
+       "document": {"type": "document_url", "document_url": "https://example.com/report.pdf"}}'
 ```
 
 ```bash Fill in the middle
@@ -104,6 +113,16 @@ Use `GET /openai/v1/models` to list model IDs. The `type` query parameter filter
 - Both routes stream when you set `stream` to `true`.
 - [Guardrails](/oxidechat/en/admin/guardrails) check the prompt and the suffix.
 
+## Read a document
+
+`/ocr` takes the request body of Mistral's OCR API and needs a model of the type `ocr`. It returns the text of each page as Markdown.
+
+- For a PDF, send a `document` with the `type` `document_url` and the address in `document_url`. For an image, use `image_url` in both places.
+- To send a file of your own, put it into the same field as a Base64 `data:` URL, such as `data:application/pdf;base64,...`.
+- To read only some pages, list them in `pages`. Counting starts at 0, so `[0, 2]` reads the first and the third page.
+
+You are billed for each page the provider processed. Until the answer arrives, your budgets reserve the price of the pages listed in `pages`, or of one page without the list.
+
 ## Generate a video
 
 A video takes minutes, so `POST /videos` only starts a job. You poll the job and then download the video.
@@ -141,6 +160,7 @@ The job is billed per second of video when it is completed. A failed job is free
 - `/embeddings` returns the vectors in `data`, one entry per input.
 - `/moderations` and `/chat/moderations` return `results`, each with `flagged` and the scores per category.
 - `/rerank` returns one entry per document in `results`.
+- `/ocr` returns `pages`, each with its `index` and the text as `markdown`.
 - `/decisions` returns `answers`, one per question. A `predicate` question includes a `probability`.
 - `/systemone` takes a `state` and a map of named `questions`, and returns `answers` keyed by the same names.
 - `/images/generations` returns images in `data`, for example as `b64_json`.
@@ -150,9 +170,9 @@ Every response carries an `x-request-id` header. Use it to find the call in your
 
 ## Billing and logs
 
-Each call is checked against the key's limits before it runs, then billed from the model's pricing. The price unit depends on the model type: tokens for embeddings, decisions and System One; searches for rerank; per request plus tokens for images; audio seconds for transcription; characters for speech; seconds for video. Moderation is free at the providers.
+Each call is checked against the key's limits before it runs, then billed from the model's pricing. The price unit depends on the model type: tokens for embeddings, decisions and System One; searches for rerank; pages for OCR; per request plus tokens for images; audio seconds for transcription; characters for speech; seconds for video. Moderation is free at the providers.
 
-Logged request types are `gateway.completions`, `gateway.fim`, `gateway.embeddings`, `gateway.rerank`, `gateway.moderations`, `gateway.chat_moderations`, `gateway.decisions`, `gateway.systemone`, `gateway.image_generations`, `gateway.image_edits`, `gateway.transcriptions`, `gateway.translations`, `gateway.speech` and `gateway.videos`.
+Logged request types are `gateway.completions`, `gateway.fim`, `gateway.embeddings`, `gateway.rerank`, `gateway.ocr`, `gateway.moderations`, `gateway.chat_moderations`, `gateway.decisions`, `gateway.systemone`, `gateway.image_generations`, `gateway.image_edits`, `gateway.transcriptions`, `gateway.translations`, `gateway.speech` and `gateway.videos`.
 
 ## Fallback across targets
 
@@ -162,7 +182,7 @@ For videos this applies only while the job is being started. A job that fails la
 
 ## Good to know
 
-- Upload routes (`/images/edits`, `/audio/transcriptions`, `/audio/translations`, and `/videos` with a form) accept bodies up to 25 MB. The other routes in this page accept up to 8 MB.
+- `/images/edits`, `/audio/transcriptions`, `/audio/translations`, `/ocr`, `/moderations` and `/videos` accept bodies up to 25 MB. The other routes in this page accept up to 8 MB.
 - A model only appears under a type, and a route only accepts it, if the model's type matches. Check **Developer → Endpoints** and **Developer → Models**. The type filter on **Developer → Models** lists the types of the models shown there, plus **All types**.
 - Only chat models have a try link in **Developer → Models**. Non-chat models do not.
 - If a target's provider does not have the matching protocol enabled, the Gateway skips that target and moves on to the next one.

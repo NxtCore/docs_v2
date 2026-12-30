@@ -136,6 +136,7 @@ Errors use the OpenAI shape: `{"error": {"message", "type", "code"}}`.
 | `400` and other | from the provider | The provider rejected the request, for example `temperature: 99`. It is logged as an upstream error without cost. |
 | `401` | `invalid_api_key` | No, malformed, wrong or revoked key. |
 | `403` | `insufficient_scope` | The key lacks the scope for this route. |
+| `403` | `provider_not_allowed` | Your team can no longer use the provider that keeps this conversation. You can still read or delete it. |
 | `403` | — | A Guardrails rule blocked the request. The response carries `x-oxide-guard: blocked`. |
 | `404` | `model_not_found` | Unknown model, a model your key may not use, or a preset on a route that does not accept presets. |
 | `400` | `provider_required` | A new conversation needs a provider, see [Conversations](#conversations). |

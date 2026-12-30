@@ -136,6 +136,7 @@ Fehler verwenden das OpenAI-Format: `{"error": {"message", "type", "code"}}`.
 | `400` und andere | vom Anbieter | Der Anbieter hat die Anfrage abgelehnt, zum Beispiel bei `temperature: 99`. Sie wird als vorgelagerter Fehler ohne Kosten protokolliert. |
 | `401` | `invalid_api_key` | Fehlender, fehlerhafter, falscher oder widerrufener Schlüssel. |
 | `403` | `insufficient_scope` | Dem Schlüssel fehlt der Scope für diese Route. |
+| `403` | `provider_not_allowed` | Ihr Team darf den Anbieter, der diese Unterhaltung aufbewahrt, nicht mehr verwenden. Sie können sie weiterhin lesen oder löschen. |
 | `403` | — | Eine Guardrails-Regel hat die Anfrage blockiert. Die Antwort enthält `x-oxide-guard: blocked`. |
 | `404` | `model_not_found` | Unbekanntes Modell, ein Modell, das Ihr Schlüssel nicht verwenden darf, oder ein Preset auf einer Route, die keine Presets akzeptiert. |
 | `400` | `provider_required` | Eine neue Unterhaltung braucht einen Anbieter, siehe [Unterhaltungen](#unterhaltungen). |
