@@ -196,6 +196,7 @@
         "src/routes/public/streaming.rs",
         "src/routes/public/workspaces.rs",
         "src/types/chat/runner/title.rs",
+        "src/types/chat/shares.rs",
         "frontend/pages/share/[token].tsx"
       ],
       "specs": [

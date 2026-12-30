@@ -1,6 +1,6 @@
 ---
 title: "Chats and messages"
-description: "Start a chat, stop or edit an answer, branch a conversation, and organise your chats in workspaces."
+description: "Start a chat, stop or edit an answer, branch a conversation, use a temporary chat, share a chat, and organise your chats in workspaces."
 ---
 
 A chat is a conversation with a model. OxideChat saves every message, so you can reload the page or come back later and carry on. You can edit a message, ask for a new answer, or branch off into a new chat without losing the original.
@@ -22,6 +22,30 @@ A chat is a conversation with a model. OxideChat saves every message, so you can
 The chat is created when you send the first message. It goes into the workspace you have selected, and the page switches to the chat. The answer appears word by word while the model writes it. When it finishes, the message box is ready for your next message.
 
 If the model fails, an error is shown instead of an answer, for example **The request to the model failed. Try again or pick another model.** Your text stays in the message box, so you can send it again.
+
+## Use a temporary chat
+
+A temporary chat stays out of your chat list and your search, and OxideChat deletes it some time after your last message. The default is 24 hours; an admin can change it.
+
+<Steps>
+  <Step title="Turn it on">
+    On the start page, click **Temporary chat** above the message box. The page confirms that it is on and shows how long the chat is kept.
+  </Step>
+  <Step title="Send your message">
+    The chat opens with a bar that shows the time left, for example **Temporary chat — will be deleted in 24 hours unless you save it.** Every new message starts the time again.
+  </Step>
+  <Step title="Keep it or delete it">
+    Click **Save chat** to move it to your chat list for good, or **Delete** to remove it right away.
+  </Step>
+</Steps>
+
+- A temporary chat gets no automatic title and cannot be shared. Save it first.
+- A branch of a temporary chat is temporary too and starts with the same time left.
+- Even a chat you keep using is deleted 30 days after you started it, unless you save it.
+- A temporary chat is stored until it is deleted. Backups of the installation can keep it longer, and the model provider receives your messages as in any other chat.
+- Leaving the page does not delete the chat, but it is not in the chat list. You can return through the address of the page, for example with the browser history.
+- Files and images of a deleted chat are removed within about a day, unless another chat still uses them.
+- If you open a chat that has expired, you land on the start page with **This chat no longer exists. Temporary chats are deleted when they expire.**
 
 ## Stop an answer
 
@@ -99,6 +123,7 @@ Open the context menu of a chat in the chat list.
 | **Rename** | Asks **Enter new title:** and saves your title. |
 | **Move to...** | Moves the chat to another workspace. |
 | **Archive** / **Unarchive** | Hides the chat from the list, or brings it back. |
+| **Share** | Creates a link to a read-only copy of the chat. |
 | **Export** | Exports the chat. |
 | **Delete** | Deletes the chat after you confirm. |
 
@@ -106,6 +131,31 @@ The list groups chats by their last activity: **Pinned**, **Today**, **Yesterday
 
 <Warning>
 **Delete** removes the chat for good. The app asks **Are you sure you want to delete this chat? This cannot be undone.**
+</Warning>
+
+## Share a chat
+
+A share link shows a read-only copy of the chat as it was when you created the link. Later messages are not added on their own.
+
+<Steps>
+  <Step title="Open the dialog">
+    Open the context menu of the chat and click **Share**.
+  </Step>
+  <Step title="Choose who can see it">
+    **Signed-in users** lets everyone with an account on your OxideChat open the link. **Public link** works for anyone who has the link, without signing in.
+  </Step>
+  <Step title="Create the link">
+    Click **Create share link**. The link is copied. Use **Copy link** to copy it again.
+  </Step>
+</Steps>
+
+- **Update snapshot** replaces the copy with the current chat. The link stays the same.
+- **Revoke link** deletes the copy, and the link stops working. A new share gets a new link.
+- The copy contains your messages, the answers, the model names and the chat title. Files appear by name only and images by number. Tool steps, reasoning, costs, other versions of a message and blocked messages are left out. Your name is not shown.
+- Deleting the chat ends the share. While an admin has disabled your account, your links do not work.
+
+<Warning>
+Anyone who gets a **Public link** can read the copy. Check the chat for confidential content before you share it.
 </Warning>
 
 ## Use workspaces
@@ -146,7 +196,7 @@ An admin can set security rules that check your message before it reaches a mode
 ## Good to know
 
 - Messages and answers stay after you reload the page.
-- Chats in your list are private to you.
+- Chats in your list are private to you until you share them.
 - Moving a chat into a workspace, or creating a chat there, only works for your own workspaces.
 - Chats started by a subagent cannot be edited, regenerated or branched. Open them from the breadcrumb at the top, which starts with **Started from**.
 - Arena answers cannot be regenerated. Send a new message instead.
