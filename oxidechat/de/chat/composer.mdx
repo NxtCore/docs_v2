@@ -3,7 +3,7 @@ title: "Modell und Chat-Einstellungen wählen"
 description: "Wählen Sie das Modell für einen Chat, markieren Sie Favoriten und ein Standardmodell und passen Sie Reasoning, Sampling und Anbieter für die nächsten Antworten an."
 ---
 
-Die Leiste unter dem Nachrichtenfeld enthält die Regler, die bestimmen, wie das Modell antwortet. Dort wählen Sie das Modell aus, öffnen **Chat-Einstellungen** für Reasoning, Sampling und Anbieter und sehen, wie stark der Kontext des Modells ausgelastet ist.
+Wählen Sie Modell, Werkzeuge und Reasoning im Nachrichtenfeld. Oben rechts finden Sie die **Chat-Einstellungen** für Anweisungen und Sampling. Für einen **temporären Chat** klicken Sie dort vor der ersten Nachricht auf das durchgestrichene Auge.
 
 ## Hinweise über dem Nachrichtenfeld
 
@@ -19,7 +19,7 @@ Drei Hinweise betreffen Sie selbst und keinen Anbieter:
 
 <Steps>
   <Step title="Modellliste öffnen">
-    Klicken Sie auf den Modellnamen in der Leiste unter dem Nachrichtenfeld. Dort steht **Modell auswählen**, bis Sie ein Modell gewählt haben.
+    Klicken Sie auf den Modellnamen unten im Nachrichtenfeld. Dort steht **Modell auswählen**, bis Sie ein Modell gewählt haben.
   </Step>
   <Step title="Modell finden">
     Geben Sie in **Modelle suchen...** einen Suchbegriff ein, um die Liste zu filtern. Klicken Sie auf die runden Schaltflächen unten, um die Liste einzugrenzen: Der Roboter zeigt alle Modelle, der Stern zeigt Ihre Favoriten, der Zauberstab zeigt Presets, und jeder Anbieter hat eine eigene Schaltfläche. Eine Arena-Schaltfläche erscheint, wenn Arenen vorhanden sind.
@@ -58,29 +58,24 @@ Drücken Sie `?` außerhalb eines Textfelds oder `Strg`+`/` an beliebiger Stelle
 
 ## Chat-Einstellungen öffnen
 
-Klicken Sie in der Leiste auf die Schaltfläche mit den Schiebereglern. Das Panel **Chat-Einstellungen** öffnet sich. Weicht eine Einstellung vom Standard ab, zeigt ein kleines Chip auf der Schaltfläche sie an, zum Beispiel die Reasoning-Stufe, **Sampling 2** oder den Namen des Anbieters. Auf einem schmalen Bildschirm zeigt die Schaltfläche nur die Anzahl der aktiven Einstellungen.
+Klicken Sie oben rechts im Chat auf die Schieberegler. Die Einstellungen öffnen sich in einer Seitenleiste. Ein Punkt auf der Schaltfläche zeigt aktive Einstellungen an. Arenen verwenden eigene Einstellungen.
 
 Das Panel listet nur auf, was für das aktuelle Modell gilt:
 
-- **Reasoning** erscheint bei Modellen, die es unterstützen.
+- Unter **Eigener Systemprompt** können Sie Anweisungen für diesen Chat ergänzen.
 - **Sampling** ist immer vorhanden.
 - **Anbieter** erscheint nur, wenn Ihre Administratorin oder Ihr Administrator die Anbieterauswahl aktiviert hat und das Modell von einem Anbieter stammt, der sie unterstützt.
 - **Subagent-Modell** und **Wissen** erscheinen im Panel, wenn diese Funktionen für Sie verfügbar sind. Siehe [Subagenten](/oxidechat/de/chat/subagents) und [Wissen](/oxidechat/de/chat/knowledge).
 
 ## Reasoning-Stufe festlegen
 
-<Steps>
-  <Step title="Chat-Einstellungen öffnen">
-    Klicken Sie in der Leiste auf die Schaltfläche mit den Schiebereglern.
-  </Step>
-  <Step title="Stufe wählen">
-    Klicken Sie auf den Auswahlschalter **Reasoning** und wählen Sie eine Stufe. Die angebotenen Stufen hängen vom Modell ab, von **Keine** und **Minimal** bis **Hoch** und **Sehr Hoch**.
-  </Step>
-</Steps>
+Klicken Sie im Nachrichtenfeld auf das Gehirnsymbol. Wählen Sie mit dem Regler oder den Pfeiltasten eine Stufe, die das Modell unterstützt. Bei Presets mit mehreren Stufen wählen Sie hier die [Preset-Stufe](/oxidechat/de/chat/presets).
 
-Manche Modelle nehmen ein Token-Limit statt einer Stufe. Bei diesen zeigt der Auswahlschalter **Deaktiviert** oder das aktuelle Limit. Klicken Sie darauf, ziehen Sie dann den Regler oder geben Sie unter **Token-Limit** eine Zahl ein. Klicken Sie auf **Deaktiviert**, um Reasoning wieder auszuschalten. Der Bereich hängt vom Modell ab.
+Unterstützt das Modell ein **Token-Limit**, verschieben Sie den Regler oder geben Sie eine Zahl im angezeigten Bereich ein. Bei Modellen mit beiden Optionen können Sie das Limit unabhängig von der Reasoning-Stufe einstellen.
 
-Manche Modelle reasonen immer. Ihr Auswahlschalter ist gesperrt.
+## Anweisungen für einen Chat hinzufügen
+
+Geben Sie in den **Chat-Einstellungen** unter **Eigener Systemprompt** etwa „Erkläre jeden Schritt in einfachen Worten“ ein. Klicken Sie auf **Speichern**. Diese Anweisungen ergänzen die Modell- und Preset-Anweisungen für zukünftige Antworten in diesem Chat. Um sie zu entfernen, leeren Sie das Feld und speichern Sie erneut.
 
 ## Sampling für einen Chat ändern
 
@@ -88,20 +83,20 @@ Sampling verändert, wie das Modell seine Wörter auswählt. Die Einstellungen g
 
 <Steps>
   <Step title="Sampling öffnen">
-    Klicken Sie in **Chat-Einstellungen** auf die Schaltfläche **Sampling**. Sie zeigt die Anzahl der geänderten Einstellungen oder **Standard**.
+    Öffnen Sie die **Chat-Einstellungen** und scrollen Sie zu **Sampling**.
   </Step>
   <Step title="Einen Wert aktivieren">
-    Jede der Karten **Temperature**, **Top P**, **Max. Tokens**, **Häufigkeitsstrafe**, **Präsenzstrafe** und **Seed** hat eine eigene Karte. Aktivieren Sie eine Karte und legen Sie dann ihren Wert fest. Fahren Sie mit der Maus über eine Karte, um zu lesen, was sie bewirkt.
+    Aktivieren Sie die gewünschte Einstellung und legen Sie den Wert fest. Zur Auswahl stehen **Temperature**, **Top P**, **Max. Tokens**, **Häufigkeitsstrafe**, **Präsenzstrafe** und **Seed**.
   </Step>
   <Step title="Eigenes Feld hinzufügen (optional)">
     Klicken Sie auf **Feld hinzufügen**. Geben Sie den Feldnamen unter **Feld** und seinen Wert unter **Wert** ein. Der Wert wird als JSON gelesen, andernfalls als Text. Verwenden Sie die Entfernen-Schaltfläche, um ein Feld zu löschen.
   </Step>
   <Step title="Speichern">
-    Klicken Sie auf **Speichern**. Sie sehen **Sampling-Einstellungen gespeichert**.
+    Klicken Sie auf **Speichern**. Sie sehen **Chat-Einstellungen gespeichert**.
   </Step>
 </Steps>
 
-Klicken Sie auf **Zurücksetzen**, um alle Sampling-Werte für den Chat zu löschen.
+**Zurücksetzen** leert nur die Sampling-Werte. **Speichern** übernimmt Änderungen an Sampling und Systemprompt gemeinsam. **Abbrechen** verwirft beide Änderungen. Die Auswahl von Anbieter und Wissensdatenbanken gilt sofort.
 
 Ist ein Wert außerhalb des Bereichs, verwendet ein eigenes Feld einen reservierten Namen (etwa `model`), ist es fehlerhaft oder zu groß, wird nichts gespeichert und Sie sehen eine Fehlermeldung. Das Panel bleibt offen, damit Sie den Fehler beheben können.
 
@@ -118,7 +113,7 @@ Manche Modelle können von mehreren Anbietern bereitgestellt werden. Wenn die Ei
     Klicken Sie in **Chat-Einstellungen** auf den Auswahlschalter **Anbieter**.
   </Step>
   <Step title="Vergleichen">
-    Geben Sie in **Anbieter suchen...** einen Suchbegriff ein oder verwenden Sie die Filterschaltfläche, um nach **Empfohlen**, **Latenz**, **Durchsatz**, **Preis** oder **Verfügbarkeit** zu sortieren. Fahren Sie mit der Maus über einen Anbieter, um seinen Preis (Ein / Aus pro Million Tokens), seine Kontextgröße, geschätzte Latenz, Durchsatz und Verfügbarkeit zu sehen. Ein farbiger Punkt zeigt seinen Zustand. Anbieter, die nicht erreichbar sind, sind ausgegraut.
+    Geben Sie in **Anbieter suchen...** einen Suchbegriff ein oder verwenden Sie die Filterschaltfläche, um nach **Empfohlen**, **Latenz**, **Durchsatz**, **Preis** oder **Verfügbarkeit** zu sortieren. Wählen Sie einen Anbieter mit der Tabulatortaste an oder fahren Sie mit der Maus darüber, um seinen Preis (Ein / Aus pro Million Tokens), seine Kontextgröße, geschätzte Latenz, Durchsatz und Verfügbarkeit zu sehen. Ein farbiger Punkt zeigt seinen Zustand. Anbieter, die nicht erreichbar sind, sind ausgegraut.
   </Step>
   <Step title="Einen auswählen">
     Klicken Sie auf einen Anbieter. Klicken Sie auf **Automatisch**, um zurückzukehren.
@@ -131,13 +126,12 @@ Ist die Liste leer, sehen Sie **Keine Anbieteroptionen verfügbar**. Blockiert e
 
 ## Den Kontextring beobachten
 
-Der Ring neben der Senden-Schaltfläche zeigt, wie viel vom Kontext des Modells der Chat nutzt. Ab 50 % zeigt er den Prozentwert. Er wird ab 75 % gelb und ab 90 % rot. Fahren Sie mit der Maus darüber, um **Kontextnutzung** zu sehen: den Prozentwert, die genutzten Tokens und das Limit des Modells sowie **Kontextlimit nähert sich** ab 80 %.
+Der Ring im Nachrichtenfeld zeigt die Kontextnutzung ab 0 % an. Klicken Sie darauf, um die Anzahl der genutzten Tokens und das Modelllimit zu sehen. Ab 80 % erscheint eine Warnung, ab 90 % wird der Ring rot. Ist das Limit unbekannt, zeigt ein Klick auf das Messinstrument die Anzahl der genutzten Tokens.
 
 ## Gut zu wissen
 
 - Das Modell, die Reasoning-Stufe und der Anbieter, die Sie wählen, gelten für Ihre nächste Nachricht.
 - Noch nicht gesendeter Text bleibt in diesem Browser erhalten, für jeden Chat getrennt. Er ist nach dem Neuladen der Seite oder einem Chatwechsel noch da und wird entfernt, wenn Sie ihn senden, den Chat löschen oder sich abmelden. Anhänge bleiben nicht erhalten.
-- Reasoning- und Anbieterauswahl erscheinen als Chips auf der Einstellungsschaltfläche nur, solange sie gesetzt sind.
 - Kann ein Modell keine Bilder lesen, erscheint beim Anhängen eines Bildes die Meldung **Das ausgewählte Modell kann keine Bilder lesen.**
 - Passt nichts zur Suche, erscheint **Keine Modelle gefunden**.
 
@@ -152,5 +146,4 @@ Der Ring neben der Senden-Schaltfläche zeigt, wie viel vom Kontext des Modells 
 
 {/* OPEN: The code has a "prefer" and a "lock" provider mode (labels Prefer / Lock exist), but ChatSettingsMenu and the provider selector show no control to switch it. Where can users choose Prefer or Lock, and what is the difference? */}
 {/* OPEN: Does the "Set as default model" bookmark apply to new chats only, or also when a chat opens? The sources only show it is stored as default_model_key. */}
-{/* OPEN: Is the Reasoning control hidden for presets with levels (the code hides it when the selected model has a level)? */}
 {/* OPEN: The page said only chat models appear in the picker, but the model list call (GET /api/v1/models, models.rs) passes no chat filter that I could confirm. Do only chat models appear, and how is that filtered? */}
