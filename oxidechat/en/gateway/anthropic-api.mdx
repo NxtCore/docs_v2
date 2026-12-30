@@ -12,6 +12,7 @@ Base URL: `https://your-oxidechat-host/anthropic/v1`
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `POST` | `/messages` | Send a Messages request. |
+| `POST` | `/messages/count_tokens` | Count the input tokens of a Messages request. |
 | `GET` | `/models` | List the models your key can call. |
 
 Any other path returns a not-found error. A wrong method on a known path returns a method-not-allowed error. Both use the Anthropic error shape.
@@ -49,6 +50,10 @@ The body follows the Anthropic Messages format. The Gateway swaps the model you 
 <Info>
 The `anthropic-version` and `anthropic-beta` headers are forwarded unchanged.
 </Info>
+
+## Count tokens
+
+`POST /messages/count_tokens` takes the body of a Messages request and returns its `input_tokens` without running it. The provider counts, so a provider without a token counter answers `400`. Counting is free, uses up your request limit but no budget, and is not written to the request log.
 
 ## List models
 
