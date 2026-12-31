@@ -1,11 +1,11 @@
 ---
 title: "Configuration file"
-description: "Set up providers, sign-in, teams, budgets, models, the API gateway, tools and general settings from a YAML or JSON file, and check the file before you use it."
+description: "Set up providers, sign-in, teams, budgets, models, the API gateway, tools, presets and general settings from a YAML or JSON file, and check the file before you use it."
 ---
 
 You can keep the setup of OxideChat in a file instead of the settings pages. The server applies the file at every start. What the file sets is read-only in the settings pages, so the file stays the only place where it changes.
 
-The file covers the first administrator, the general settings, AI providers, sign-in providers, roles, teams, budgets, models, the API gateway, tools and MCP servers. Set up everything else, such as guardrails, presets and knowledge bases, in the settings pages. Users and API keys are not part of the file either: you give them roles, teams and their own budgets in the settings pages.
+The file covers the first administrator, the general settings, AI providers, sign-in providers, roles, teams, budgets, models, the API gateway, tools, MCP servers, presets and arenas. Set up everything else, such as guardrails and knowledge bases, in the settings pages. Users and API keys are not part of the file either: you give them roles, teams and their own budgets in the settings pages.
 
 ## Create the file
 
@@ -133,6 +133,7 @@ What comes from the file shows the badge **Configuration file** and cannot be ch
 | Gateway models, aliases | Nothing, but you can duplicate a gateway model. |
 | Tools | Nothing, but you can test them. |
 | MCP servers | Which of their tools are on. You can also click **Test & discover tools** and **Check health**. |
+| Presets, arenas | Nothing, but you can duplicate a preset. |
 | Sign-in providers, roles | Nothing. You can still give the roles to users. |
 
 ## Change or remove entries
@@ -141,20 +142,21 @@ What comes from the file shows the badge **Configuration file** and cannot be ch
 | --- | --- |
 | Change a value | The new value applies. |
 | Remove a setting | It keeps its value and is editable in the settings pages again. |
-| Remove a provider, sign-in provider, budget, gateway model, tool or MCP server | It is turned off, not deleted, and is editable again. |
+| Remove a provider, sign-in provider, budget, gateway model, tool, MCP server, preset or arena | It is turned off, not deleted, and is editable again. |
 | Remove a role, team, model, alias or the `gateway` of a team | It keeps its values and is editable again. |
 | Change a provider's `name` | It stays the same provider, but its models get new IDs at the next sync. |
 | Change a provider's key in the file | If the `name` stays the same, it stays the same provider. Otherwise a new provider is created and the old one is turned off. |
 | Change the key of a role, team, budget, gateway model, HTTP tool or MCP server | If the `name` stays the same, it stays the same entry. Otherwise a new one is created and the old one is treated as removed. |
+| Change the key of a preset or arena | If the `slug` stays the same, it stays the same entry. Otherwise a new one is created and the old one is turned off. |
 | Change the key of a sign-in provider | A new sign-in provider is created and the old one is turned off. The key is part of the redirect URL. |
 | Remove `OXIDECHAT_CONFIG` | Everything keeps its value and is editable again. Nothing is turned off. |
 
 ## Use a file with an existing installation
 
-Give a provider in the file the same `name` as the one in the settings pages. Upper and lower case do not matter. The file then takes over that provider with its models, prices and usage. Roles, teams, budgets, gateway models, HTTP tools and MCP servers work the same way. Built-in tools are always taken over. A sign-in provider is recognised by its identifier, which is the key in the file.
+Give a provider in the file the same `name` as the one in the settings pages. Upper and lower case do not matter. The file then takes over that provider with its models, prices and usage. Roles, teams, budgets, gateway models, HTTP tools and MCP servers work the same way. Built-in tools are always taken over. A sign-in provider is recognised by its identifier, which is the key in the file. Presets and arenas are recognised by their `slug`. The file never takes over a personal preset: if one has the ID already, the server does not start until you change one of the two IDs.
 
 <Warning>
-The file replaces everything it can set for a provider, sign-in provider, role, team, budget, gateway model, tool or MCP server. What you leave out goes back to its default, and a stored API key is removed if the file has none. Copy the settings you need into the file first. Models are the exception: what you leave out keeps its value. So do the API limits of a team without `gateway`.
+The file replaces everything it can set for a provider, sign-in provider, role, team, budget, gateway model, tool, MCP server, preset or arena. What you leave out goes back to its default, and a stored API key is removed if the file has none. Copy the settings you need into the file first. Models are the exception: what you leave out keeps its value. So do the API limits of a team without `gateway`.
 </Warning>
 
 `first_admin` is ignored once there are users.
@@ -569,6 +571,84 @@ OxideChat asks the servers for their tools right after the start and tries again
 
 A server with `oauth` only shows its tools to a signed-in account. Connect yours, then click **Test & discover tools** under **Settings → Tools → Manage MCP servers**.
 
+## Presets
+
+Each entry under `presets` adds a model with its own instructions, parameters and tools to the model picker. See [Create and share presets](/oxidechat/en/workspace/presets).
+
+```yaml
+version: 1
+presets:
+  support:
+    name: Support
+    description: Answers questions of customers
+    teams: [engineering]
+    model: openai/gpt-5
+    system_prompt: Be friendly and brief.
+    parameters: { temperature: 0.3 }
+    tools: [web_search, docs/*]
+    starters: [How do I reset my password?]
+  research:
+    name: Research
+    levels:
+      - { key: low, model: openai/gpt-5-mini }
+      - { key: high, model: openai/gpt-5, reasoning_effort: high }
+    default_level: low
+```
+
+| Field | Value |
+| --- | --- |
+| `model` | The [name of the model](#name-a-model-or-provider). Required unless the preset has `levels`. |
+| `levels` | 2 to 5 levels in place of `model`. |
+| `default_level` | The `key` of the level used when none is chosen. Defaults to the first one. |
+| `slug` | The preset ID, used as `presets/<slug>`. Defaults to the key. Use lowercase letters, digits and `-`, with `/` between parts. |
+| `name` | Name shown to users. Defaults to the key. |
+| `description` | What the preset is for. |
+| `icon` | Address of an image. |
+| `teams` | The teams that can use the preset. Without it everyone can. |
+| `system_prompt` | Instructions for the model. |
+| `prompt_visible` | Whether users can read the instructions. Defaults to `true`. |
+| `parameters` | The same fields as the `parameters` of a [model](#models). |
+| `tools` | The tools that are on. See below. |
+| `tools_locked` | `true` stops users from adding or removing tools. |
+| `starters` | Up to 4 conversation starters. |
+| `subagent` | `true` lets chat models hand tasks to the preset. |
+| `enabled` | Defaults to `true`. |
+
+A level needs `key` and `model`. It can also have `label`, `hint`, `reasoning_effort` and `reasoning_budget_tokens`. The keys `low`, `medium`, `high` and `max` have translated names.
+
+Name the tools like this:
+
+| Entry in `tools` | Meaning |
+| --- | --- |
+| `web_search`, `image_generation`, `subagents`, `knowledge_search` | A built-in tool |
+| `weather` | The HTTP tool `tools.http.weather` |
+| `docs/search` | The tool `search` of the MCP server `docs` |
+| `docs/*` | All tools of the MCP server `docs` |
+
+A preset never gives access to its model. Users only see it if they may use the model as well.
+
+The file cannot set the knowledge bases of a preset. A preset it takes over keeps the ones it has, but you cannot change them while the file sets the preset.
+
+## Arenas
+
+Each entry under `arenas` is a blind test: several models answer and the user picks the best answer. See [Presets and arenas](/oxidechat/en/admin/presets-and-arenas).
+
+```yaml
+version: 1
+arenas:
+  duel:
+    name: Which model is better?
+    models: [openai/gpt-5, openai/gpt-5-mini]
+```
+
+| Field | Value |
+| --- | --- |
+| `models` | Required. 2 to 5 different models. |
+| `stream_responses` | Whether answers appear while they are written. Defaults to `true`. |
+| `show_reasoning` | Whether users see the reasoning before they pick. Defaults to `false`. |
+
+`slug`, `name`, `description`, `icon`, `teams`, `system_prompt`, `prompt_visible`, `parameters` and `enabled` work as for presets. A preset and an arena cannot have the same `slug`.
+
 ## Full example
 
 <Accordion title="A file with every section">
@@ -730,6 +810,21 @@ mcp_servers:
   tracker:
     url: https://mcp.tracker.example.com/mcp
     oauth: {}
+
+presets:
+  support:
+    name: Support
+    description: Answers questions of customers
+    teams: [engineering, design]
+    model: openai/gpt-5
+    system_prompt: Be friendly and brief.
+    tools: [web_search, weather, docs/*]
+    starters: [How do I reset my password?]
+
+arenas:
+  duel:
+    name: Which model is better?
+    models: [openai/gpt-5, internal/llama]
 ```
 
 </Accordion>

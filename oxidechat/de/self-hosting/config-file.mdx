@@ -1,11 +1,11 @@
 ---
 title: "Konfigurationsdatei"
-description: "Richten Sie Anbieter, Anmeldung, Teams, Budgets, Modelle, das API-Gateway, Tools und allgemeine Einstellungen über eine YAML- oder JSON-Datei ein und prüfen Sie die Datei vor der Verwendung."
+description: "Richten Sie Anbieter, Anmeldung, Teams, Budgets, Modelle, das API-Gateway, Tools, Presets und allgemeine Einstellungen über eine YAML- oder JSON-Datei ein und prüfen Sie die Datei vor der Verwendung."
 ---
 
 Sie können die Einrichtung von OxideChat in einer Datei statt auf den Einstellungsseiten pflegen. Der Server wendet die Datei bei jedem Start an. Was die Datei festlegt, ist auf den Einstellungsseiten schreibgeschützt. So ändert es sich nur an einer Stelle: in der Datei.
 
-Die Datei umfasst den ersten Administrator, die allgemeinen Einstellungen, KI-Anbieter, Anmeldeanbieter, Rollen, Teams, Budgets, Modelle, das API-Gateway, Tools und MCP-Server. Alles andere, etwa Guardrails, Presets und Wissensdatenbanken, richten Sie auf den Einstellungsseiten ein. Auch Benutzer und API-Schlüssel gehören nicht in die Datei: Rollen, Teams und eigene Budgets weisen Sie Benutzern auf den Einstellungsseiten zu.
+Die Datei umfasst den ersten Administrator, die allgemeinen Einstellungen, KI-Anbieter, Anmeldeanbieter, Rollen, Teams, Budgets, Modelle, das API-Gateway, Tools, MCP-Server, Presets und Arenen. Alles andere, etwa Guardrails und Wissensdatenbanken, richten Sie auf den Einstellungsseiten ein. Auch Benutzer und API-Schlüssel gehören nicht in die Datei: Rollen, Teams und eigene Budgets weisen Sie Benutzern auf den Einstellungsseiten zu.
 
 ## Datei erstellen
 
@@ -133,6 +133,7 @@ Was aus der Datei stammt, trägt das Abzeichen **Konfigurationsdatei** und läss
 | Gateway-Modelle, Aliase | Nichts, Sie können ein Gateway-Modell aber duplizieren. |
 | Tools | Nichts, Sie können sie aber testen. |
 | MCP-Server | Welche ihrer Tools eingeschaltet sind. Sie können auch auf **Werkzeuge testen & finden** und **Status prüfen** klicken. |
+| Presets, Arenen | Nichts, Sie können ein Preset aber duplizieren. |
 | Anmeldeanbieter, Rollen | Nichts. Die Rollen können Sie weiterhin Benutzern geben. |
 
 ## Einträge ändern oder entfernen
@@ -141,20 +142,21 @@ Was aus der Datei stammt, trägt das Abzeichen **Konfigurationsdatei** und läss
 | --- | --- |
 | Wert ändern | Der neue Wert gilt. |
 | Einstellung entfernen | Sie behält ihren Wert und ist auf den Einstellungsseiten wieder bearbeitbar. |
-| Anbieter, Anmeldeanbieter, Budget, Gateway-Modell, Tool oder MCP-Server entfernen | Der Eintrag wird ausgeschaltet, nicht gelöscht, und ist wieder bearbeitbar. |
+| Anbieter, Anmeldeanbieter, Budget, Gateway-Modell, Tool, MCP-Server, Preset oder Arena entfernen | Der Eintrag wird ausgeschaltet, nicht gelöscht, und ist wieder bearbeitbar. |
 | Rolle, Team, Modell, Alias oder das `gateway` eines Teams entfernen | Der Eintrag behält seine Werte und ist wieder bearbeitbar. |
 | `name` eines Anbieters ändern | Es bleibt derselbe Anbieter, seine Modelle erhalten aber bei der nächsten Synchronisierung neue IDs. |
 | Schlüssel eines Anbieters in der Datei ändern | Bleibt der `name` gleich, bleibt es derselbe Anbieter. Andernfalls wird ein neuer Anbieter erstellt und der alte ausgeschaltet. |
 | Schlüssel einer Rolle, eines Teams, eines Budgets, eines Gateway-Modells, eines HTTP-Tools oder eines MCP-Servers ändern | Bleibt der `name` gleich, bleibt es derselbe Eintrag. Andernfalls wird ein neuer erstellt und der alte gilt als entfernt. |
+| Schlüssel eines Presets oder einer Arena ändern | Bleibt der `slug` gleich, bleibt es derselbe Eintrag. Andernfalls wird ein neuer erstellt und der alte ausgeschaltet. |
 | Schlüssel eines Anmeldeanbieters ändern | Ein neuer Anmeldeanbieter wird erstellt und der alte ausgeschaltet. Der Schlüssel ist Teil der Weiterleitungs-URL. |
 | `OXIDECHAT_CONFIG` entfernen | Alles behält seinen Wert und ist wieder bearbeitbar. Nichts wird ausgeschaltet. |
 
 ## Eine Datei mit einer bestehenden Installation verwenden
 
-Geben Sie einem Anbieter in der Datei denselben `name` wie dem Anbieter auf den Einstellungsseiten. Groß- und Kleinschreibung spielen keine Rolle. Die Datei übernimmt dann diesen Anbieter mit seinen Modellen, Preisen und seiner Nutzung. Rollen, Teams, Budgets, Gateway-Modelle, HTTP-Tools und MCP-Server funktionieren genauso. Eingebaute Tools werden immer übernommen. Ein Anmeldeanbieter wird an seiner Kennung erkannt, also am Schlüssel in der Datei.
+Geben Sie einem Anbieter in der Datei denselben `name` wie dem Anbieter auf den Einstellungsseiten. Groß- und Kleinschreibung spielen keine Rolle. Die Datei übernimmt dann diesen Anbieter mit seinen Modellen, Preisen und seiner Nutzung. Rollen, Teams, Budgets, Gateway-Modelle, HTTP-Tools und MCP-Server funktionieren genauso. Eingebaute Tools werden immer übernommen. Ein Anmeldeanbieter wird an seiner Kennung erkannt, also am Schlüssel in der Datei. Presets und Arenen werden an ihrem `slug` erkannt. Ein persönliches Preset übernimmt die Datei nie: Hat eines die ID bereits, startet der Server erst, wenn Sie eine der beiden IDs ändern.
 
 <Warning>
-Die Datei ersetzt alles, was sie bei einem Anbieter, einem Anmeldeanbieter, einer Rolle, einem Team, einem Budget, einem Gateway-Modell, einem Tool oder einem MCP-Server festlegen kann. Was Sie weglassen, fällt auf den Standard zurück, und ein gespeicherter API-Schlüssel wird entfernt, wenn die Datei keinen enthält. Übertragen Sie die benötigten Einstellungen vorher in die Datei. Modelle sind die Ausnahme: Was Sie dort weglassen, behält seinen Wert. Das gilt auch für die API-Limits eines Teams ohne `gateway`.
+Die Datei ersetzt alles, was sie bei einem Anbieter, einem Anmeldeanbieter, einer Rolle, einem Team, einem Budget, einem Gateway-Modell, einem Tool, einem MCP-Server, einem Preset oder einer Arena festlegen kann. Was Sie weglassen, fällt auf den Standard zurück, und ein gespeicherter API-Schlüssel wird entfernt, wenn die Datei keinen enthält. Übertragen Sie die benötigten Einstellungen vorher in die Datei. Modelle sind die Ausnahme: Was Sie dort weglassen, behält seinen Wert. Das gilt auch für die API-Limits eines Teams ohne `gateway`.
 </Warning>
 
 `first_admin` wird ignoriert, sobald es Benutzer gibt.
@@ -569,6 +571,84 @@ OxideChat fragt die Server direkt nach dem Start nach ihren Tools und versucht e
 
 Ein Server mit `oauth` zeigt seine Tools nur einem angemeldeten Konto. Verbinden Sie Ihres und klicken Sie dann unter **Einstellungen → Tools → MCP-Server verwalten** auf **Werkzeuge testen & finden**.
 
+## Presets
+
+Jeder Eintrag unter `presets` ergänzt die Modellauswahl um ein Modell mit eigenen Anweisungen, Parametern und Tools. Siehe [Presets erstellen und teilen](/oxidechat/de/workspace/presets).
+
+```yaml
+version: 1
+presets:
+  support:
+    name: Support
+    description: Beantwortet Fragen von Kunden
+    teams: [engineering]
+    model: openai/gpt-5
+    system_prompt: Antworte freundlich und kurz.
+    parameters: { temperature: 0.3 }
+    tools: [web_search, docs/*]
+    starters: [Wie setze ich mein Passwort zurück?]
+  research:
+    name: Recherche
+    levels:
+      - { key: low, model: openai/gpt-5-mini }
+      - { key: high, model: openai/gpt-5, reasoning_effort: high }
+    default_level: low
+```
+
+| Feld | Wert |
+| --- | --- |
+| `model` | Der [Name des Modells](#modell-oder-anbieter-angeben). Erforderlich, wenn das Preset keine `levels` hat. |
+| `levels` | 2 bis 5 Stufen anstelle von `model`. |
+| `default_level` | Der `key` der Stufe, die ohne Auswahl gilt. Standard ist die erste. |
+| `slug` | Die Preset-ID, verwendet als `presets/<slug>`. Standard ist der Schlüssel. Erlaubt sind Kleinbuchstaben, Ziffern und `-`, mit `/` zwischen den Teilen. |
+| `name` | Name, den Benutzer sehen. Standard ist der Schlüssel. |
+| `description` | Wofür das Preset gedacht ist. |
+| `icon` | Adresse eines Bildes. |
+| `teams` | Die Teams, die das Preset nutzen können. Ohne das Feld können es alle. |
+| `system_prompt` | Anweisungen für das Modell. |
+| `prompt_visible` | Ob Benutzer die Anweisungen lesen können. Standard ist `true`. |
+| `parameters` | Dieselben Felder wie `parameters` bei einem [Modell](#modelle). |
+| `tools` | Die eingeschalteten Tools. Siehe unten. |
+| `tools_locked` | Mit `true` können Benutzer keine Tools hinzufügen oder entfernen. |
+| `starters` | Bis zu 4 Vorschläge für die erste Nachricht. |
+| `subagent` | Mit `true` können Chat-Modelle Aufgaben an das Preset abgeben. |
+| `enabled` | Standard ist `true`. |
+
+Eine Stufe benötigt `key` und `model`. Außerdem möglich sind `label`, `hint`, `reasoning_effort` und `reasoning_budget_tokens`. Die Schlüssel `low`, `medium`, `high` und `max` haben übersetzte Namen.
+
+So geben Sie die Tools an:
+
+| Eintrag in `tools` | Bedeutung |
+| --- | --- |
+| `web_search`, `image_generation`, `subagents`, `knowledge_search` | Ein eingebautes Tool |
+| `weather` | Das HTTP-Tool `tools.http.weather` |
+| `docs/search` | Das Tool `search` des MCP-Servers `docs` |
+| `docs/*` | Alle Tools des MCP-Servers `docs` |
+
+Ein Preset gibt nie Zugriff auf sein Modell. Benutzer sehen es nur, wenn sie auch das Modell nutzen dürfen.
+
+Die Wissensdatenbanken eines Presets kann die Datei nicht festlegen. Ein übernommenes Preset behält seine, Sie können sie aber nicht ändern, solange das Preset in der Datei steht.
+
+## Arenen
+
+Jeder Eintrag unter `arenas` ist ein Blindtest: Mehrere Modelle antworten und der Benutzer wählt die beste Antwort. Siehe [Presets und Arenen](/oxidechat/de/admin/presets-and-arenas).
+
+```yaml
+version: 1
+arenas:
+  duel:
+    name: Welches Modell ist besser?
+    models: [openai/gpt-5, openai/gpt-5-mini]
+```
+
+| Feld | Wert |
+| --- | --- |
+| `models` | Erforderlich. 2 bis 5 verschiedene Modelle. |
+| `stream_responses` | Ob Antworten schon beim Schreiben erscheinen. Standard ist `true`. |
+| `show_reasoning` | Ob Benutzer das Reasoning vor der Wahl sehen. Standard ist `false`. |
+
+`slug`, `name`, `description`, `icon`, `teams`, `system_prompt`, `prompt_visible`, `parameters` und `enabled` funktionieren wie bei Presets. Ein Preset und eine Arena können nicht denselben `slug` haben.
+
 ## Vollständiges Beispiel
 
 <Accordion title="Eine Datei mit allen Abschnitten">
@@ -730,6 +810,21 @@ mcp_servers:
   tracker:
     url: https://mcp.tracker.example.com/mcp
     oauth: {}
+
+presets:
+  support:
+    name: Support
+    description: Beantwortet Fragen von Kunden
+    teams: [engineering, design]
+    model: openai/gpt-5
+    system_prompt: Antworte freundlich und kurz.
+    tools: [web_search, weather, docs/*]
+    starters: [Wie setze ich mein Passwort zurück?]
+
+arenas:
+  duel:
+    name: Welches Modell ist besser?
+    models: [openai/gpt-5, internal/llama]
 ```
 
 </Accordion>
