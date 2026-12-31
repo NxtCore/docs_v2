@@ -1,11 +1,11 @@
 ---
 title: "Konfigurationsdatei"
-description: "Richten Sie Anbieter, allgemeine Einstellungen und den ersten Administrator über eine YAML- oder JSON-Datei ein und prüfen Sie die Datei vor der Verwendung."
+description: "Richten Sie Anbieter, Anmeldung, Teams, Budgets, Modelle und allgemeine Einstellungen über eine YAML- oder JSON-Datei ein und prüfen Sie die Datei vor der Verwendung."
 ---
 
 Sie können die Einrichtung von OxideChat in einer Datei statt auf den Einstellungsseiten pflegen. Der Server wendet die Datei bei jedem Start an. Was die Datei festlegt, ist auf den Einstellungsseiten schreibgeschützt. So ändert es sich nur an einer Stelle: in der Datei.
 
-Die Datei umfasst die allgemeinen Einstellungen, KI-Anbieter und den ersten Administrator. Alles andere, etwa Teams, Rollen und Budgets, richten Sie auf den Einstellungsseiten ein.
+Die Datei umfasst den ersten Administrator, die allgemeinen Einstellungen, KI-Anbieter, Anmeldeanbieter, Rollen, Teams, Budgets und Modelle. Alles andere, etwa Guardrails, Tools und Wissensdatenbanken, richten Sie auf den Einstellungsseiten ein. Auch Benutzer gehören nicht in die Datei: Rollen, Teams und eigene Budgets weisen Sie ihnen auf den Einstellungsseiten zu.
 
 ## Datei erstellen
 
@@ -77,7 +77,7 @@ Schreiben Sie einen Verweis statt des Geheimnisses:
 | `{ file: /run/secrets/openai_key }` | Einer Datei, etwa einem Docker-Secret. Zeilenumbrüche am Ende werden ignoriert. |
 | `sk-...` | Der Konfigurationsdatei selbst. Das funktioniert, die Prüfung warnt aber davor. |
 
-Verweise funktionieren für die Felder von `first_admin` und bei einem Anbieter für `base_url`, `api_key`, `extra_headers` und die Felder von `aws`.
+Verweise funktionieren für die Felder von `first_admin` und bei einem Anbieter für `base_url`, `api_key`, `extra_headers` und die Felder von `aws`. Bei einem Anmeldeanbieter funktionieren sie für `client_id`, `client_secret` und die Adressen unter `endpoints`.
 
 Fehlt eine Variable oder Datei, startet der Server nicht.
 
@@ -121,9 +121,16 @@ docker compose run --rm --no-deps -T oxidechat ./oxidechat config schema > confi
 
 ## Was schreibgeschützt ist
 
-- Einstellungen und Anbieter aus der Datei tragen das Abzeichen **Konfigurationsdatei** und lassen sich dort nicht ändern. Auch die API lehnt die Änderung ab.
-- Gesperrt sind nur die Felder, die in der Datei stehen. Alle anderen bleiben bearbeitbar.
-- Bei einem Anbieter aus der Datei können Sie weiterhin auf **Verbindung testen** und **Modelle synchronisieren** klicken und seine Abrechnung verbinden.
+Was aus der Datei stammt, trägt das Abzeichen **Konfigurationsdatei** und lässt sich auf den Einstellungsseiten nicht ändern. Auch die API lehnt die Änderung ab.
+
+| Eintrag | Was Sie weiterhin ändern können |
+| --- | --- |
+| Allgemeine Einstellungen | Jede Einstellung, die nicht in der Datei steht. |
+| Modelle | Alles, was nicht in der Datei steht, und das Symbol. `parameters` und `price` sind jeweils als Ganzes gesperrt. |
+| Anbieter | Nichts, Sie können aber auf **Verbindung testen** und **Modelle synchronisieren** klicken und die Abrechnung verbinden. |
+| Teams | Die Mitglieder, das Budget, falls die Datei keines festlegt, und die Limits für die API. |
+| Budgets | Die Benutzer, denen sie zugewiesen sind. |
+| Anmeldeanbieter, Rollen | Nichts. Die Rollen können Sie weiterhin Benutzern geben. |
 
 ## Einträge ändern oder entfernen
 
@@ -131,17 +138,20 @@ docker compose run --rm --no-deps -T oxidechat ./oxidechat config schema > confi
 | --- | --- |
 | Wert ändern | Der neue Wert gilt. |
 | Einstellung entfernen | Sie behält ihren Wert und ist auf den Einstellungsseiten wieder bearbeitbar. |
-| Anbieter entfernen | Er wird ausgeschaltet, nicht gelöscht, und ist wieder bearbeitbar. |
+| Anbieter, Anmeldeanbieter oder Budget entfernen | Der Eintrag wird ausgeschaltet, nicht gelöscht, und ist wieder bearbeitbar. |
+| Rolle, Team oder Modell entfernen | Der Eintrag behält seine Werte und ist wieder bearbeitbar. |
 | `name` eines Anbieters ändern | Es bleibt derselbe Anbieter, seine Modelle erhalten aber bei der nächsten Synchronisierung neue IDs. |
 | Schlüssel eines Anbieters in der Datei ändern | Bleibt der `name` gleich, bleibt es derselbe Anbieter. Andernfalls wird ein neuer Anbieter erstellt und der alte ausgeschaltet. |
-| `OXIDECHAT_CONFIG` entfernen | Alles behält seinen Wert und ist wieder bearbeitbar. Kein Anbieter wird ausgeschaltet. |
+| Schlüssel einer Rolle, eines Teams oder eines Budgets ändern | Bleibt der `name` gleich, bleibt es derselbe Eintrag. Andernfalls wird ein neuer erstellt und der alte gilt als entfernt. |
+| Schlüssel eines Anmeldeanbieters ändern | Ein neuer Anmeldeanbieter wird erstellt und der alte ausgeschaltet. Der Schlüssel ist Teil der Weiterleitungs-URL. |
+| `OXIDECHAT_CONFIG` entfernen | Alles behält seinen Wert und ist wieder bearbeitbar. Nichts wird ausgeschaltet. |
 
 ## Eine Datei mit einer bestehenden Installation verwenden
 
-Geben Sie einem Anbieter in der Datei denselben `name` wie dem Anbieter auf den Einstellungsseiten. Groß- und Kleinschreibung spielen keine Rolle. Die Datei übernimmt dann diesen Anbieter mit seinen Modellen, Preisen und seiner Nutzung.
+Geben Sie einem Anbieter in der Datei denselben `name` wie dem Anbieter auf den Einstellungsseiten. Groß- und Kleinschreibung spielen keine Rolle. Die Datei übernimmt dann diesen Anbieter mit seinen Modellen, Preisen und seiner Nutzung. Rollen, Teams und Budgets funktionieren genauso. Ein Anmeldeanbieter wird an seiner Kennung erkannt, also am Schlüssel in der Datei.
 
 <Warning>
-Die Datei ersetzt alle Verbindungseinstellungen des Anbieters. Was Sie weglassen, fällt auf den Standard zurück, und ein gespeicherter API-Schlüssel wird entfernt, wenn die Datei keinen enthält. Übertragen Sie die benötigten Einstellungen vorher in die Datei.
+Die Datei ersetzt alles, was sie bei einem Anbieter, einem Anmeldeanbieter, einer Rolle, einem Team oder einem Budget festlegen kann. Was Sie weglassen, fällt auf den Standard zurück, und ein gespeicherter API-Schlüssel wird entfernt, wenn die Datei keinen enthält. Übertragen Sie die benötigten Einstellungen vorher in die Datei. Modelle sind die Ausnahme: Was Sie dort weglassen, behält seinen Wert.
 </Warning>
 
 `first_admin` wird ignoriert, sobald es Benutzer gibt.
@@ -172,6 +182,7 @@ Alle folgenden Felder stehen unter `settings`. Lassen Sie weg, was Sie auf den E
 | `interactive_ui.providers` | Liste von Anbietern. |
 | `interactive_ui.models` | Liste von Modellen. |
 | `images.enabled` | `true` oder `false`. Schaltet die Bilder-Seite ein oder aus. |
+| `images.allowed_teams` | Liste der Teams, die die Bilder-Seite nutzen dürfen. `null` bedeutet alle, `[]` niemand. |
 | `provider_routing.selector_enabled` | `true` oder `false`. |
 | `provider_routing.allowed_providers` | Eine Liste vorgelagerter Anbieter für `OPENROUTER`, `CORTECS` oder beide. |
 
@@ -223,9 +234,157 @@ providers:
         capabilities: [TOOLS, REASONING]
 ```
 
+## Anmeldeanbieter
+
+Jeder Eintrag unter `sign_in` beginnt mit der Kennung des Anmeldeanbieters: bis zu 50 Kleinbuchstaben, Ziffern oder `-`. Sie ist Teil der Weiterleitungs-URL, die Sie beim Anbieter hinterlegen: `https://your-host/api/v1/auth/oauth/<identifier>/callback`.
+
+Die Schlüssel `google` und `discord` benötigen nur `client_id` und `client_secret`.
+
+```yaml
+version: 1
+sign_in:
+  google:
+    client_id: { env: GOOGLE_CLIENT_ID }
+    client_secret: { env: GOOGLE_CLIENT_SECRET }
+  company:
+    name: Acme Login
+    endpoints: { issuer_url: https://login.example.com }
+    client_id: oxidechat
+    client_secret: { file: /run/secrets/sso_secret }
+```
+
+| Feld | Wert |
+| --- | --- |
+| `client_id`, `client_secret` | Pflicht. Die Werte, die der Anbieter für Ihre App anzeigt. |
+| `endpoints` | Pflicht, außer bei `google` und `discord`. Entweder `issuer_url` oder alle drei: `authorization_url`, `token_url` und `userinfo_url`. |
+| `name` | Text auf der Anmeldeschaltfläche. Standard ist der Schlüssel. |
+| `icon` | `google` oder `discord`. Andere erhalten ein neutrales Symbol. |
+| `scopes` | Liste der Scopes. Standard sind `openid`, `email` und `profile`. |
+| `claim_mapping` | Felder des Benutzerprofils, die von OpenID Connect abweichen: `subject`, `email`, `email_verified`, `name`, `avatar` und `groups`. |
+| `trust_email` | `true` behandelt die E-Mail-Adresse als bestätigt, wenn der Anbieter dazu nichts angibt. Standard ist `false`. |
+| `allow_registration` | Ob Personen ohne Konto bei der Anmeldung eines erhalten. Standard ist `true`. |
+| `enabled` | Standard ist `true`. |
+
+Erreicht der Server den Aussteller beim Start nicht, startet er trotzdem. Bereits bekannte Adressen bleiben in Verwendung. Ein neuer Anmeldeanbieter wird beim nächsten Start hinzugefügt, bei dem der Aussteller erreichbar ist.
+
+Was die einzelnen Optionen bewirken, steht unter [Anmeldeanbieter](/oxidechat/de/admin/sign-in-providers).
+
+## Rollen
+
+| Feld | Wert |
+| --- | --- |
+| `permissions` | Pflicht. Liste von Berechtigungen, etwa `admin.users.view`. Alle finden Sie unter **Einstellungen → Rollen**. |
+| `name` | Standard ist der Schlüssel. |
+
+```yaml
+version: 1
+roles:
+  support:
+    name: Support
+    permissions: [admin.users.view, admin.teams.view]
+```
+
+Der Server startet nicht, wenn nach der Änderung niemand mehr Rollen verwalten könnte. Siehe [Rollen und Berechtigungen](/oxidechat/de/admin/roles).
+
+## Teams
+
+Ein Team gibt seinen Mitgliedern Zugriff auf Modelle. Die Mitglieder fügen Sie auf den Einstellungsseiten oder über [SCIM](/oxidechat/de/admin/scim) hinzu.
+
+| Feld | Wert |
+| --- | --- |
+| `name` | Standard ist der Schlüssel. |
+| `description` | Ein kurzer Text. |
+| `all_models` | `true` erlaubt jedes Modell, auch künftige. |
+| `providers` | Liste von Anbietern. Das Team darf alle ihre Modelle verwenden. |
+| `models` | Liste einzelner Modelle. |
+| `default_model` | Das Modell neuer Chats. |
+| `provider_routing` | `selector_enabled` und `allowed_providers`, falls sie von der allgemeinen Einstellung abweichen. |
+
+```yaml
+version: 1
+teams:
+  engineering:
+    name: Engineering
+    providers: [openai]
+    default_model: openai/gpt-5
+```
+
+Ein Team, das über SCIM kommt, behält den Namen aus dem Identitätsanbieter. Siehe [Teams](/oxidechat/de/admin/teams).
+
+## Budgets
+
+| Feld | Wert |
+| --- | --- |
+| `amount` | Pflicht. Die Obergrenze in USD mit bis zu vier Nachkommastellen. |
+| `name` | Standard ist der Schlüssel. |
+| `description` | Ein kurzer Text. |
+| `kind` | `pooled` (Standard) oder `per_user`. |
+| `interval` | `daily`, `weekly`, `monthly` (Standard) oder `total`. |
+| `reset_strategy` | `calendar` (Standard), `rolling` oder `anchored`. |
+| `on_exceed` | `block` (Standard), `warn` oder `allow`. |
+| `enabled` | Standard ist `true`. |
+| `teams` | Liste der Teams, für die das Budget gilt. |
+
+```yaml
+version: 1
+budgets:
+  engineering:
+    amount: 500
+    interval: monthly
+    teams: [engineering]
+```
+
+Ein Team hat höchstens ein Budget jeder Art. Hat ein Team bereits eines von den Einstellungsseiten, ersetzt das Budget aus der Datei es. Einzelnen Benutzern weisen Sie ein Budget auf den Einstellungsseiten zu. Was die Werte bedeuten, steht unter [Budgets](/oxidechat/de/admin/budgets).
+
+## Modelle
+
+Modelle stammen von den Anbietern. Unter `models` ändern Sie einzelne davon. Der Schlüssel ist der [Name des Modells](#modell-oder-anbieter-angeben), etwa `openai/gpt-5`. Was Sie weglassen, bleibt auf den Einstellungsseiten bearbeitbar.
+
+| Feld | Wert |
+| --- | --- |
+| `enabled` | `false` blendet das Modell für Benutzer aus. |
+| `name` | Name, den Benutzer sehen, bis zu 100 Zeichen. |
+| `description` | Beschreibung, die Benutzer sehen, als Markdown. |
+| `system_prompt` | Anweisungen für jeden Chat mit dem Modell. |
+| `parameters` | Standardwerte für Anfragen: `temperature`, `max_tokens`, `top_p`, `top_k`, `frequency_penalty`, `presence_penalty`, `seed`, `stop`, `logprobs`, `top_logprobs`, `parallel_tool_calls`, `reasoning_effort` und `reasoning_budget_tokens`. |
+| `price` | Ihr eigener Preis, in USD pro Million Tokens. |
+
+```yaml
+version: 1
+models:
+  openai/gpt-5:
+    name: GPT-5
+    system_prompt: Antworte kurz.
+    parameters: { reasoning_effort: low }
+    price: { input: 1.25, output: 10, cache_read: 0.125 }
+```
+
+Ein leerer Wert stellt den üblichen wieder her: `description: ""`, `system_prompt: ""`, `parameters: {}` oder `price: {}`.
+
+### Preise
+
+- `input`, `output`, `cache_read`, `cache_write`, `reasoning`, `input_audio` und `output_audio` sind Preise pro Million Tokens. Preise pro Einheit sind `per_request`, `per_page`, `per_search`, `per_character`, `per_audio_second` und `per_video_second`.
+- Was Sie weglassen, behält den Katalogpreis. Gibt es keinen Katalogpreis, geben Sie `input` und `output` an. Andernfalls zählt der Preis nicht, und das Protokoll weist darauf hin.
+- `tiers` legt Preise für lange Prompts fest, `service_tiers` für Service-Stufen und `windows` für bestimmte Zeiten. Wie sie funktionieren, steht unter [Modellpreise](/oxidechat/de/admin/model-pricing).
+
+```yaml
+version: 1
+models:
+  openai/gpt-5:
+    price:
+      input: 1.25
+      output: 10
+      tiers:
+        - { min_context_tokens: 200000, input: 2.5, output: 15 }
+      service_tiers:
+        flex: { input: 0.6, output: 5 }
+      windows:
+        - { start: "22:00", end: "06:00", timezone: Europe/Berlin, multiplier: 0.5 }
+```
+
 ## Vollständiges Beispiel
 
-<Accordion title="Eine Datei mit allen Einstellungen">
+<Accordion title="Eine Datei mit allen Abschnitten">
 
 ```yaml
 version: 1
@@ -263,7 +422,9 @@ settings:
     all_models: false
     providers: [openai]
     models: [internal/llama]
-  images: { enabled: true }
+  images:
+    enabled: true
+    allowed_teams: [design]
   provider_routing:
     selector_enabled: true
     allowed_providers:
@@ -294,6 +455,51 @@ providers:
         capabilities: [TOOLS]
       - id: embed
         capabilities: [EMBEDDINGS]
+
+sign_in:
+  google:
+    client_id: { env: GOOGLE_CLIENT_ID }
+    client_secret: { env: GOOGLE_CLIENT_SECRET }
+  company:
+    name: Acme Login
+    endpoints: { issuer_url: https://login.example.com }
+    client_id: oxidechat
+    client_secret: { file: /run/secrets/sso_secret }
+    allow_registration: false
+
+roles:
+  support:
+    name: Support
+    permissions: [admin.users.view, admin.teams.view]
+
+teams:
+  engineering:
+    name: Engineering
+    providers: [openai, internal]
+    default_model: openai/gpt-5
+  design:
+    name: Design
+    models: [openai/gpt-5-mini]
+
+budgets:
+  engineering:
+    amount: 500
+    interval: monthly
+    teams: [engineering]
+  design:
+    amount: 20
+    kind: per_user
+    interval: weekly
+    on_exceed: warn
+    teams: [design]
+
+models:
+  openai/gpt-5:
+    system_prompt: Antworte kurz.
+    parameters: { reasoning_effort: low }
+  internal/llama:
+    name: Llama
+    price: { input: 0.2, output: 0.6 }
 ```
 
 </Accordion>

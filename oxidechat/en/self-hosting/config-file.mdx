@@ -1,11 +1,11 @@
 ---
 title: "Configuration file"
-description: "Set up providers, general settings and the first administrator from a YAML or JSON file, and check the file before you use it."
+description: "Set up providers, sign-in, teams, budgets, models and general settings from a YAML or JSON file, and check the file before you use it."
 ---
 
 You can keep the setup of OxideChat in a file instead of the settings pages. The server applies the file at every start. What the file sets is read-only in the settings pages, so the file stays the only place where it changes.
 
-The file covers the general settings, AI providers and the first administrator. Set up everything else, such as teams, roles and budgets, in the settings pages.
+The file covers the first administrator, the general settings, AI providers, sign-in providers, roles, teams, budgets and models. Set up everything else, such as guardrails, tools and knowledge bases, in the settings pages. Users are not part of the file either: you give them roles, teams and their own budgets in the settings pages.
 
 ## Create the file
 
@@ -77,7 +77,7 @@ Write a reference instead of the secret:
 | `{ file: /run/secrets/openai_key }` | A file, such as a Docker secret. Line breaks at its end are ignored. |
 | `sk-...` | The file itself. This works, but the check warns about it. |
 
-References work for the fields of `first_admin` and, in a provider, for `base_url`, `api_key`, `extra_headers` and the fields of `aws`.
+References work for the fields of `first_admin` and, in a provider, for `base_url`, `api_key`, `extra_headers` and the fields of `aws`. In a sign-in provider they work for `client_id`, `client_secret` and the addresses under `endpoints`.
 
 If a variable or file is missing, the server does not start.
 
@@ -121,9 +121,16 @@ docker compose run --rm --no-deps -T oxidechat ./oxidechat config schema > confi
 
 ## What is read-only
 
-- Settings and providers from the file show the badge **Configuration file** and cannot be changed there. The API refuses the change as well.
-- Only the fields you write in the file are locked. All others stay editable.
-- For a provider from the file, you can still click **Test connection** and **Sync models**, and connect its billing.
+What comes from the file shows the badge **Configuration file** and cannot be changed in the settings pages. The API refuses the change as well.
+
+| Entry | What you can still change |
+| --- | --- |
+| General settings | Every setting the file leaves out. |
+| Models | Everything the file leaves out, and the icon. `parameters` and `price` are each locked as a whole. |
+| Providers | Nothing, but you can click **Test connection** and **Sync models**, and connect the billing. |
+| Teams | The members, the budget if the file sets none, and the limits for the API. |
+| Budgets | The users they are assigned to. |
+| Sign-in providers, roles | Nothing. You can still give the roles to users. |
 
 ## Change or remove entries
 
@@ -131,17 +138,20 @@ docker compose run --rm --no-deps -T oxidechat ./oxidechat config schema > confi
 | --- | --- |
 | Change a value | The new value applies. |
 | Remove a setting | It keeps its value and is editable in the settings pages again. |
-| Remove a provider | It is turned off, not deleted, and is editable again. |
+| Remove a provider, sign-in provider or budget | It is turned off, not deleted, and is editable again. |
+| Remove a role, team or model | It keeps its values and is editable again. |
 | Change a provider's `name` | It stays the same provider, but its models get new IDs at the next sync. |
 | Change a provider's key in the file | If the `name` stays the same, it stays the same provider. Otherwise a new provider is created and the old one is turned off. |
-| Remove `OXIDECHAT_CONFIG` | Everything keeps its value and is editable again. No provider is turned off. |
+| Change the key of a role, team or budget | If the `name` stays the same, it stays the same entry. Otherwise a new one is created and the old one is treated as removed. |
+| Change the key of a sign-in provider | A new sign-in provider is created and the old one is turned off. The key is part of the redirect URL. |
+| Remove `OXIDECHAT_CONFIG` | Everything keeps its value and is editable again. Nothing is turned off. |
 
 ## Use a file with an existing installation
 
-Give a provider in the file the same `name` as the one in the settings pages. Upper and lower case do not matter. The file then takes over that provider with its models, prices and usage.
+Give a provider in the file the same `name` as the one in the settings pages. Upper and lower case do not matter. The file then takes over that provider with its models, prices and usage. Roles, teams and budgets work the same way. A sign-in provider is recognised by its identifier, which is the key in the file.
 
 <Warning>
-The file replaces all connection settings of the provider. What you leave out goes back to its default, and a stored API key is removed if the file has none. Copy the settings you need into the file first.
+The file replaces everything it can set for a provider, sign-in provider, role, team or budget. What you leave out goes back to its default, and a stored API key is removed if the file has none. Copy the settings you need into the file first. Models are the exception: what you leave out keeps its value.
 </Warning>
 
 `first_admin` is ignored once there are users.
@@ -172,6 +182,7 @@ Everything below goes under `settings`. Leave out what you want to manage in the
 | `interactive_ui.providers` | List of providers. |
 | `interactive_ui.models` | List of models. |
 | `images.enabled` | `true` or `false`. Turns the Images page on or off. |
+| `images.allowed_teams` | List of teams that may use the Images page. `null` means everyone, `[]` no one. |
 | `provider_routing.selector_enabled` | `true` or `false`. |
 | `provider_routing.allowed_providers` | A list of upstream providers for `OPENROUTER`, `CORTECS` or both. |
 
@@ -223,9 +234,157 @@ providers:
         capabilities: [TOOLS, REASONING]
 ```
 
+## Sign-in providers
+
+Each entry under `sign_in` starts with the identifier of the sign-in provider: up to 50 lowercase letters, digits or `-`. It is part of the redirect URL that you register at the provider: `https://your-host/api/v1/auth/oauth/<identifier>/callback`.
+
+The keys `google` and `discord` only need `client_id` and `client_secret`.
+
+```yaml
+version: 1
+sign_in:
+  google:
+    client_id: { env: GOOGLE_CLIENT_ID }
+    client_secret: { env: GOOGLE_CLIENT_SECRET }
+  company:
+    name: Acme Login
+    endpoints: { issuer_url: https://login.example.com }
+    client_id: oxidechat
+    client_secret: { file: /run/secrets/sso_secret }
+```
+
+| Field | Value |
+| --- | --- |
+| `client_id`, `client_secret` | Required. The values the provider shows for your app. |
+| `endpoints` | Required, except for `google` and `discord`. Either `issuer_url`, or all of `authorization_url`, `token_url` and `userinfo_url`. |
+| `name` | Text on the login button. Defaults to the key. |
+| `icon` | `google` or `discord`. Others get a neutral icon. |
+| `scopes` | List of scopes. Defaults to `openid`, `email` and `profile`. |
+| `claim_mapping` | Fields of the user profile that differ from OpenID Connect: `subject`, `email`, `email_verified`, `name`, `avatar` and `groups`. |
+| `trust_email` | `true` treats the email address as verified when the provider does not say. Defaults to `false`. |
+| `allow_registration` | Whether people without an account get one when they sign in. Defaults to `true`. |
+| `enabled` | Defaults to `true`. |
+
+If the server cannot reach the issuer at startup, it still starts. The addresses it already knows stay in use. A new sign-in provider is added at the next start that reaches the issuer.
+
+See [Sign-in providers](/oxidechat/en/admin/sign-in-providers) for what each option does.
+
+## Roles
+
+| Field | Value |
+| --- | --- |
+| `permissions` | Required. List of permissions, such as `admin.users.view`. **Settings → Roles** shows them all. |
+| `name` | Defaults to the key. |
+
+```yaml
+version: 1
+roles:
+  support:
+    name: Support
+    permissions: [admin.users.view, admin.teams.view]
+```
+
+The server does not start if nobody could manage roles after the change. See [Roles and permissions](/oxidechat/en/admin/roles).
+
+## Teams
+
+A team gives its members access to models. You add the members in the settings pages or through [SCIM](/oxidechat/en/admin/scim).
+
+| Field | Value |
+| --- | --- |
+| `name` | Defaults to the key. |
+| `description` | A short text. |
+| `all_models` | `true` allows every model, also future ones. |
+| `providers` | List of providers. The team may use all of their models. |
+| `models` | List of single models. |
+| `default_model` | The model of new chats. |
+| `provider_routing` | `selector_enabled` and `allowed_providers`, if they differ from the general setting. |
+
+```yaml
+version: 1
+teams:
+  engineering:
+    name: Engineering
+    providers: [openai]
+    default_model: openai/gpt-5
+```
+
+A team that comes through SCIM keeps the name from the identity provider. See [Teams](/oxidechat/en/admin/teams).
+
+## Budgets
+
+| Field | Value |
+| --- | --- |
+| `amount` | Required. The limit in USD, with up to four decimal places. |
+| `name` | Defaults to the key. |
+| `description` | A short text. |
+| `kind` | `pooled` (default) or `per_user`. |
+| `interval` | `daily`, `weekly`, `monthly` (default) or `total`. |
+| `reset_strategy` | `calendar` (default), `rolling` or `anchored`. |
+| `on_exceed` | `block` (default), `warn` or `allow`. |
+| `enabled` | Defaults to `true`. |
+| `teams` | List of teams the budget applies to. |
+
+```yaml
+version: 1
+budgets:
+  engineering:
+    amount: 500
+    interval: monthly
+    teams: [engineering]
+```
+
+A team has at most one budget of each kind. If a team already has one from the settings pages, the budget from the file replaces it. You assign a budget to single users in the settings pages. See [Budgets](/oxidechat/en/admin/budgets) for what the values mean.
+
+## Models
+
+Models come from the providers. Under `models` you change single ones. The key is the [name of the model](#name-a-model-or-provider), such as `openai/gpt-5`. What you leave out stays editable in the settings pages.
+
+| Field | Value |
+| --- | --- |
+| `enabled` | `false` hides the model from users. |
+| `name` | Name shown to users, up to 100 characters. |
+| `description` | Description shown to users, as Markdown. |
+| `system_prompt` | Instructions for every chat with the model. |
+| `parameters` | Default values for requests: `temperature`, `max_tokens`, `top_p`, `top_k`, `frequency_penalty`, `presence_penalty`, `seed`, `stop`, `logprobs`, `top_logprobs`, `parallel_tool_calls`, `reasoning_effort` and `reasoning_budget_tokens`. |
+| `price` | Your own price, in USD per million tokens. |
+
+```yaml
+version: 1
+models:
+  openai/gpt-5:
+    name: GPT-5
+    system_prompt: Answer briefly.
+    parameters: { reasoning_effort: low }
+    price: { input: 1.25, output: 10, cache_read: 0.125 }
+```
+
+An empty value goes back to the usual one: `description: ""`, `system_prompt: ""`, `parameters: {}` or `price: {}`.
+
+### Prices
+
+- `input`, `output`, `cache_read`, `cache_write`, `reasoning`, `input_audio` and `output_audio` are prices per million tokens. Prices per unit are `per_request`, `per_page`, `per_search`, `per_character`, `per_audio_second` and `per_video_second`.
+- What you leave out keeps the catalog price. If there is no catalog price, enter both `input` and `output`. Otherwise the price does not count and the log says so.
+- `tiers` sets prices for long prompts, `service_tiers` for service tiers and `windows` for certain times. See [Model pricing](/oxidechat/en/admin/model-pricing) for how they work.
+
+```yaml
+version: 1
+models:
+  openai/gpt-5:
+    price:
+      input: 1.25
+      output: 10
+      tiers:
+        - { min_context_tokens: 200000, input: 2.5, output: 15 }
+      service_tiers:
+        flex: { input: 0.6, output: 5 }
+      windows:
+        - { start: "22:00", end: "06:00", timezone: Europe/Berlin, multiplier: 0.5 }
+```
+
 ## Full example
 
-<Accordion title="A file with every setting">
+<Accordion title="A file with every section">
 
 ```yaml
 version: 1
@@ -263,7 +422,9 @@ settings:
     all_models: false
     providers: [openai]
     models: [internal/llama]
-  images: { enabled: true }
+  images:
+    enabled: true
+    allowed_teams: [design]
   provider_routing:
     selector_enabled: true
     allowed_providers:
@@ -294,6 +455,51 @@ providers:
         capabilities: [TOOLS]
       - id: embed
         capabilities: [EMBEDDINGS]
+
+sign_in:
+  google:
+    client_id: { env: GOOGLE_CLIENT_ID }
+    client_secret: { env: GOOGLE_CLIENT_SECRET }
+  company:
+    name: Acme Login
+    endpoints: { issuer_url: https://login.example.com }
+    client_id: oxidechat
+    client_secret: { file: /run/secrets/sso_secret }
+    allow_registration: false
+
+roles:
+  support:
+    name: Support
+    permissions: [admin.users.view, admin.teams.view]
+
+teams:
+  engineering:
+    name: Engineering
+    providers: [openai, internal]
+    default_model: openai/gpt-5
+  design:
+    name: Design
+    models: [openai/gpt-5-mini]
+
+budgets:
+  engineering:
+    amount: 500
+    interval: monthly
+    teams: [engineering]
+  design:
+    amount: 20
+    kind: per_user
+    interval: weekly
+    on_exceed: warn
+    teams: [design]
+
+models:
+  openai/gpt-5:
+    system_prompt: Answer briefly.
+    parameters: { reasoning_effort: low }
+  internal/llama:
+    name: Llama
+    price: { input: 0.2, output: 0.6 }
 ```
 
 </Accordion>
