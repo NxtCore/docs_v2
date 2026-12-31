@@ -1,11 +1,11 @@
 ---
 title: "Configuration file"
-description: "Set up providers, sign-in, teams, budgets, models, the API gateway and general settings from a YAML or JSON file, and check the file before you use it."
+description: "Set up providers, sign-in, teams, budgets, models, the API gateway, tools and general settings from a YAML or JSON file, and check the file before you use it."
 ---
 
 You can keep the setup of OxideChat in a file instead of the settings pages. The server applies the file at every start. What the file sets is read-only in the settings pages, so the file stays the only place where it changes.
 
-The file covers the first administrator, the general settings, AI providers, sign-in providers, roles, teams, budgets, models and the API gateway. Set up everything else, such as guardrails, tools and knowledge bases, in the settings pages. Users and API keys are not part of the file either: you give them roles, teams and their own budgets in the settings pages.
+The file covers the first administrator, the general settings, AI providers, sign-in providers, roles, teams, budgets, models, the API gateway, tools and MCP servers. Set up everything else, such as guardrails, presets and knowledge bases, in the settings pages. Users and API keys are not part of the file either: you give them roles, teams and their own budgets in the settings pages.
 
 ## Create the file
 
@@ -77,7 +77,7 @@ Write a reference instead of the secret:
 | `{ file: /run/secrets/openai_key }` | A file, such as a Docker secret. Line breaks at its end are ignored. |
 | `sk-...` | The file itself. This works, but the check warns about it. |
 
-References work for the fields of `first_admin` and, in a provider, for `base_url`, `api_key`, `extra_headers` and the fields of `aws`. In a sign-in provider they work for `client_id`, `client_secret` and the addresses under `endpoints`.
+References work for the fields of `first_admin` and, in a provider, for `base_url`, `api_key`, `extra_headers` and the fields of `aws`. In a sign-in provider they work for `client_id`, `client_secret` and the addresses under `endpoints`. For tools they work for the `api_key` of the web search and for `url` and `headers` of an HTTP tool, and in an MCP server for `url`, `headers`, `client_id` and `client_secret`.
 
 If a variable or file is missing, the server does not start.
 
@@ -131,6 +131,8 @@ What comes from the file shows the badge **Configuration file** and cannot be ch
 | Teams | The members, the budget if the file sets none, and the limits for the API if the team has no `gateway` in the file. |
 | Budgets | The users they are assigned to. |
 | Gateway models, aliases | Nothing, but you can duplicate a gateway model. |
+| Tools | Nothing, but you can test them. |
+| MCP servers | Which of their tools are on. You can also click **Test & discover tools** and **Check health**. |
 | Sign-in providers, roles | Nothing. You can still give the roles to users. |
 
 ## Change or remove entries
@@ -139,20 +141,20 @@ What comes from the file shows the badge **Configuration file** and cannot be ch
 | --- | --- |
 | Change a value | The new value applies. |
 | Remove a setting | It keeps its value and is editable in the settings pages again. |
-| Remove a provider, sign-in provider, budget or gateway model | It is turned off, not deleted, and is editable again. |
+| Remove a provider, sign-in provider, budget, gateway model, tool or MCP server | It is turned off, not deleted, and is editable again. |
 | Remove a role, team, model, alias or the `gateway` of a team | It keeps its values and is editable again. |
 | Change a provider's `name` | It stays the same provider, but its models get new IDs at the next sync. |
 | Change a provider's key in the file | If the `name` stays the same, it stays the same provider. Otherwise a new provider is created and the old one is turned off. |
-| Change the key of a role, team, budget or gateway model | If the `name` stays the same, it stays the same entry. Otherwise a new one is created and the old one is treated as removed. |
+| Change the key of a role, team, budget, gateway model, HTTP tool or MCP server | If the `name` stays the same, it stays the same entry. Otherwise a new one is created and the old one is treated as removed. |
 | Change the key of a sign-in provider | A new sign-in provider is created and the old one is turned off. The key is part of the redirect URL. |
 | Remove `OXIDECHAT_CONFIG` | Everything keeps its value and is editable again. Nothing is turned off. |
 
 ## Use a file with an existing installation
 
-Give a provider in the file the same `name` as the one in the settings pages. Upper and lower case do not matter. The file then takes over that provider with its models, prices and usage. Roles, teams, budgets and gateway models work the same way. A sign-in provider is recognised by its identifier, which is the key in the file.
+Give a provider in the file the same `name` as the one in the settings pages. Upper and lower case do not matter. The file then takes over that provider with its models, prices and usage. Roles, teams, budgets, gateway models, HTTP tools and MCP servers work the same way. Built-in tools are always taken over. A sign-in provider is recognised by its identifier, which is the key in the file.
 
 <Warning>
-The file replaces everything it can set for a provider, sign-in provider, role, team, budget or gateway model. What you leave out goes back to its default, and a stored API key is removed if the file has none. Copy the settings you need into the file first. Models are the exception: what you leave out keeps its value. So do the API limits of a team without `gateway`.
+The file replaces everything it can set for a provider, sign-in provider, role, team, budget, gateway model, tool or MCP server. What you leave out goes back to its default, and a stored API key is removed if the file has none. Copy the settings you need into the file first. Models are the exception: what you leave out keeps its value. So do the API limits of a team without `gateway`.
 </Warning>
 
 `first_admin` is ignored once there are users.
@@ -461,6 +463,112 @@ Each entry under `aliases` is another name for a single model. If the name alrea
 
 Names and aliases must differ from each other. Upper and lower case do not matter. See [Gateway models and fallback](/oxidechat/en/gateway/gateway-models).
 
+## Tools
+
+Under `tools` you set up what chat models can call. See [Tools](/oxidechat/en/admin/tools) for what each tool does.
+
+```yaml
+version: 1
+tools:
+  web_search:
+    provider: exa
+    api_key: { env: EXA_API_KEY }
+  image_generation: { model: openai/gpt-image-1 }
+  subagents: {}
+  knowledge_search: { enabled: false }
+```
+
+### Built-in tools
+
+| Tool | Fields |
+| --- | --- |
+| `web_search` | `provider` (`staan`, `exa` or `tavily`) and `api_key` are required while the tool is on. `region` (`global` or `eu`) is only for Exa. |
+| `image_generation` | `model` is required while the tool is on. It is the [name of an image model](#name-a-model-or-provider). |
+| `subagents` | None. |
+| `knowledge_search` | None. It also turns knowledge search on for chats. |
+
+All of them also have `enabled`, which defaults to `true`, and `system_prompt` with instructions for the model. To switch a tool off and keep it off, write `enabled: false`.
+
+### HTTP tools
+
+Each entry under `tools.http` lets models call an API of your own.
+
+```yaml
+version: 1
+tools:
+  http:
+    weather:
+      display_name: Weather
+      description: The weather in a city
+      url: https://api.example.com/v1
+      headers: { Authorization: { env: WEATHER_TOKEN } }
+      functions:
+        - name: now
+          description: The weather now
+          entrypoint: /now?city={{input.city}}
+          input_schema:
+            type: object
+            properties: { city: { type: string } }
+            required: [city]
+        - name: stations
+          description: All weather stations
+          entrypoint: /stations
+```
+
+| Field | Value |
+| --- | --- |
+| `url` | Required. The address of the API. |
+| `functions` | Required. What the model can call. |
+| `name` | The name models call the tool by. Defaults to the key. |
+| `display_name` | Name shown to users. Defaults to `name`. |
+| `description` | What the tool does. It helps the model decide when to use it. |
+| `method` | `GET` (default), `POST`, `PUT`, `PATCH` or `DELETE`. |
+| `headers` | Headers sent with every request. |
+| `body_template` | The body of the request. Without it the server sends the input of the model as JSON. |
+| `system_prompt` | Instructions for the model. |
+| `enabled` | Defaults to `true`. |
+
+A function has these fields:
+
+| Field | Value |
+| --- | --- |
+| `name` | Required if the tool has more than one function. |
+| `description` | What the function does. |
+| `entrypoint` | A path that is added to `url`. It must stay on the same host. |
+| `input_schema` | JSON Schema of the values the model passes. Without it the function takes none. |
+
+`{{input.city}}` in `url`, `headers`, `body_template` or `entrypoint` stands for the value `city` the model passes. `{{settings.…}}` does not work in the file: write the value itself or a reference.
+
+Names of tools and functions may only contain letters, digits, `_` and `-`.
+
+## MCP servers
+
+Each entry under `mcp_servers` gives all users the tools of an MCP server. See [MCP servers](/oxidechat/en/admin/mcp-servers).
+
+```yaml
+version: 1
+mcp_servers:
+  docs:
+    name: Documentation
+    url: https://mcp.example.com/mcp
+    headers: { Authorization: { env: DOCS_MCP_TOKEN } }
+  tracker:
+    url: https://mcp.tracker.example.com/mcp
+    oauth: {}
+```
+
+| Field | Value |
+| --- | --- |
+| `url` | Required. The server must support Streamable HTTP. |
+| `name` | Name shown to users. Defaults to the key. |
+| `headers` | Headers sent with every request. A header with a token contains the whole value, such as `Bearer abc`. |
+| `oauth` | Users sign in to the server with their own accounts. `{}` is enough if OxideChat can register itself. Otherwise add `client_id`, `client_secret` and, if needed, a list of `scopes`. |
+| `enabled` | Defaults to `true`. |
+
+OxideChat asks the servers for their tools right after the start and tries again every five minutes. A server that does not answer does not stop the start.
+
+A server with `oauth` only shows its tools to a signed-in account. Connect yours, then click **Test & discover tools** under **Settings → Tools → Manage MCP servers**.
+
 ## Full example
 
 <Accordion title="A file with every section">
@@ -593,6 +701,35 @@ gateway:
         - { model: internal/llama }
   aliases:
     latest: openai/gpt-5
+
+tools:
+  web_search:
+    provider: exa
+    api_key: { env: EXA_API_KEY }
+    region: eu
+  image_generation: { model: openai/gpt-image-1 }
+  subagents: {}
+  knowledge_search: {}
+  http:
+    weather:
+      display_name: Weather
+      description: The weather in a city
+      url: https://api.example.com/v1/weather?city={{input.city}}
+      headers: { Authorization: { env: WEATHER_TOKEN } }
+      functions:
+        - input_schema:
+            type: object
+            properties: { city: { type: string } }
+            required: [city]
+
+mcp_servers:
+  docs:
+    name: Documentation
+    url: https://mcp.example.com/mcp
+    headers: { Authorization: { env: DOCS_MCP_TOKEN } }
+  tracker:
+    url: https://mcp.tracker.example.com/mcp
+    oauth: {}
 ```
 
 </Accordion>
