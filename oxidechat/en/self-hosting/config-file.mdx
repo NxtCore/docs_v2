@@ -604,7 +604,7 @@ presets:
 | `name` | Name shown to users. Defaults to the key. |
 | `description` | What the preset is for. |
 | `icon` | Address of an image. |
-| `teams` | The teams that can use the preset. Without it everyone can. |
+| `teams` | The teams that can use the preset. Without it everyone can. A preset none of whose teams exists is turned off, or not created. |
 | `system_prompt` | Instructions for the model. |
 | `prompt_visible` | Whether users can read the instructions. Defaults to `true`. |
 | `parameters` | The same fields as the `parameters` of a [model](#models). |
