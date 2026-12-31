@@ -1,11 +1,11 @@
 ---
 title: "Configuration file"
-description: "Set up providers, sign-in, teams, budgets, models and general settings from a YAML or JSON file, and check the file before you use it."
+description: "Set up providers, sign-in, teams, budgets, models, the API gateway and general settings from a YAML or JSON file, and check the file before you use it."
 ---
 
 You can keep the setup of OxideChat in a file instead of the settings pages. The server applies the file at every start. What the file sets is read-only in the settings pages, so the file stays the only place where it changes.
 
-The file covers the first administrator, the general settings, AI providers, sign-in providers, roles, teams, budgets and models. Set up everything else, such as guardrails, tools and knowledge bases, in the settings pages. Users are not part of the file either: you give them roles, teams and their own budgets in the settings pages.
+The file covers the first administrator, the general settings, AI providers, sign-in providers, roles, teams, budgets, models and the API gateway. Set up everything else, such as guardrails, tools and knowledge bases, in the settings pages. Users and API keys are not part of the file either: you give them roles, teams and their own budgets in the settings pages.
 
 ## Create the file
 
@@ -121,15 +121,16 @@ docker compose run --rm --no-deps -T oxidechat ./oxidechat config schema > confi
 
 ## What is read-only
 
-What comes from the file shows the badge **Configuration file** and cannot be changed in the settings pages. The API refuses the change as well.
+What comes from the file shows the badge **Configuration file** and cannot be changed in the settings and developer pages. The API refuses the change as well.
 
 | Entry | What you can still change |
 | --- | --- |
 | General settings | Every setting the file leaves out. |
 | Models | Everything the file leaves out, and the icon. `parameters` and `price` are each locked as a whole. |
 | Providers | Nothing, but you can click **Test connection** and **Sync models**, and connect the billing. |
-| Teams | The members, the budget if the file sets none, and the limits for the API. |
+| Teams | The members, the budget if the file sets none, and the limits for the API if the team has no `gateway` in the file. |
 | Budgets | The users they are assigned to. |
+| Gateway models, aliases | Nothing, but you can duplicate a gateway model. |
 | Sign-in providers, roles | Nothing. You can still give the roles to users. |
 
 ## Change or remove entries
@@ -138,20 +139,20 @@ What comes from the file shows the badge **Configuration file** and cannot be ch
 | --- | --- |
 | Change a value | The new value applies. |
 | Remove a setting | It keeps its value and is editable in the settings pages again. |
-| Remove a provider, sign-in provider or budget | It is turned off, not deleted, and is editable again. |
-| Remove a role, team or model | It keeps its values and is editable again. |
+| Remove a provider, sign-in provider, budget or gateway model | It is turned off, not deleted, and is editable again. |
+| Remove a role, team, model, alias or the `gateway` of a team | It keeps its values and is editable again. |
 | Change a provider's `name` | It stays the same provider, but its models get new IDs at the next sync. |
 | Change a provider's key in the file | If the `name` stays the same, it stays the same provider. Otherwise a new provider is created and the old one is turned off. |
-| Change the key of a role, team or budget | If the `name` stays the same, it stays the same entry. Otherwise a new one is created and the old one is treated as removed. |
+| Change the key of a role, team, budget or gateway model | If the `name` stays the same, it stays the same entry. Otherwise a new one is created and the old one is treated as removed. |
 | Change the key of a sign-in provider | A new sign-in provider is created and the old one is turned off. The key is part of the redirect URL. |
 | Remove `OXIDECHAT_CONFIG` | Everything keeps its value and is editable again. Nothing is turned off. |
 
 ## Use a file with an existing installation
 
-Give a provider in the file the same `name` as the one in the settings pages. Upper and lower case do not matter. The file then takes over that provider with its models, prices and usage. Roles, teams and budgets work the same way. A sign-in provider is recognised by its identifier, which is the key in the file.
+Give a provider in the file the same `name` as the one in the settings pages. Upper and lower case do not matter. The file then takes over that provider with its models, prices and usage. Roles, teams, budgets and gateway models work the same way. A sign-in provider is recognised by its identifier, which is the key in the file.
 
 <Warning>
-The file replaces everything it can set for a provider, sign-in provider, role, team or budget. What you leave out goes back to its default, and a stored API key is removed if the file has none. Copy the settings you need into the file first. Models are the exception: what you leave out keeps its value.
+The file replaces everything it can set for a provider, sign-in provider, role, team, budget or gateway model. What you leave out goes back to its default, and a stored API key is removed if the file has none. Copy the settings you need into the file first. Models are the exception: what you leave out keeps its value. So do the API limits of a team without `gateway`.
 </Warning>
 
 `first_admin` is ignored once there are users.
@@ -299,6 +300,7 @@ A team gives its members access to models. You add the members in the settings p
 | `models` | List of single models. |
 | `default_model` | The model of new chats. |
 | `provider_routing` | `selector_enabled` and `allowed_providers`, if they differ from the general setting. |
+| `gateway` | What the API keys of the team may do. See [API access of a team](#api-access-of-a-team). |
 
 ```yaml
 version: 1
@@ -310,6 +312,32 @@ teams:
 ```
 
 A team that comes through SCIM keeps the name from the identity provider. See [Teams](/oxidechat/en/admin/teams).
+
+### API access of a team
+
+The fields go under `gateway` of the team. They belong together: once `gateway` is there, the file sets all of them. Without it you set them under **Developer → Gateway controls**.
+
+| Field | Value |
+| --- | --- |
+| `enabled` | Whether the API keys of the team work. Defaults to `true`. |
+| `max_concurrent_requests` | How many requests all keys of the team may run at the same time. Without it there is no cap. |
+| `limits` | List of rate rules that all keys of the team share. |
+
+Each rule needs a `metric` (`requests` or `tokens`), a `capacity` and `refill_period_seconds`. `route_class` is `inference` (default) for requests that models answer, or `utility` for others, such as listing models. Utility rules only count requests.
+
+```yaml
+version: 1
+teams:
+  engineering:
+    providers: [openai]
+    gateway:
+      max_concurrent_requests: 10
+      limits:
+        - { metric: requests, capacity: 100, refill_period_seconds: 60 }
+        - { metric: tokens, capacity: 2000000, refill_period_seconds: 3600 }
+```
+
+See [Gateway controls](/oxidechat/en/gateway/admin-controls).
 
 ## Budgets
 
@@ -381,6 +409,57 @@ models:
       windows:
         - { start: "22:00", end: "06:00", timezone: Europe/Berlin, multiplier: 0.5 }
 ```
+
+## API gateway
+
+Under `gateway` you give API clients further model names. Users of the chat do not see them.
+
+```yaml
+version: 1
+gateway:
+  models:
+    fast:
+      aliases: [quick]
+      retries: 1
+      first_chunk_timeout_ms: 20000
+      targets:
+        - { model: openai/gpt-5-mini }
+        - { model: openrouter/anthropic/claude-haiku-4.5, priority: 1, weight: 2 }
+        - { model: internal/llama, priority: 1 }
+  aliases:
+    latest: openai/gpt-5
+```
+
+### Gateway models
+
+Each entry under `models` starts with a key of your choice. Its targets answer the requests.
+
+| Field | Value |
+| --- | --- |
+| `targets` | Required. 1 to 16 models, in the order they are asked. |
+| `name` | The model name clients send. Defaults to the key. |
+| `aliases` | Up to 16 further names. |
+| `retries` | 0 to 5. Defaults to 0. |
+| `first_chunk_timeout_ms` | 1000 to 600000 milliseconds. Without it there is no limit. |
+| `enabled` | Defaults to `true`. |
+
+A target has these fields:
+
+| Field | Value |
+| --- | --- |
+| `model` | Required. The [name of the model](#name-a-model-or-provider). |
+| `priority` | 0 to 1000. Lower ones are asked first, and targets with the same number share the requests. Defaults to one more than the target above. |
+| `weight` | 1 to 1000. The share of the requests among targets with the same `priority`. Defaults to 1. |
+
+All targets must be of the same type, such as chat. The server leaves out others and says so in the log.
+
+If a gateway model from the developer pages has one of the aliases as its name, the server does not start and the log names the entry. Rename or delete that gateway model first.
+
+### Aliases
+
+Each entry under `aliases` is another name for a single model. If the name already belongs to something in the developer pages, the file takes over an alias but not the name of a gateway model. The log then says that the alias is not used.
+
+Names and aliases must differ from each other. Upper and lower case do not matter. See [Gateway models and fallback](/oxidechat/en/gateway/gateway-models).
 
 ## Full example
 
@@ -477,6 +556,9 @@ teams:
     name: Engineering
     providers: [openai, internal]
     default_model: openai/gpt-5
+    gateway:
+      max_concurrent_requests: 10
+      limits: [{ metric: requests, capacity: 100, refill_period_seconds: 60 }]
   design:
     name: Design
     models: [openai/gpt-5-mini]
@@ -500,6 +582,17 @@ models:
   internal/llama:
     name: Llama
     price: { input: 0.2, output: 0.6 }
+
+gateway:
+  models:
+    fast:
+      aliases: [quick]
+      retries: 1
+      targets:
+        - { model: openai/gpt-5-mini }
+        - { model: internal/llama }
+  aliases:
+    latest: openai/gpt-5
 ```
 
 </Accordion>
