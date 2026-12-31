@@ -1345,6 +1345,31 @@
       "notes": "Every env var in a table: name, default, what it does. Must list every variable from coverage.mjs --env. GOOGLE_APPLICATION_CREDENTIALS and Application Default Credentials: how the server gets Google credentials for providers with Google Cloud credentials (attached service account, or a mounted key file)."
     },
     {
+      "slug": "self-hosting/config-file",
+      "group": "self-hosting",
+      "title": {
+        "en": "Configuration file",
+        "de": "Konfigurationsdatei"
+      },
+      "audience": "self-hoster",
+      "sources": [
+        "src/types/config_file/",
+        "docs/agents/config-file.md",
+        ".env.example",
+        "docker-compose.yml"
+      ],
+      "specs": [
+        "config-file.spec.ts"
+      ],
+      "permissions": [],
+      "env": [
+        "OXIDECHAT_CONFIG"
+      ],
+      "agents_md": [],
+      "ui": [],
+      "notes": "Setting up an installation from a YAML or JSON file: creating and mounting it, secrets as env or file references, the check command and its exit codes, what is read-only, what removing an entry does, moving an existing installation to a file, and a table of every field. The fields come from `oxidechat config schema`; run every complete example through `oxidechat config validate`."
+    },
+    {
       "slug": "self-hosting/reverse-proxy",
       "group": "self-hosting",
       "title": {

@@ -24,6 +24,14 @@ You configure the OxideChat server through environment variables. Put them in th
 
 At startup the server applies pending database migrations. It stops if they fail or take longer than 30 seconds.
 
+## Configuration file
+
+| Name | Default | What it does |
+| --- | --- | --- |
+| `OXIDECHAT_CONFIG` | none | Path of a YAML or JSON file that sets up providers, general settings and the first administrator. In Docker, the path inside the container. The server applies the file at every start and does not start if it has an error. |
+
+See [Configuration file](/oxidechat/en/self-hosting/config-file).
+
 ## Address and sign-in
 
 | Name | Default | What it does |

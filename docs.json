@@ -132,6 +132,7 @@
                     "pages": [
                       "oxidechat/en/self-hosting/docker",
                       "oxidechat/en/self-hosting/configuration",
+                      "oxidechat/en/self-hosting/config-file",
                       "oxidechat/en/self-hosting/reverse-proxy",
                       "oxidechat/en/self-hosting/backups"
                     ]
@@ -250,6 +251,7 @@
                     "pages": [
                       "oxidechat/de/self-hosting/docker",
                       "oxidechat/de/self-hosting/configuration",
+                      "oxidechat/de/self-hosting/config-file",
                       "oxidechat/de/self-hosting/reverse-proxy",
                       "oxidechat/de/self-hosting/backups"
                     ]

@@ -1,0 +1,317 @@
+---
+title: "Configuration file"
+description: "Set up providers, general settings and the first administrator from a YAML or JSON file, and check the file before you use it."
+---
+
+You can keep the setup of OxideChat in a file instead of the settings pages. The server applies the file at every start. What the file sets is read-only in the settings pages, so the file stays the only place where it changes.
+
+The file covers the general settings, AI providers and the first administrator. Set up everything else, such as teams, roles and budgets, in the settings pages.
+
+## Create the file
+
+<Steps>
+  <Step title="Write the file">
+    Create `config.yaml` next to your Docker Compose file. Only `version` is required.
+
+    ```yaml
+    version: 1
+    first_admin:
+      email: admin@example.com
+      username: admin
+      password: { env: ADMIN_PASSWORD }
+    settings:
+      language: en
+      registration: { enabled: false }
+      default_model: openai/gpt-5
+    providers:
+      openai:
+        kind: OPENAI
+        name: OpenAI
+        base_url: https://api.openai.com
+        api_key: { env: OPENAI_API_KEY }
+    ```
+  </Step>
+  <Step title="Mount it into the container">
+    In `docker-compose.yml`, add the file to the `volumes` of the `oxidechat` service. The user inside the container must be able to read it.
+
+    ```yaml
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+    ```
+  </Step>
+  <Step title="Set the variables">
+    Add the path inside the container and the secrets to `.env`.
+
+    ```bash
+    OXIDECHAT_CONFIG=/app/config.yaml
+    ADMIN_PASSWORD=...
+    OPENAI_API_KEY=...
+    ```
+  </Step>
+  <Step title="Check it">
+    ```bash
+    docker compose run --rm --no-deps -T oxidechat ./oxidechat config validate /app/config.yaml
+    ```
+
+    See [Check the file](#check-the-file).
+  </Step>
+  <Step title="Start OxideChat">
+    ```bash
+    docker compose up -d
+    docker compose logs oxidechat
+    ```
+
+    Lines that start with `[CONFIG]` show what was created, updated or disabled.
+  </Step>
+</Steps>
+
+After you change the file, run `docker compose restart oxidechat`. After you change `.env`, run `docker compose up -d`.
+
+## Keep secrets out of the file
+
+Write a reference instead of the secret:
+
+| Value | Read from |
+| --- | --- |
+| `{ env: OPENAI_API_KEY }` | An environment variable of the server. An empty variable counts as not set. |
+| `{ file: /run/secrets/openai_key }` | A file, such as a Docker secret. Line breaks at its end are ignored. |
+| `sk-...` | The file itself. This works, but the check warns about it. |
+
+References work for the fields of `first_admin` and, in a provider, for `base_url`, `api_key`, `extra_headers` and the fields of `aws`.
+
+If a variable or file is missing, the server does not start.
+
+## Check the file
+
+The check lists every problem at once, with its line and a suggested fix. It does not change anything and needs no database.
+
+```bash
+docker compose run --rm --no-deps -T oxidechat ./oxidechat config validate /app/config.yaml
+```
+
+```text
+/app/config.yaml:3:3: error[unknown_field]: settings.registraton: The field `registraton` does not exist here.
+  fix: Did you mean `registration`?
+```
+
+- **Errors** stop the server from starting.
+- **Warnings** do not. They point to something the check cannot know for certain, such as a provider that is not in the file.
+- A missing variable or secret file is only a warning here, because you can run the check on another machine. At startup it is an error.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The file is valid. It can have warnings. |
+| `1` | The file has errors. |
+| `2` | The file cannot be read, or the command is wrong. |
+
+To check the file against a newer release before you update, use the image of that release:
+
+```bash
+docker run --rm --env-file .env -v ./config.yaml:/app/config.yaml:ro \
+  ghcr.io/nxtcore/oxidechat:X.Y.Z ./oxidechat config validate /app/config.yaml
+```
+
+### Get suggestions in your editor
+
+This command prints a JSON Schema. Many editors use it to complete and check fields while you type.
+
+```bash
+docker compose run --rm --no-deps -T oxidechat ./oxidechat config schema > config.schema.json
+```
+
+## What is read-only
+
+- Settings and providers from the file show the badge **Configuration file** and cannot be changed there. The API refuses the change as well.
+- Only the fields you write in the file are locked. All others stay editable.
+- For a provider from the file, you can still click **Test connection** and **Sync models**, and connect its billing.
+
+## Change or remove entries
+
+| You | What happens at the next start |
+| --- | --- |
+| Change a value | The new value applies. |
+| Remove a setting | It keeps its value and is editable in the settings pages again. |
+| Remove a provider | It is turned off, not deleted, and is editable again. |
+| Change a provider's `name` | It stays the same provider, but its models get new IDs at the next sync. |
+| Change a provider's key in the file | If the `name` stays the same, it stays the same provider. Otherwise a new provider is created and the old one is turned off. |
+| Remove `OXIDECHAT_CONFIG` | Everything keeps its value and is editable again. No provider is turned off. |
+
+## Use a file with an existing installation
+
+Give a provider in the file the same `name` as the one in the settings pages. Upper and lower case do not matter. The file then takes over that provider with its models, prices and usage.
+
+<Warning>
+The file replaces all connection settings of the provider. What you leave out goes back to its default, and a stored API key is removed if the file has none. Copy the settings you need into the file first.
+</Warning>
+
+`first_admin` is ignored once there are users.
+
+## Settings
+
+Everything below goes under `settings`. Leave out what you want to manage in the settings pages. See [Configuration](/oxidechat/en/admin/configuration) for what each setting does.
+
+| Field | Value |
+| --- | --- |
+| `instance.name` | Up to 64 characters. `null` shows OxideChat. |
+| `instance.icon` | Path of a PNG, JPEG, GIF or WebP file that the server can read, such as `/app/icon.png`. `null` shows the default logo. |
+| `language` | `en` or `de`. |
+| `default_theme` | CSS variables in the groups `theme`, `light` and `dark`. |
+| `default_model` | A model. `null` sets none. |
+| `default_starters` | Up to 4 texts of up to 300 characters. `null` shows the built-in ones, `[]` none. |
+| `registration.enabled` | `true` or `false`. |
+| `storage.quota_mb` | Storage per user in MiB, at least 1. `null` means no limit. |
+| `attachments.native_pdf` | `true` or `false`. |
+| `temporary_chats.retention_hours` | 1 to 720. |
+| `title_generation.enabled` | `true` or `false`. |
+| `title_generation.model` | A model. `null` uses the chat's model. |
+| `subagents.max_concurrent` | 1 to 16. |
+| `subagents.max_per_turn` | 1 to 32. |
+| `subagents.default_model` | A model. `null` uses the chat's model. |
+| `subagents.generate_titles` | `true` or `false`. |
+| `interactive_ui.all_models` | `true` or `false`. |
+| `interactive_ui.providers` | List of providers. |
+| `interactive_ui.models` | List of models. |
+| `images.enabled` | `true` or `false`. Turns the Images page on or off. |
+| `provider_routing.selector_enabled` | `true` or `false`. |
+| `provider_routing.allowed_providers` | A list of upstream providers for `OPENROUTER`, `CORTECS` or both. |
+
+### Name a model or provider
+
+Write a model as the provider's key in the file, a slash and the model's ID: `openai/gpt-5`, or `openrouter/anthropic/claude-sonnet-4.5`. If a model in the provider's `models` list has an `alias`, use the alias.
+
+OxideChat syncs the models of every enabled provider right after the start. A model of a new provider is only known after that. Until then the setting is empty and the log says that the model is not known yet.
+
+## Providers
+
+Each entry under `providers` starts with a key of your choice: up to 64 lowercase letters, digits, `-` or `_`. See [Providers](/oxidechat/en/admin/providers) for what each option does.
+
+| Field | Value |
+| --- | --- |
+| `kind` | Required. `OPENAI`, `OPENAI_COMPAT`, `OPENROUTER`, `ANTHROPIC`, `GOOGLE`, `CORTECS`, `MISTRAL`, `BEDROCK` or `CUSTOM`. |
+| `base_url` | Required. An `http://` or `https://` address. |
+| `name` | Name shown to users. Defaults to the key. Must be unique, and `presets` is reserved. |
+| `api_key` | The API key. |
+| `extra_headers` | Headers sent with every request. |
+| `enabled` | Defaults to `true`. |
+| `models` | A fixed model list. Without it, OxideChat asks the provider. |
+| `protocols` | Further endpoints the provider serves, such as `embeddings` or `responses`. |
+| `chat_protocol` | `chat`, `responses` or `messages`, if it differs from the one of the `kind`. |
+| `paths` | Paths that differ from the usual ones, such as `/v1/responses: /openai/v1/responses`. |
+| `vendor` | Vendor whose prices apply, such as `amazon-bedrock`. |
+| `region` | `global`, `us`, `eu` or `apac`, for providers with regional prices. |
+| `google_auth` | `true` signs in with the server's Google Cloud credentials. Leave out `api_key`. |
+| `aws` | `region`, `access_key_id` and `secret_access_key`, for the kind `BEDROCK`. Replaces `api_key`. |
+| `reported_cost` | `unit` (`usd`, `currency` or `credits`) with `currency`, `usd_per_credit`, `source` and `scale`. |
+
+### Fixed model list
+
+Each entry needs an `id`. `alias`, `capabilities`, `input_modalities`, `output_modalities` and `chat_protocol` are optional.
+
+```yaml
+version: 1
+providers:
+  bedrock:
+    kind: BEDROCK
+    base_url: https://bedrock-runtime.eu-central-1.amazonaws.com
+    aws:
+      region: eu-central-1
+      access_key_id: { env: AWS_ACCESS_KEY_ID }
+      secret_access_key: { file: /run/secrets/aws_secret }
+    models:
+      - id: zai.glm-5
+        alias: glm-5
+        capabilities: [TOOLS, REASONING]
+```
+
+## Full example
+
+<Accordion title="A file with every setting">
+
+```yaml
+version: 1
+
+first_admin:
+  email: admin@example.com
+  username: admin
+  password: { env: ADMIN_PASSWORD }
+
+settings:
+  instance:
+    name: Acme Chat
+    icon: /app/icon.png
+  language: en
+  default_theme:
+    theme: { radius: 0.5rem }
+    light: { primary: "#0f7a4a" }
+    dark: { primary: "#34d399" }
+  default_model: openai/gpt-5
+  default_starters:
+    - Summarise this document
+  registration: { enabled: false }
+  storage: { quota_mb: 1024 }
+  attachments: { native_pdf: true }
+  temporary_chats: { retention_hours: 24 }
+  title_generation:
+    enabled: true
+    model: openai/gpt-5-mini
+  subagents:
+    max_concurrent: 4
+    max_per_turn: 8
+    default_model: null
+    generate_titles: false
+  interactive_ui:
+    all_models: false
+    providers: [openai]
+    models: [internal/llama]
+  images: { enabled: true }
+  provider_routing:
+    selector_enabled: true
+    allowed_providers:
+      OPENROUTER: [anthropic, google-vertex]
+
+providers:
+  openai:
+    kind: OPENAI
+    name: OpenAI
+    base_url: https://api.openai.com
+    api_key: { env: OPENAI_API_KEY }
+
+  openrouter:
+    kind: OPENROUTER
+    name: OpenRouter
+    base_url: https://openrouter.ai/api/v1
+    api_key: { env: OPENROUTER_API_KEY }
+
+  internal:
+    kind: OPENAI_COMPAT
+    name: Internal
+    base_url: { env: INTERNAL_LLM_URL }
+    api_key: { file: /run/secrets/llm_key }
+    extra_headers: { X-Team: chat }
+    protocols: [embeddings]
+    models:
+      - id: llama
+        capabilities: [TOOLS]
+      - id: embed
+        capabilities: [EMBEDDINGS]
+```
+
+</Accordion>
+
+## Good to know
+
+- A file with an error changes nothing: the server lists the problems and exits. With Docker Compose the container then restarts again and again. Run `docker compose logs oxidechat` to see why.
+- JSON works as well. The fields are the same.
+- The password of the first administrator needs 8 to 128 characters with an uppercase letter, a lowercase letter, a digit and a special character. Once the account exists, you can remove it from `.env`.
+- Several servers can start with the same file at the same time.
+- Changes made by the file are recorded in the audit log.
+- Back up the file with your `.env`. See [Backups](/oxidechat/en/self-hosting/backups).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Environment variables" href="/oxidechat/en/self-hosting/configuration">Look up every variable the server reads.</Card>
+  <Card title="Install with Docker" href="/oxidechat/en/self-hosting/docker">Run OxideChat with Docker Compose.</Card>
+  <Card title="Configuration" href="/oxidechat/en/admin/configuration">What the general settings do.</Card>
+  <Card title="Providers" href="/oxidechat/en/admin/providers">What the provider options do.</Card>
+</CardGroup>
