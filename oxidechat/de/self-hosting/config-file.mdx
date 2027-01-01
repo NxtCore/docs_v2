@@ -1,11 +1,11 @@
 ---
 title: "Konfigurationsdatei"
-description: "Richten Sie Anbieter, Anmeldung, Teams, Budgets, Modelle, das API-Gateway, Tools, Presets und allgemeine Einstellungen über eine YAML- oder JSON-Datei ein und prüfen Sie die Datei vor der Verwendung."
+description: "Richten Sie Anbieter, Anmeldung, Teams, Budgets, Modelle, das API-Gateway, Tools, Presets, Guardrails und allgemeine Einstellungen über eine YAML- oder JSON-Datei ein und prüfen Sie die Datei vor der Verwendung."
 ---
 
 Sie können die Einrichtung von OxideChat in einer Datei statt auf den Einstellungsseiten pflegen. Der Server wendet die Datei bei jedem Start an. Was die Datei festlegt, ist auf den Einstellungsseiten schreibgeschützt. So ändert es sich nur an einer Stelle: in der Datei.
 
-Die Datei umfasst den ersten Administrator, die allgemeinen Einstellungen, KI-Anbieter, Anmeldeanbieter, Rollen, Teams, Budgets, Modelle, das API-Gateway, Tools, MCP-Server, Presets und Arenen. Alles andere, etwa Guardrails und Wissensdatenbanken, richten Sie auf den Einstellungsseiten ein. Auch Benutzer und API-Schlüssel gehören nicht in die Datei: Rollen, Teams und eigene Budgets weisen Sie Benutzern auf den Einstellungsseiten zu.
+Die Datei umfasst den ersten Administrator, die allgemeinen Einstellungen, KI-Anbieter, Anmeldeanbieter, Rollen, Teams, Budgets, Modelle, das API-Gateway, Tools, MCP-Server, Presets, Arenen, Guardrails und Hinweise. Alles andere, etwa Wissensdatenbanken, richten Sie auf den Einstellungsseiten ein. Auch Benutzer und API-Schlüssel gehören nicht in die Datei: Rollen, Teams und eigene Budgets weisen Sie Benutzern auf den Einstellungsseiten zu.
 
 ## Datei erstellen
 
@@ -134,6 +134,8 @@ Was aus der Datei stammt, trägt das Abzeichen **Konfigurationsdatei** und läss
 | Tools | Nichts, Sie können sie aber testen. |
 | MCP-Server | Welche ihrer Tools eingeschaltet sind. Sie können auch auf **Werkzeuge testen & finden** und **Status prüfen** klicken. |
 | Presets, Arenen | Nichts, Sie können ein Preset aber duplizieren. |
+| Guardrails | Nichts, Sie können sie aber testen. |
+| Hinweise | Nichts. |
 | Anmeldeanbieter, Rollen | Nichts. Die Rollen können Sie weiterhin Benutzern geben. |
 
 ## Einträge ändern oder entfernen
@@ -142,21 +144,23 @@ Was aus der Datei stammt, trägt das Abzeichen **Konfigurationsdatei** und läss
 | --- | --- |
 | Wert ändern | Der neue Wert gilt. |
 | Einstellung entfernen | Sie behält ihren Wert und ist auf den Einstellungsseiten wieder bearbeitbar. |
-| Anbieter, Anmeldeanbieter, Budget, Gateway-Modell, Tool, MCP-Server, Preset oder Arena entfernen | Der Eintrag wird ausgeschaltet, nicht gelöscht, und ist wieder bearbeitbar. |
+| Anbieter, Anmeldeanbieter, Budget, Gateway-Modell, Tool, MCP-Server, Preset, Arena oder Guardrail entfernen | Der Eintrag wird ausgeschaltet, nicht gelöscht, und ist wieder bearbeitbar. |
+| Hinweis entfernen | Er endet und ist wieder bearbeitbar. |
 | Rolle, Team, Modell, Alias oder das `gateway` eines Teams entfernen | Der Eintrag behält seine Werte und ist wieder bearbeitbar. |
 | `name` eines Anbieters ändern | Es bleibt derselbe Anbieter, seine Modelle erhalten aber bei der nächsten Synchronisierung neue IDs. |
 | Schlüssel eines Anbieters in der Datei ändern | Bleibt der `name` gleich, bleibt es derselbe Anbieter. Andernfalls wird ein neuer Anbieter erstellt und der alte ausgeschaltet. |
-| Schlüssel einer Rolle, eines Teams, eines Budgets, eines Gateway-Modells, eines HTTP-Tools oder eines MCP-Servers ändern | Bleibt der `name` gleich, bleibt es derselbe Eintrag. Andernfalls wird ein neuer erstellt und der alte gilt als entfernt. |
+| Schlüssel einer Rolle, eines Teams, eines Budgets, eines Gateway-Modells, eines HTTP-Tools, eines MCP-Servers oder eines Guardrails ändern | Bleibt der `name` gleich, bleibt es derselbe Eintrag. Andernfalls wird ein neuer erstellt und der alte gilt als entfernt. |
 | Schlüssel eines Presets oder einer Arena ändern | Bleibt der `slug` gleich, bleibt es derselbe Eintrag. Andernfalls wird ein neuer erstellt und der alte ausgeschaltet. |
+| Schlüssel eines Hinweises ändern | Bleibt der `title` gleich, bleibt es derselbe Hinweis. Andernfalls wird ein neuer erstellt und der alte endet. |
 | Schlüssel eines Anmeldeanbieters ändern | Ein neuer Anmeldeanbieter wird erstellt und der alte ausgeschaltet. Der Schlüssel ist Teil der Weiterleitungs-URL. |
 | `OXIDECHAT_CONFIG` entfernen | Alles behält seinen Wert und ist wieder bearbeitbar. Nichts wird ausgeschaltet. |
 
 ## Eine Datei mit einer bestehenden Installation verwenden
 
-Geben Sie einem Anbieter in der Datei denselben `name` wie dem Anbieter auf den Einstellungsseiten. Groß- und Kleinschreibung spielen keine Rolle. Die Datei übernimmt dann diesen Anbieter mit seinen Modellen, Preisen und seiner Nutzung. Rollen, Teams, Budgets, Gateway-Modelle, HTTP-Tools und MCP-Server funktionieren genauso. Eingebaute Tools werden immer übernommen. Ein Anmeldeanbieter wird an seiner Kennung erkannt, also am Schlüssel in der Datei. Presets und Arenen werden an ihrem `slug` erkannt. Ein persönliches Preset übernimmt die Datei nie: Hat eines die ID bereits, startet der Server erst, wenn Sie eine der beiden IDs ändern.
+Geben Sie einem Anbieter in der Datei denselben `name` wie dem Anbieter auf den Einstellungsseiten. Groß- und Kleinschreibung spielen keine Rolle. Die Datei übernimmt dann diesen Anbieter mit seinen Modellen, Preisen und seiner Nutzung. Rollen, Teams, Budgets, Gateway-Modelle, HTTP-Tools, MCP-Server und Guardrails funktionieren genauso. Eingebaute Tools werden immer übernommen. Ein Anmeldeanbieter wird an seiner Kennung erkannt, also am Schlüssel in der Datei. Presets und Arenen werden an ihrem `slug` erkannt, Hinweise an ihrem `title`. Ein persönliches Preset übernimmt die Datei nie: Hat eines die ID bereits, startet der Server erst, wenn Sie eine der beiden IDs ändern.
 
 <Warning>
-Die Datei ersetzt alles, was sie bei einem Anbieter, einem Anmeldeanbieter, einer Rolle, einem Team, einem Budget, einem Gateway-Modell, einem Tool, einem MCP-Server, einem Preset oder einer Arena festlegen kann. Was Sie weglassen, fällt auf den Standard zurück, und ein gespeicherter API-Schlüssel wird entfernt, wenn die Datei keinen enthält. Übertragen Sie die benötigten Einstellungen vorher in die Datei. Modelle sind die Ausnahme: Was Sie dort weglassen, behält seinen Wert. Das gilt auch für die API-Limits eines Teams ohne `gateway`.
+Die Datei ersetzt alles, was sie bei einem Anbieter, einem Anmeldeanbieter, einer Rolle, einem Team, einem Budget, einem Gateway-Modell, einem Tool, einem MCP-Server, einem Preset, einer Arena, einem Guardrail oder einem Hinweis festlegen kann. Was Sie weglassen, fällt auf den Standard zurück, und ein gespeicherter API-Schlüssel wird entfernt, wenn die Datei keinen enthält. Übertragen Sie die benötigten Einstellungen vorher in die Datei. Modelle sind die Ausnahme: Was Sie dort weglassen, behält seinen Wert. Das gilt auch für die API-Limits eines Teams ohne `gateway`. Guardrails und Hinweise verlieren ihre Zuweisungen an einzelne Benutzer und API-Schlüssel, weil die Datei diese nicht festlegen kann.
 </Warning>
 
 `first_admin` wird ignoriert, sobald es Benutzer gibt.
@@ -188,6 +192,7 @@ Alle folgenden Felder stehen unter `settings`. Lassen Sie weg, was Sie auf den E
 | `interactive_ui.models` | Liste von Modellen. |
 | `images.enabled` | `true` oder `false`. Schaltet die Bilder-Seite ein oder aus. |
 | `images.allowed_teams` | Liste der Teams, die die Bilder-Seite nutzen dürfen. `null` bedeutet alle, `[]` niemand. |
+| `guardrails.event_retention_days` | 7 bis 3650. Tage, bis die Ereignisse der Guardrails gelöscht werden. |
 | `provider_routing.selector_enabled` | `true` oder `false`. |
 | `provider_routing.allowed_providers` | Eine Liste vorgelagerter Anbieter für `OPENROUTER`, `CORTECS` oder beide. |
 
@@ -649,6 +654,87 @@ arenas:
 
 `slug`, `name`, `description`, `icon`, `teams`, `system_prompt`, `prompt_visible`, `parameters` und `enabled` funktionieren wie bei Presets. Ein Preset und eine Arena können nicht denselben `slug` haben.
 
+## Guardrails
+
+Jeder Eintrag unter `guardrails` ist eine Regel: Ein Modell prüft Eingaben, bevor sie beantwortet werden. Siehe [Guardrails](/oxidechat/de/admin/guardrails).
+
+```yaml
+version: 1
+guardrails:
+  secrets:
+    name: Keine Geheimnisse
+    mode: enforce
+    check:
+      model: openai/gpt-5-mini
+      policy: Die Nachricht enthält ein Passwort, einen Zugangsschlüssel oder einen privaten Schlüssel.
+      matches: ["Mein Passwort ist hunter2"]
+      ignores: [Wie ändere ich mein Passwort?]
+    on_match:
+      action: block
+      message: Entfernen Sie das Passwort aus Ihrer Nachricht und senden Sie sie erneut.
+    on_error: { action: allow }
+    applies_to: { teams: [engineering] }
+```
+
+| Feld | Wert |
+| --- | --- |
+| `name` | Name, den Administratoren sehen. Standard ist der Schlüssel. |
+| `description` | Wofür die Regel gedacht ist. |
+| `mode` | `monitor` zeichnet Treffer nur auf, `enforce` handelt danach. Standard ist `monitor`. |
+| `priority` | Eine ganze Zahl. Die höchste gilt, wenn mehrere Regeln mit derselben Aktion zutreffen. Standard ist `0`. |
+| `sources` | Wo Eingaben geprüft werden: `web_chat`, `gateway` oder beides. Standard ist beides. |
+| `check` | Erforderlich. Wonach das Modell sucht. Siehe unten. |
+| `on_match.action` | `block`, `log` oder `reroute`. Standard ist `block`. |
+| `on_match.message` | Text, den der Benutzer bei einer blockierten Eingabe sieht. |
+| `on_match.show_reason` | Ob der Benutzer sieht, warum eine Eingabe blockiert wurde. Standard ist `true`. |
+| `on_match.model` | Das Modell, das bei `action: reroute` antwortet. |
+| `on_error.action` | Was passiert, wenn die Prüfung fehlschlägt oder zu lange dauert: `block`, `allow` oder `reroute`. Standard ist `block`. |
+| `on_error.message`, `on_error.model` | Wie bei `on_match`. |
+| `applies_to` | Listen von `teams`, `models` und `presets`. Eine Regel gilt, wenn eines davon passt. Ohne das Feld prüft sie alle. |
+| `enabled` | Standard ist `true`. |
+
+Die Felder von `check`:
+
+| Feld | Wert |
+| --- | --- |
+| `model` | Erforderlich. Der [Name des Modells](#modell-oder-anbieter-angeben), das prüft. |
+| `policy` | Erforderlich. Welche Eingaben zutreffen, in Ihren eigenen Worten. |
+| `matches`, `ignores` | Beispiele für Eingaben, die zutreffen und die nicht zutreffen. |
+| `categories` | Arten von Treffern, die das Modell unterscheidet. |
+| `threshold` | Die Punktzahl, ab der eine Eingabe zutrifft, von 0 bis 1. Ein niedrigerer Wert führt zu mehr Treffern. Standard ist `0.6`. |
+| `timeout_ms` | 100 bis 30000. Standard ist `3000`. |
+| `context_messages` | Wie viele frühere Nachrichten das Modell als Kontext liest, 0 bis 10. Standard ist `3`. |
+
+<Warning>
+Solange OxideChat das Modell in `check` nicht kennt, schlägt die Prüfung einer neuen Regel fehl und `on_error` entscheidet. Mit `mode: enforce` und dem Standard `block` wird dann jede Eingabe abgelehnt, für die die Regel gilt. Solange OxideChat ein Team, Modell oder Preset in `applies_to` nicht kennt, gilt die Regel dafür nicht. Sie gilt stattdessen nie für alle.
+</Warning>
+
+## Hinweise
+
+Jeder Eintrag unter `notices` ist eine Meldung über dem Eingabefeld. Siehe [Hinweise](/oxidechat/de/admin/notices).
+
+```yaml
+version: 1
+notices:
+  maintenance:
+    title: Wartung am Sonntag
+    body: OxideChat ist von 8 bis 10 Uhr nicht erreichbar.
+    level: warning
+    starts_at: 2027-01-29T08:00:00Z
+    ends_at: 2027-01-31T10:00:00Z
+```
+
+| Feld | Wert |
+| --- | --- |
+| `title` | Erforderlich. Bis zu 160 Zeichen. |
+| `body` | Weiterer Text, mit Markdown. Bis zu 4000 Zeichen. |
+| `link` | Adresse mit weiteren Informationen. |
+| `level` | `info`, `warning` oder `critical`. Standard ist `info`. |
+| `dismissible` | Ob Benutzer den Hinweis ausblenden können. Standard ist `true`. Ein Hinweis mit `critical` bleibt immer sichtbar. |
+| `starts_at`, `ends_at` | Datum, Uhrzeit und Zeitverschiebung, etwa `2027-01-31T09:00:00+01:00`. Ohne die Felder erscheint der Hinweis sofort und bleibt. |
+| `applies_to.teams` | Nur Mitglieder dieser Teams sehen den Hinweis. Ohne das Feld sehen ihn alle. |
+| `applies_to.providers`, `applies_to.models`, `applies_to.presets` | Der Hinweis erscheint nur, solange eines davon ausgewählt ist. `presets` kann auch Arenen enthalten. |
+
 ## Vollständiges Beispiel
 
 <Accordion title="Eine Datei mit allen Abschnitten">
@@ -825,6 +911,22 @@ arenas:
   duel:
     name: Welches Modell ist besser?
     models: [openai/gpt-5, internal/llama]
+
+guardrails:
+  secrets:
+    name: Keine Geheimnisse
+    mode: enforce
+    check:
+      model: openai/gpt-5-mini
+      policy: Die Nachricht enthält ein Passwort, einen Zugangsschlüssel oder einen privaten Schlüssel.
+    on_match: { action: reroute, model: internal/llama }
+    on_error: { action: allow }
+
+notices:
+  maintenance:
+    title: Wartung am Sonntag
+    level: warning
+    ends_at: 2027-01-31T10:00:00Z
 ```
 
 </Accordion>

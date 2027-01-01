@@ -1,11 +1,11 @@
 ---
 title: "Configuration file"
-description: "Set up providers, sign-in, teams, budgets, models, the API gateway, tools, presets and general settings from a YAML or JSON file, and check the file before you use it."
+description: "Set up providers, sign-in, teams, budgets, models, the API gateway, tools, presets, guardrails and general settings from a YAML or JSON file, and check the file before you use it."
 ---
 
 You can keep the setup of OxideChat in a file instead of the settings pages. The server applies the file at every start. What the file sets is read-only in the settings pages, so the file stays the only place where it changes.
 
-The file covers the first administrator, the general settings, AI providers, sign-in providers, roles, teams, budgets, models, the API gateway, tools, MCP servers, presets and arenas. Set up everything else, such as guardrails and knowledge bases, in the settings pages. Users and API keys are not part of the file either: you give them roles, teams and their own budgets in the settings pages.
+The file covers the first administrator, the general settings, AI providers, sign-in providers, roles, teams, budgets, models, the API gateway, tools, MCP servers, presets, arenas, guardrails and notices. Set up everything else, such as knowledge bases, in the settings pages. Users and API keys are not part of the file either: you give them roles, teams and their own budgets in the settings pages.
 
 ## Create the file
 
@@ -134,6 +134,8 @@ What comes from the file shows the badge **Configuration file** and cannot be ch
 | Tools | Nothing, but you can test them. |
 | MCP servers | Which of their tools are on. You can also click **Test & discover tools** and **Check health**. |
 | Presets, arenas | Nothing, but you can duplicate a preset. |
+| Guardrails | Nothing, but you can test them. |
+| Notices | Nothing. |
 | Sign-in providers, roles | Nothing. You can still give the roles to users. |
 
 ## Change or remove entries
@@ -142,21 +144,23 @@ What comes from the file shows the badge **Configuration file** and cannot be ch
 | --- | --- |
 | Change a value | The new value applies. |
 | Remove a setting | It keeps its value and is editable in the settings pages again. |
-| Remove a provider, sign-in provider, budget, gateway model, tool, MCP server, preset or arena | It is turned off, not deleted, and is editable again. |
+| Remove a provider, sign-in provider, budget, gateway model, tool, MCP server, preset, arena or guardrail | It is turned off, not deleted, and is editable again. |
+| Remove a notice | It ends and is editable again. |
 | Remove a role, team, model, alias or the `gateway` of a team | It keeps its values and is editable again. |
 | Change a provider's `name` | It stays the same provider, but its models get new IDs at the next sync. |
 | Change a provider's key in the file | If the `name` stays the same, it stays the same provider. Otherwise a new provider is created and the old one is turned off. |
-| Change the key of a role, team, budget, gateway model, HTTP tool or MCP server | If the `name` stays the same, it stays the same entry. Otherwise a new one is created and the old one is treated as removed. |
+| Change the key of a role, team, budget, gateway model, HTTP tool, MCP server or guardrail | If the `name` stays the same, it stays the same entry. Otherwise a new one is created and the old one is treated as removed. |
 | Change the key of a preset or arena | If the `slug` stays the same, it stays the same entry. Otherwise a new one is created and the old one is turned off. |
+| Change the key of a notice | If the `title` stays the same, it stays the same notice. Otherwise a new one is created and the old one ends. |
 | Change the key of a sign-in provider | A new sign-in provider is created and the old one is turned off. The key is part of the redirect URL. |
 | Remove `OXIDECHAT_CONFIG` | Everything keeps its value and is editable again. Nothing is turned off. |
 
 ## Use a file with an existing installation
 
-Give a provider in the file the same `name` as the one in the settings pages. Upper and lower case do not matter. The file then takes over that provider with its models, prices and usage. Roles, teams, budgets, gateway models, HTTP tools and MCP servers work the same way. Built-in tools are always taken over. A sign-in provider is recognised by its identifier, which is the key in the file. Presets and arenas are recognised by their `slug`. The file never takes over a personal preset: if one has the ID already, the server does not start until you change one of the two IDs.
+Give a provider in the file the same `name` as the one in the settings pages. Upper and lower case do not matter. The file then takes over that provider with its models, prices and usage. Roles, teams, budgets, gateway models, HTTP tools, MCP servers and guardrails work the same way. Built-in tools are always taken over. A sign-in provider is recognised by its identifier, which is the key in the file. Presets and arenas are recognised by their `slug`, and notices by their `title`. The file never takes over a personal preset: if one has the ID already, the server does not start until you change one of the two IDs.
 
 <Warning>
-The file replaces everything it can set for a provider, sign-in provider, role, team, budget, gateway model, tool, MCP server, preset or arena. What you leave out goes back to its default, and a stored API key is removed if the file has none. Copy the settings you need into the file first. Models are the exception: what you leave out keeps its value. So do the API limits of a team without `gateway`.
+The file replaces everything it can set for a provider, sign-in provider, role, team, budget, gateway model, tool, MCP server, preset, arena, guardrail or notice. What you leave out goes back to its default, and a stored API key is removed if the file has none. Copy the settings you need into the file first. Models are the exception: what you leave out keeps its value. So do the API limits of a team without `gateway`. Guardrails and notices lose their assignments to single users and API keys, which the file cannot set.
 </Warning>
 
 `first_admin` is ignored once there are users.
@@ -188,6 +192,7 @@ Everything below goes under `settings`. Leave out what you want to manage in the
 | `interactive_ui.models` | List of models. |
 | `images.enabled` | `true` or `false`. Turns the Images page on or off. |
 | `images.allowed_teams` | List of teams that may use the Images page. `null` means everyone, `[]` no one. |
+| `guardrails.event_retention_days` | 7 to 3650. Days until the events of guardrails are deleted. |
 | `provider_routing.selector_enabled` | `true` or `false`. |
 | `provider_routing.allowed_providers` | A list of upstream providers for `OPENROUTER`, `CORTECS` or both. |
 
@@ -649,6 +654,87 @@ arenas:
 
 `slug`, `name`, `description`, `icon`, `teams`, `system_prompt`, `prompt_visible`, `parameters` and `enabled` work as for presets. A preset and an arena cannot have the same `slug`.
 
+## Guardrails
+
+Each entry under `guardrails` is a rule: a model checks prompts before they are answered. See [Guardrails](/oxidechat/en/admin/guardrails).
+
+```yaml
+version: 1
+guardrails:
+  secrets:
+    name: No secrets
+    mode: enforce
+    check:
+      model: openai/gpt-5-mini
+      policy: The message contains a password, an access key or a private key.
+      matches: ["My password is hunter2"]
+      ignores: [How do I change my password?]
+    on_match:
+      action: block
+      message: Remove the password from your message and send it again.
+    on_error: { action: allow }
+    applies_to: { teams: [engineering] }
+```
+
+| Field | Value |
+| --- | --- |
+| `name` | Name shown to administrators. Defaults to the key. |
+| `description` | What the rule is for. |
+| `mode` | `monitor` only records what matches, `enforce` acts on it. Defaults to `monitor`. |
+| `priority` | A whole number. The highest one counts when several rules match with the same action. Defaults to `0`. |
+| `sources` | Where prompts are checked: `web_chat`, `gateway` or both. Defaults to both. |
+| `check` | Required. What the model looks for. See below. |
+| `on_match.action` | `block`, `log` or `reroute`. Defaults to `block`. |
+| `on_match.message` | Text the user sees when a prompt is blocked. |
+| `on_match.show_reason` | Whether the user sees why a prompt was blocked. Defaults to `true`. |
+| `on_match.model` | The model that answers with `action: reroute`. |
+| `on_error.action` | What happens when the check fails or takes too long: `block`, `allow` or `reroute`. Defaults to `block`. |
+| `on_error.message`, `on_error.model` | The same as for `on_match`. |
+| `applies_to` | Lists of `teams`, `models` and `presets`. A rule applies when one of them fits. Without it the rule checks everyone. |
+| `enabled` | Defaults to `true`. |
+
+The fields of `check`:
+
+| Field | Value |
+| --- | --- |
+| `model` | Required. The [name of the model](#name-a-model-or-provider) that checks. |
+| `policy` | Required. Which prompts match, in your own words. |
+| `matches`, `ignores` | Examples of prompts that match and that do not. |
+| `categories` | Kinds of matches the model tells apart. |
+| `threshold` | The score a match needs, from 0 to 1. A lower value matches more prompts. Defaults to `0.6`. |
+| `timeout_ms` | 100 to 30000. Defaults to `3000`. |
+| `context_messages` | How many earlier messages the model reads as context, 0 to 10. Defaults to `3`. |
+
+<Warning>
+As long as OxideChat does not know the model in `check`, the check of a new rule fails and `on_error` decides. With `mode: enforce` and the default `block`, every prompt the rule applies to is then refused. Until OxideChat knows a team, model or preset in `applies_to`, the rule does not apply to it. It never applies to everyone instead.
+</Warning>
+
+## Notices
+
+Each entry under `notices` is a message above the message box. See [Notices](/oxidechat/en/admin/notices).
+
+```yaml
+version: 1
+notices:
+  maintenance:
+    title: Maintenance on Sunday
+    body: OxideChat is not available from 8 to 10 a.m.
+    level: warning
+    starts_at: 2027-01-29T08:00:00Z
+    ends_at: 2027-01-31T10:00:00Z
+```
+
+| Field | Value |
+| --- | --- |
+| `title` | Required. Up to 160 characters. |
+| `body` | More text, with Markdown. Up to 4000 characters. |
+| `link` | Address with more information. |
+| `level` | `info`, `warning` or `critical`. Defaults to `info`. |
+| `dismissible` | Whether users can hide the notice. Defaults to `true`. A `critical` notice always stays. |
+| `starts_at`, `ends_at` | Date, time and offset, such as `2027-01-31T09:00:00+01:00`. Without them the notice appears right away and stays. |
+| `applies_to.teams` | Only members of these teams see the notice. Without it everyone does. |
+| `applies_to.providers`, `applies_to.models`, `applies_to.presets` | The notice only appears while one of these is selected. `presets` can also name arenas. |
+
 ## Full example
 
 <Accordion title="A file with every section">
@@ -825,6 +911,22 @@ arenas:
   duel:
     name: Which model is better?
     models: [openai/gpt-5, internal/llama]
+
+guardrails:
+  secrets:
+    name: No secrets
+    mode: enforce
+    check:
+      model: openai/gpt-5-mini
+      policy: The message contains a password, an access key or a private key.
+    on_match: { action: reroute, model: internal/llama }
+    on_error: { action: allow }
+
+notices:
+  maintenance:
+    title: Maintenance on Sunday
+    level: warning
+    ends_at: 2027-01-31T10:00:00Z
 ```
 
 </Accordion>
