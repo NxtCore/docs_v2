@@ -1,0 +1,1157 @@
+---
+title: "Konfigurationsdatei"
+description: "Richten Sie Anbieter, Anmeldung, Teams, Budgets, Modelle, das API-Gateway, Tools, Presets, Guardrails, Texte und allgemeine Einstellungen über eine YAML- oder JSON-Datei ein und prüfen Sie die Datei vor der Verwendung."
+---
+
+Sie können die Einrichtung von OxideChat in einer Datei statt auf den Einstellungsseiten pflegen. Der Server wendet die Datei bei jedem Start an. Was die Datei festlegt, ist auf den Einstellungsseiten schreibgeschützt. So ändert es sich nur an einer Stelle: in der Datei.
+
+Die Datei umfasst den ersten Administrator, die allgemeinen Einstellungen, KI-Anbieter, Anmeldeanbieter, Rollen, Teams, Budgets, Modelle, das API-Gateway, Tools, MCP-Server, Wissensdatenbanken, Presets, Arenen, Guardrails, Hinweise und bearbeitete Texte. Benutzer und API-Schlüssel gehören nicht in die Datei: Rollen, Teams und eigene Budgets weisen Sie Benutzern auf den Einstellungsseiten zu.
+
+## Datei erstellen
+
+<Steps>
+  <Step title="Datei schreiben">
+    Erstellen Sie `config.yaml` neben Ihrer Docker-Compose-Datei. Nur `version` ist erforderlich.
+
+    ```yaml
+    version: 1
+    first_admin:
+      email: admin@example.com
+      username: admin
+      password: { env: ADMIN_PASSWORD }
+    settings:
+      language: de
+      registration: { enabled: false }
+      default_model: openai/gpt-5
+    providers:
+      openai:
+        kind: OPENAI
+        name: OpenAI
+        base_url: https://api.openai.com
+        api_key: { env: OPENAI_API_KEY }
+    ```
+  </Step>
+  <Step title="In den Container einbinden">
+    Ergänzen Sie die Datei in `docker-compose.yml` unter `volumes` des Dienstes `oxidechat`. Der Benutzer im Container muss sie lesen können.
+
+    ```yaml
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+    ```
+  </Step>
+  <Step title="Variablen setzen">
+    Tragen Sie den Pfad im Container und die Geheimnisse in `.env` ein.
+
+    ```bash
+    OXIDECHAT_CONFIG=/app/config.yaml
+    ADMIN_PASSWORD=...
+    OPENAI_API_KEY=...
+    ```
+  </Step>
+  <Step title="Datei prüfen">
+    ```bash
+    docker compose run --rm --no-deps -T oxidechat ./oxidechat config validate /app/config.yaml
+    ```
+
+    Siehe [Die Datei prüfen](#die-datei-prüfen).
+  </Step>
+  <Step title="OxideChat starten">
+    ```bash
+    docker compose up -d
+    docker compose logs oxidechat
+    ```
+
+    Zeilen, die mit `[CONFIG]` beginnen, zeigen, was erstellt, aktualisiert oder deaktiviert wurde.
+  </Step>
+</Steps>
+
+Nach einer Änderung an der Datei führen Sie `docker compose restart oxidechat` aus, nach einer Änderung an `.env` führen Sie `docker compose up -d` aus.
+
+## Geheimnisse außerhalb der Datei halten
+
+Schreiben Sie einen Verweis statt des Geheimnisses:
+
+| Wert | Gelesen aus |
+| --- | --- |
+| `{ env: OPENAI_API_KEY }` | Einer Umgebungsvariable des Servers. Eine leere Variable gilt als nicht gesetzt. |
+| `{ file: /run/secrets/openai_key }` | Einer Datei, etwa einem Docker-Secret. Zeilenumbrüche am Ende werden ignoriert. |
+| `sk-...` | Der Konfigurationsdatei selbst. Das funktioniert, die Prüfung warnt aber davor. |
+
+Verweise funktionieren für die Felder von `first_admin` und bei einem Anbieter für `base_url`, `api_key`, `extra_headers` und die Felder von `aws`. Bei einem Anmeldeanbieter funktionieren sie für `client_id`, `client_secret` und die Adressen unter `endpoints`. Bei Tools funktionieren sie für den `api_key` der Websuche sowie für `url` und `headers` eines HTTP-Tools, bei einem MCP-Server für `url`, `headers`, `client_id` und `client_secret`.
+
+Fehlt eine Variable oder Datei, startet der Server nicht.
+
+## Die Datei prüfen
+
+Die Prüfung listet alle Probleme auf einmal auf, jeweils mit Zeile und Lösungsvorschlag. Sie ändert nichts und benötigt keine Datenbank. Die Meldungen sind auf Englisch.
+
+```bash
+docker compose run --rm --no-deps -T oxidechat ./oxidechat config validate /app/config.yaml
+```
+
+```text
+/app/config.yaml:3:3: error[unknown_field]: settings.registraton: The field `registraton` does not exist here.
+  fix: Did you mean `registration`?
+```
+
+- **Fehler** (`error`) verhindern den Start des Servers.
+- **Warnungen** (`warning`) verhindern ihn nicht. Sie weisen auf etwas hin, das die Prüfung nicht sicher wissen kann, etwa einen Anbieter, der nicht in der Datei steht.
+- Eine fehlende Variable oder Geheimnisdatei ist hier nur eine Warnung, weil Sie die Prüfung auf einem anderen Rechner ausführen können. Beim Start ist sie ein Fehler.
+
+| Exit-Code | Bedeutung |
+| --- | --- |
+| `0` | Die Datei ist gültig. Sie kann Warnungen haben. |
+| `1` | Die Datei hat Fehler. |
+| `2` | Die Datei ist nicht lesbar oder der Befehl ist falsch. |
+
+Um die Datei vor einer Aktualisierung mit einer neueren Version zu prüfen, verwenden Sie deren Image:
+
+```bash
+docker run --rm --env-file .env -v ./config.yaml:/app/config.yaml:ro \
+  ghcr.io/nxtcore/oxidechat:X.Y.Z ./oxidechat config validate /app/config.yaml
+```
+
+### Auf den Einstellungsseiten prüfen
+
+Sie können eine Datei auch unter **Einstellungen → Konfigurationsdatei** einfügen oder auswählen und auf **Prüfen** klicken. Dabei wird nichts gespeichert, und der laufende Server behält seine Datei.
+
+Diese Prüfung verwendet die Umgebungsvariablen des Servers, prüft aber nur, ob sie gesetzt sind. Dateien, auf die `{ file: ... }` verweist, öffnet sie nicht.
+
+### Vorschläge im Editor erhalten
+
+Dieser Befehl gibt ein JSON-Schema aus. Viele Editoren vervollständigen und prüfen damit die Felder während der Eingabe.
+
+```bash
+docker compose run --rm --no-deps -T oxidechat ./oxidechat config schema > config.schema.json
+```
+
+## Sehen, was der Server verwendet
+
+**Einstellungen → Konfigurationsdatei** zeigt die Datei, mit der der Server gestartet ist:
+
+- ob sich die Datei seit dem Start geändert hat. Änderungen gelten nach einem Neustart.
+- Probleme in der aktuellen Fassung der Datei, damit Sie sie vor dem Neustart beheben können
+- Namen, die es noch nicht gibt, etwa ein Modell, das noch keine Synchronisierung gefunden hat
+- alles, was die Datei festlegt
+
+Sie benötigen die Berechtigung, die Konfiguration anzusehen. Bei mehreren Servern beschreibt die Seite denjenigen, der geantwortet hat.
+
+## Was schreibgeschützt ist
+
+Was aus der Datei stammt, trägt das Abzeichen **Konfigurationsdatei** und lässt sich auf den Einstellungs- und Entwicklerseiten nicht ändern. Auch die API lehnt die Änderung ab.
+
+| Eintrag | Was Sie weiterhin ändern können |
+| --- | --- |
+| Allgemeine Einstellungen | Jede Einstellung, die nicht in der Datei steht. |
+| Modelle | Alles, was nicht in der Datei steht, und das Symbol. `parameters` und `price` sind jeweils als Ganzes gesperrt. |
+| Anbieter | Nichts, Sie können aber auf **Verbindung testen** und **Modelle synchronisieren** klicken und die Abrechnung verbinden. |
+| Teams | Die Mitglieder, das Budget, falls die Datei keines festlegt, und die Limits für die API, falls das Team in der Datei kein `gateway` hat. |
+| Budgets | Die Benutzer, denen sie zugewiesen sind. |
+| Gateway-Modelle, Aliase | Nichts, Sie können ein Gateway-Modell aber duplizieren. |
+| Tools | Nichts, Sie können sie aber testen. |
+| MCP-Server | Welche ihrer Tools eingeschaltet sind. Sie können auch auf **Werkzeuge testen & finden** und **Status prüfen** klicken. |
+| Wissensverbindungen | Nichts, Sie können sie aber testen. |
+| Wissensdatenbanken | Die Dokumente und Zugriffslabels. Außerdem, wer sie nutzen kann und welche Modelle sie lesen dürfen, falls die Datei das nicht festlegt. |
+| Presets, Arenen | Nichts, Sie können ein Preset aber duplizieren. |
+| Guardrails | Nichts, Sie können sie aber testen. |
+| Hinweise, Texte | Nichts. |
+| Anmeldeanbieter, Rollen | Nichts. Die Rollen können Sie weiterhin Benutzern geben. |
+| SCIM-Tokens | Nichts. Sie können weitere Tokens für denselben Anmeldeanbieter erstellen. |
+
+## Einträge ändern oder entfernen
+
+| Ihre Änderung | Was beim nächsten Start passiert |
+| --- | --- |
+| Wert ändern | Der neue Wert gilt. |
+| Einstellung entfernen | Sie behält ihren Wert und ist auf den Einstellungsseiten wieder bearbeitbar. |
+| Anbieter, Anmeldeanbieter, Budget, Gateway-Modell, Tool, MCP-Server, Preset, Arena oder Guardrail entfernen | Der Eintrag wird ausgeschaltet, nicht gelöscht, und ist wieder bearbeitbar. |
+| Hinweis entfernen | Er endet und ist wieder bearbeitbar. |
+| SCIM-Token entfernen oder ersetzen | Das alte Token wird widerrufen. |
+| Wissensdatenbank entfernen | Ihre Dokumente bleiben, und sie ist wieder bearbeitbar. Hatte sie in der Datei `shared_with`, ist sie mit niemandem geteilt, bis Sie sie erneut teilen. |
+| Rolle, Team, Modell, Alias, Wissensverbindung, Text oder das `gateway` eines Teams entfernen | Der Eintrag behält seine Werte und ist wieder bearbeitbar. |
+| `name` eines Anbieters ändern | Es bleibt derselbe Anbieter, seine Modelle erhalten aber bei der nächsten Synchronisierung neue IDs. |
+| Schlüssel eines Anbieters in der Datei ändern | Bleibt der `name` gleich, bleibt es derselbe Anbieter. Andernfalls wird ein neuer Anbieter erstellt und der alte ausgeschaltet. |
+| Schlüssel einer Rolle, eines Teams, eines Budgets, eines Gateway-Modells, eines HTTP-Tools, eines MCP-Servers, einer Wissensverbindung, einer Wissensdatenbank oder eines Guardrails ändern | Bleibt der `name` gleich, bleibt es derselbe Eintrag. Andernfalls wird ein neuer erstellt und der alte gilt als entfernt. |
+| Schlüssel eines Presets oder einer Arena ändern | Bleibt der `slug` gleich, bleibt es derselbe Eintrag. Andernfalls wird ein neuer erstellt und der alte ausgeschaltet. |
+| Schlüssel eines Hinweises ändern | Bleibt der `title` gleich, bleibt es derselbe Hinweis. Andernfalls wird ein neuer erstellt und der alte endet. |
+| Schlüssel eines Anmeldeanbieters ändern | Ein neuer Anmeldeanbieter wird erstellt und der alte ausgeschaltet. Der Schlüssel ist Teil der Weiterleitungs-URL. |
+| `OXIDECHAT_CONFIG` entfernen | Alles behält seinen Wert und ist wieder bearbeitbar. Nichts wird ausgeschaltet. |
+
+## Eine Datei mit einer bestehenden Installation verwenden
+
+### Aktuelle Einstellungen exportieren
+
+OxideChat kann die Datei für Sie schreiben:
+
+<Steps>
+  <Step title="Datei erstellen">
+    Öffnen Sie **Einstellungen → Konfigurationsdatei** und klicken Sie auf **Datei erstellen**. Sie benötigen alle Administratorrechte, weil die Datei jeden Bereich beschreibt.
+  </Step>
+  <Step title="Ansehen, was fehlt">
+    Die Seite listet auf, was die Datei nicht beschreiben kann, etwa ein Guardrail für einzelne Benutzer. Diese Einträge bleiben auf den Einstellungsseiten und funktionieren weiter.
+  </Step>
+  <Step title="Herunterladen und Variablen setzen">
+    Die Datei enthält keine API-Schlüssel, Client-Secrets oder Header-Werte. Sie nennt jeweils eine Umgebungsvariable, und die Seite listet alle auf. Setzen Sie jede davon, sonst startet der Server nicht.
+  </Step>
+  <Step title="Mit der Datei starten">
+    Fahren Sie mit dem [Einbinden der Datei](#datei-erstellen) fort.
+  </Step>
+</Steps>
+
+Verwendet der Server bereits eine Datei, aktivieren Sie **Weglassen, was die verwendete Datei bereits festlegt**, um nur den Rest zu erhalten.
+
+<Warning>
+Lesen Sie die Datei, bevor Sie sie weitergeben. Sie enthält Texte wie System-Prompts und interne Adressen.
+</Warning>
+
+### Wie Einträge zugeordnet werden
+
+Geben Sie einem Anbieter in der Datei denselben `name` wie dem Anbieter auf den Einstellungsseiten. Groß- und Kleinschreibung spielen keine Rolle. Die Datei übernimmt dann diesen Anbieter mit seinen Modellen, Preisen und seiner Nutzung. Rollen, Teams, Budgets, Gateway-Modelle, HTTP-Tools, MCP-Server, Wissensverbindungen, Wissensdatenbanken und Guardrails funktionieren genauso. Die Wissensdatenbank eines Benutzers oder Teams übernimmt die Datei jedoch nie. Eingebaute Tools werden immer übernommen. Ein Anmeldeanbieter wird an seiner Kennung erkannt, also am Schlüssel in der Datei. Presets und Arenen werden an ihrem `slug` erkannt, Hinweise an ihrem `title`. Ein persönliches Preset übernimmt die Datei nie: Hat eines die ID bereits, startet der Server erst, wenn Sie eine der beiden IDs ändern.
+
+<Warning>
+Die Datei ersetzt alles, was sie bei einem Anbieter, einem Anmeldeanbieter, einer Rolle, einem Team, einem Budget, einem Gateway-Modell, einem Tool, einem MCP-Server, einer Wissensdatenbank, einem Preset, einer Arena, einem Guardrail oder einem Hinweis festlegen kann. Was Sie weglassen, fällt auf den Standard zurück, und ein gespeicherter API-Schlüssel wird entfernt, wenn die Datei keinen enthält. Übertragen Sie die benötigten Einstellungen vorher in die Datei. Modelle sind die Ausnahme: Was Sie dort weglassen, behält seinen Wert. Das gilt auch für die API-Limits eines Teams ohne `gateway` und für eine Wissensdatenbank ohne `shared_with` oder `allowed_models`. Guardrails und Hinweise verlieren ihre Zuweisungen an einzelne Benutzer und API-Schlüssel, weil die Datei diese nicht festlegen kann.
+</Warning>
+
+`first_admin` wird ignoriert, sobald es Benutzer gibt.
+
+## Einstellungen
+
+Alle folgenden Felder stehen unter `settings`. Lassen Sie weg, was Sie auf den Einstellungsseiten verwalten möchten. Was die einzelnen Einstellungen bewirken, steht unter [Konfiguration](/oxidechat/de/admin/configuration).
+
+| Feld | Wert |
+| --- | --- |
+| `instance.name` | Bis zu 64 Zeichen. `null` zeigt OxideChat. |
+| `instance.icon` | Pfad einer PNG-, JPEG-, GIF- oder WebP-Datei, die der Server lesen kann, etwa `/app/icon.png`. `null` zeigt das Standardlogo. |
+| `language` | `en` oder `de`. |
+| `default_theme` | CSS-Variablen in den Gruppen `theme`, `light` und `dark`. |
+| `default_model` | Ein Modell. `null` legt keines fest. |
+| `default_starters` | Bis zu 4 Texte mit bis zu 300 Zeichen. `null` zeigt die eingebauten, `[]` keine. |
+| `registration.enabled` | `true` oder `false`. |
+| `storage.quota_mb` | Speicher pro Benutzer in MiB, mindestens 1. `null` bedeutet kein Limit. |
+| `attachments.native_pdf` | `true` oder `false`. |
+| `temporary_chats.retention_hours` | 1 bis 720. |
+| `title_generation.enabled` | `true` oder `false`. |
+| `title_generation.model` | Ein Modell. `null` verwendet das Modell des Chats. |
+| `subagents.max_concurrent` | 1 bis 16. |
+| `subagents.max_per_turn` | 1 bis 32. |
+| `subagents.default_model` | Ein Modell. `null` verwendet das Modell des Chats. |
+| `subagents.generate_titles` | `true` oder `false`. |
+| `interactive_ui.all_models` | `true` oder `false`. |
+| `interactive_ui.providers` | Liste von Anbietern. |
+| `interactive_ui.models` | Liste von Modellen. |
+| `images.enabled` | `true` oder `false`. Schaltet die Bilder-Seite ein oder aus. |
+| `images.allowed_teams` | Liste der Teams, die die Bilder-Seite nutzen dürfen. `null` bedeutet alle, `[]` niemand. |
+| `guardrails.event_retention_days` | 7 bis 3650. Tage, bis die Ereignisse der Guardrails gelöscht werden. |
+| `provider_routing.selector_enabled` | `true` oder `false`. |
+| `provider_routing.allowed_providers` | Eine Liste vorgelagerter Anbieter für `OPENROUTER`, `CORTECS` oder beide. |
+
+### Modell oder Anbieter angeben
+
+Ein Modell geben Sie als Schlüssel des Anbieters in der Datei, Schrägstrich und ID des Modells an: `openai/gpt-5` oder `openrouter/anthropic/claude-sonnet-4.5`. Hat ein Modell in der Liste `models` des Anbieters einen `alias`, verwenden Sie den Alias.
+
+OxideChat synchronisiert die Modelle jedes aktivierten Anbieters direkt nach dem Start. Erst danach ist ein Modell eines neuen Anbieters bekannt. Bis dahin ist die Einstellung leer und das Protokoll meldet, dass das Modell noch nicht bekannt ist.
+
+## Anbieter
+
+Jeder Eintrag unter `providers` beginnt mit einem Schlüssel Ihrer Wahl: bis zu 64 Kleinbuchstaben, Ziffern, `-` oder `_`. Was die einzelnen Optionen bewirken, steht unter [Anbieter](/oxidechat/de/admin/providers).
+
+| Feld | Wert |
+| --- | --- |
+| `kind` | Pflicht. `OPENAI`, `OPENAI_COMPAT`, `OPENROUTER`, `ANTHROPIC`, `GOOGLE`, `CORTECS`, `MISTRAL`, `BEDROCK` oder `CUSTOM`. |
+| `base_url` | Pflicht. Eine Adresse mit `http://` oder `https://`. |
+| `name` | Name, den Benutzer sehen. Standard ist der Schlüssel. Er muss eindeutig sein, und `presets` ist reserviert. |
+| `api_key` | Der API-Schlüssel. |
+| `extra_headers` | Header, die mit jeder Anfrage gesendet werden. |
+| `enabled` | Standard ist `true`. |
+| `models` | Eine feste Modellliste. Ohne sie fragt OxideChat den Anbieter. |
+| `protocols` | Weitere Endpunkte, die der Anbieter bereitstellt, etwa `embeddings` oder `responses`. |
+| `chat_protocol` | `chat`, `responses` oder `messages`, falls es vom Protokoll des `kind` abweicht. |
+| `paths` | Pfade, die von den üblichen abweichen, etwa `/v1/responses: /openai/v1/responses`. |
+| `vendor` | Hersteller, dessen Preise gelten, etwa `amazon-bedrock`. |
+| `region` | `global`, `us`, `eu` oder `apac`, für Anbieter mit regionalen Preisen. |
+| `google_auth` | `true` meldet sich mit den Google-Cloud-Anmeldedaten des Servers an. Lassen Sie `api_key` weg. |
+| `aws` | `region`, `access_key_id` und `secret_access_key`, für `kind: BEDROCK`. Ersetzt `api_key`. |
+| `reported_cost` | `unit` (`usd`, `currency` oder `credits`) mit `currency`, `usd_per_credit`, `source` und `scale`. |
+
+### Feste Modellliste
+
+Jeder Eintrag benötigt eine `id`. `alias`, `capabilities`, `input_modalities`, `output_modalities` und `chat_protocol` sind optional.
+
+```yaml
+version: 1
+providers:
+  bedrock:
+    kind: BEDROCK
+    base_url: https://bedrock-runtime.eu-central-1.amazonaws.com
+    aws:
+      region: eu-central-1
+      access_key_id: { env: AWS_ACCESS_KEY_ID }
+      secret_access_key: { file: /run/secrets/aws_secret }
+    models:
+      - id: zai.glm-5
+        alias: glm-5
+        capabilities: [TOOLS, REASONING]
+```
+
+## Anmeldeanbieter
+
+Jeder Eintrag unter `sign_in` beginnt mit der Kennung des Anmeldeanbieters: bis zu 50 Kleinbuchstaben, Ziffern oder `-`. Sie ist Teil der Weiterleitungs-URL, die Sie beim Anbieter hinterlegen: `https://your-host/api/v1/auth/oauth/<identifier>/callback`.
+
+Die Schlüssel `google` und `discord` benötigen nur `client_id` und `client_secret`.
+
+```yaml
+version: 1
+sign_in:
+  google:
+    client_id: { env: GOOGLE_CLIENT_ID }
+    client_secret: { env: GOOGLE_CLIENT_SECRET }
+  company:
+    name: Acme Login
+    endpoints: { issuer_url: https://login.example.com }
+    client_id: oxidechat
+    client_secret: { file: /run/secrets/sso_secret }
+```
+
+| Feld | Wert |
+| --- | --- |
+| `client_id`, `client_secret` | Pflicht. Die Werte, die der Anbieter für Ihre App anzeigt. |
+| `endpoints` | Pflicht, außer bei `google` und `discord`. Entweder `issuer_url` oder alle drei: `authorization_url`, `token_url` und `userinfo_url`. |
+| `name` | Text auf der Anmeldeschaltfläche. Standard ist der Schlüssel. |
+| `icon` | `google` oder `discord`. Andere erhalten ein neutrales Symbol. |
+| `scopes` | Liste der Scopes. Standard sind `openid`, `email` und `profile`. |
+| `claim_mapping` | Felder des Benutzerprofils, die von OpenID Connect abweichen: `subject`, `email`, `email_verified`, `name`, `avatar` und `groups`. |
+| `trust_email` | `true` behandelt die E-Mail-Adresse als bestätigt, wenn der Anbieter dazu nichts angibt. Standard ist `false`. |
+| `allow_registration` | Ob Personen ohne Konto bei der Anmeldung eines erhalten. Standard ist `true`. |
+| `scim` | Lässt den Identitätsanbieter Benutzer und Teams verwalten. Siehe [SCIM-Token](#scim-token). |
+| `enabled` | Standard ist `true`. |
+
+Erreicht der Server den Aussteller beim Start nicht, startet er trotzdem. Bereits bekannte Adressen bleiben in Verwendung. Ein neuer Anmeldeanbieter wird beim nächsten Start hinzugefügt, bei dem der Aussteller erreichbar ist.
+
+Was die einzelnen Optionen bewirken, steht unter [Anmeldeanbieter](/oxidechat/de/admin/sign-in-providers).
+
+### SCIM-Token
+
+Mit `scim` kann der Identitätsanbieter Benutzer anlegen, aktualisieren und deaktivieren und Teams übertragen. Sie wählen das Token selbst und tragen dasselbe beim Identitätsanbieter ein. Siehe [Bereitstellung (SCIM)](/oxidechat/de/admin/scim).
+
+```yaml
+version: 1
+sign_in:
+  company:
+    name: Acme Login
+    endpoints: { issuer_url: https://login.example.com }
+    client_id: oxidechat
+    client_secret: { file: /run/secrets/sso_secret }
+    scim:
+      token: { env: SCIM_TOKEN }
+```
+
+- Erzeugen Sie ein zufälliges Token, zum Beispiel mit `openssl rand -hex 32`. Es benötigt 32 bis 512 Zeichen ohne Leerzeichen.
+- Verwenden Sie für jeden Anmeldeanbieter ein anderes Token.
+- Um ein Token von den Einstellungsseiten weiterzuverwenden, tragen Sie es in die Datei ein. Es beginnt mit `oxs_`.
+- Wenn Sie das Token ersetzen, funktioniert das alte ab dem nächsten Start nicht mehr. Ändern Sie es gleichzeitig beim Identitätsanbieter.
+
+## Rollen
+
+| Feld | Wert |
+| --- | --- |
+| `permissions` | Pflicht. Liste von Berechtigungen, etwa `admin.users.view`. Alle finden Sie unter **Einstellungen → Rollen**. |
+| `name` | Standard ist der Schlüssel. |
+
+```yaml
+version: 1
+roles:
+  support:
+    name: Support
+    permissions: [admin.users.view, admin.teams.view]
+```
+
+Der Server startet nicht, wenn nach der Änderung niemand mehr Rollen verwalten könnte. Siehe [Rollen und Berechtigungen](/oxidechat/de/admin/roles).
+
+## Teams
+
+Ein Team gibt seinen Mitgliedern Zugriff auf Modelle. Die Mitglieder fügen Sie auf den Einstellungsseiten oder über [SCIM](/oxidechat/de/admin/scim) hinzu.
+
+| Feld | Wert |
+| --- | --- |
+| `name` | Standard ist der Schlüssel. |
+| `description` | Ein kurzer Text. |
+| `all_models` | `true` erlaubt jedes Modell, auch künftige. |
+| `providers` | Liste von Anbietern. Das Team darf alle ihre Modelle verwenden. |
+| `models` | Liste einzelner Modelle. |
+| `default_model` | Das Modell neuer Chats. |
+| `provider_routing` | `selector_enabled` und `allowed_providers`, falls sie von der allgemeinen Einstellung abweichen. |
+| `gateway` | Was die API-Schlüssel des Teams dürfen. Siehe [API-Zugriff eines Teams](#api-zugriff-eines-teams). |
+
+```yaml
+version: 1
+teams:
+  engineering:
+    name: Engineering
+    providers: [openai]
+    default_model: openai/gpt-5
+```
+
+Ein Team, das über SCIM kommt, behält den Namen aus dem Identitätsanbieter. Siehe [Teams](/oxidechat/de/admin/teams).
+
+### API-Zugriff eines Teams
+
+Die Felder stehen unter `gateway` des Teams. Sie gehören zusammen: Sobald `gateway` vorhanden ist, legt die Datei alle fest. Ohne `gateway` stellen Sie sie unter **Entwickler → Gateway-Steuerung** ein.
+
+| Feld | Wert |
+| --- | --- |
+| `enabled` | Ob die API-Schlüssel des Teams funktionieren. Standard ist `true`. |
+| `max_concurrent_requests` | Wie viele Anfragen alle Schlüssel des Teams gleichzeitig ausführen dürfen. Ohne Angabe gibt es keine Grenze. |
+| `limits` | Liste von Ratenregeln, die sich alle Schlüssel des Teams teilen. |
+
+Jede Regel benötigt eine `metric` (`requests` oder `tokens`), eine `capacity` und `refill_period_seconds`. `route_class` ist `inference` (Standard) für Anfragen, die Modelle beantworten, oder `utility` für andere, etwa das Auflisten der Modelle. Regeln für `utility` zählen nur Anfragen.
+
+```yaml
+version: 1
+teams:
+  engineering:
+    providers: [openai]
+    gateway:
+      max_concurrent_requests: 10
+      limits:
+        - { metric: requests, capacity: 100, refill_period_seconds: 60 }
+        - { metric: tokens, capacity: 2000000, refill_period_seconds: 3600 }
+```
+
+Siehe [Gateway-Steuerung](/oxidechat/de/gateway/admin-controls).
+
+## Budgets
+
+| Feld | Wert |
+| --- | --- |
+| `amount` | Pflicht. Die Obergrenze in USD mit bis zu vier Nachkommastellen. |
+| `name` | Standard ist der Schlüssel. |
+| `description` | Ein kurzer Text. |
+| `kind` | `pooled` (Standard) oder `per_user`. |
+| `interval` | `daily`, `weekly`, `monthly` (Standard) oder `total`. |
+| `reset_strategy` | `calendar` (Standard), `rolling` oder `anchored`. |
+| `on_exceed` | `block` (Standard), `warn` oder `allow`. |
+| `enabled` | Standard ist `true`. |
+| `teams` | Liste der Teams, für die das Budget gilt. |
+
+```yaml
+version: 1
+budgets:
+  engineering:
+    amount: 500
+    interval: monthly
+    teams: [engineering]
+```
+
+Ein Team hat höchstens ein Budget jeder Art. Hat ein Team bereits eines von den Einstellungsseiten, ersetzt das Budget aus der Datei es. Einzelnen Benutzern weisen Sie ein Budget auf den Einstellungsseiten zu. Was die Werte bedeuten, steht unter [Budgets](/oxidechat/de/admin/budgets).
+
+## Modelle
+
+Modelle stammen von den Anbietern. Unter `models` ändern Sie einzelne davon. Der Schlüssel ist der [Name des Modells](#modell-oder-anbieter-angeben), etwa `openai/gpt-5`. Was Sie weglassen, bleibt auf den Einstellungsseiten bearbeitbar.
+
+| Feld | Wert |
+| --- | --- |
+| `enabled` | `false` blendet das Modell für Benutzer aus. |
+| `name` | Name, den Benutzer sehen, bis zu 100 Zeichen. |
+| `description` | Beschreibung, die Benutzer sehen, als Markdown. |
+| `system_prompt` | Anweisungen für jeden Chat mit dem Modell. |
+| `parameters` | Standardwerte für Anfragen: `temperature`, `max_tokens`, `top_p`, `top_k`, `frequency_penalty`, `presence_penalty`, `seed`, `stop`, `logprobs`, `top_logprobs`, `parallel_tool_calls`, `reasoning_effort` und `reasoning_budget_tokens`. |
+| `price` | Ihr eigener Preis, in USD pro Million Tokens. |
+
+```yaml
+version: 1
+models:
+  openai/gpt-5:
+    name: GPT-5
+    system_prompt: Antworte kurz.
+    parameters: { reasoning_effort: low }
+    price: { input: 1.25, output: 10, cache_read: 0.125 }
+```
+
+Ein leerer Wert stellt den üblichen wieder her: `description: ""`, `system_prompt: ""`, `parameters: {}` oder `price: {}`.
+
+### Preise
+
+- `input`, `output`, `cache_read`, `cache_write`, `reasoning`, `input_audio` und `output_audio` sind Preise pro Million Tokens. Preise pro Einheit sind `per_request`, `per_page`, `per_search`, `per_character`, `per_audio_second` und `per_video_second`.
+- Was Sie weglassen, behält den Katalogpreis. Gibt es keinen Katalogpreis, geben Sie `input` und `output` an. Andernfalls zählt der Preis nicht, und das Protokoll weist darauf hin.
+- `tiers` legt Preise für lange Prompts fest, `service_tiers` für Service-Stufen und `windows` für bestimmte Zeiten. Wie sie funktionieren, steht unter [Modellpreise](/oxidechat/de/admin/model-pricing).
+
+```yaml
+version: 1
+models:
+  openai/gpt-5:
+    price:
+      input: 1.25
+      output: 10
+      tiers:
+        - { min_context_tokens: 200000, input: 2.5, output: 15 }
+      service_tiers:
+        flex: { input: 0.6, output: 5 }
+      windows:
+        - { start: "22:00", end: "06:00", timezone: Europe/Berlin, multiplier: 0.5 }
+```
+
+## API-Gateway
+
+Unter `gateway` geben Sie API-Clients weitere Modellnamen. Benutzer des Chats sehen sie nicht.
+
+```yaml
+version: 1
+gateway:
+  models:
+    fast:
+      aliases: [quick]
+      retries: 1
+      first_chunk_timeout_ms: 20000
+      targets:
+        - { model: openai/gpt-5-mini }
+        - { model: openrouter/anthropic/claude-haiku-4.5, priority: 1, weight: 2 }
+        - { model: internal/llama, priority: 1 }
+  aliases:
+    latest: openai/gpt-5
+```
+
+### Gateway-Modelle
+
+Jeder Eintrag unter `models` beginnt mit einem Schlüssel Ihrer Wahl. Seine Ziele beantworten die Anfragen.
+
+| Feld | Wert |
+| --- | --- |
+| `targets` | Erforderlich. 1 bis 16 Modelle in der Reihenfolge, in der sie gefragt werden. |
+| `name` | Der Modellname, den Clients senden. Standard ist der Schlüssel. |
+| `aliases` | Bis zu 16 weitere Namen. |
+| `retries` | 0 bis 5. Standard ist 0. |
+| `first_chunk_timeout_ms` | 1000 bis 600000 Millisekunden. Ohne Angabe gibt es keine Grenze. |
+| `enabled` | Standard ist `true`. |
+
+Ein Ziel hat diese Felder:
+
+| Feld | Wert |
+| --- | --- |
+| `model` | Erforderlich. Der [Name des Modells](#modell-oder-anbieter-angeben). |
+| `priority` | 0 bis 1000. Niedrigere werden zuerst gefragt, Ziele mit derselben Zahl teilen sich die Anfragen. Standard ist eins mehr als beim Ziel darüber. |
+| `weight` | 1 bis 1000. Der Anteil an den Anfragen unter Zielen mit derselben `priority`. Standard ist 1. |
+
+Alle Ziele müssen vom selben Typ sein, etwa Chat. Andere lässt der Server weg und vermerkt das im Protokoll.
+
+Heißt ein Gateway-Modell von den Entwicklerseiten so wie einer der Aliase, startet der Server nicht, und das Protokoll nennt den Eintrag. Benennen Sie dieses Gateway-Modell vorher um oder löschen Sie es.
+
+### Aliase
+
+Jeder Eintrag unter `aliases` ist ein weiterer Name für ein einzelnes Modell. Gehört der Name auf den Entwicklerseiten schon zu etwas anderem, übernimmt die Datei einen Alias, aber nicht den Namen eines Gateway-Modells. Im Protokoll steht dann, dass der Alias nicht verwendet wird.
+
+Namen und Aliase müssen sich voneinander unterscheiden. Groß- und Kleinschreibung spielen keine Rolle. Siehe [Gateway-Modelle und Fallback](/oxidechat/de/gateway/gateway-models).
+
+## Tools
+
+Unter `tools` richten Sie ein, was Chat-Modelle aufrufen können. Was die einzelnen Tools tun, steht unter [Werkzeuge](/oxidechat/de/admin/tools).
+
+```yaml
+version: 1
+tools:
+  web_search:
+    provider: exa
+    api_key: { env: EXA_API_KEY }
+  image_generation: { model: openai/gpt-image-1 }
+  subagents: {}
+  knowledge_search: { enabled: false }
+```
+
+### Eingebaute Tools
+
+| Tool | Felder |
+| --- | --- |
+| `web_search` | `provider` (`staan`, `exa` oder `tavily`) und `api_key` sind erforderlich, solange das Tool eingeschaltet ist. `region` (`global` oder `eu`) gibt es nur bei Exa. |
+| `image_generation` | `model` ist erforderlich, solange das Tool eingeschaltet ist. Es ist der [Name eines Bildmodells](#modell-oder-anbieter-angeben). |
+| `subagents` | Keine. |
+| `knowledge_search` | Keine. Das Tool schaltet auch die Wissenssuche für Chats ein. |
+
+Alle haben außerdem `enabled`, standardmäßig `true`, und `system_prompt` mit Anweisungen für das Modell. Damit ein Tool ausgeschaltet bleibt, schreiben Sie `enabled: false`.
+
+### HTTP-Tools
+
+Mit jedem Eintrag unter `tools.http` können Modelle eine eigene API aufrufen.
+
+```yaml
+version: 1
+tools:
+  http:
+    weather:
+      display_name: Wetter
+      description: Das Wetter in einer Stadt
+      url: https://api.example.com/v1
+      headers: { Authorization: { env: WEATHER_TOKEN } }
+      functions:
+        - name: now
+          description: Das Wetter jetzt
+          entrypoint: /now?city={{input.city}}
+          input_schema:
+            type: object
+            properties: { city: { type: string } }
+            required: [city]
+        - name: stations
+          description: Alle Wetterstationen
+          entrypoint: /stations
+```
+
+| Feld | Wert |
+| --- | --- |
+| `url` | Erforderlich. Die Adresse der API. |
+| `functions` | Erforderlich. Was das Modell aufrufen kann. |
+| `name` | Der Name, unter dem Modelle das Tool aufrufen. Standard ist der Schlüssel. |
+| `display_name` | Name, den Benutzer sehen. Standard ist `name`. |
+| `description` | Was das Tool tut. Das hilft dem Modell zu entscheiden, wann es das Tool verwendet. |
+| `method` | `GET` (Standard), `POST`, `PUT`, `PATCH` oder `DELETE`. |
+| `headers` | Header, die mit jeder Anfrage gesendet werden. |
+| `body_template` | Der Inhalt der Anfrage. Ohne ihn sendet der Server die Eingabe des Modells als JSON. |
+| `system_prompt` | Anweisungen für das Modell. |
+| `enabled` | Standard ist `true`. |
+
+Eine Funktion hat diese Felder:
+
+| Feld | Wert |
+| --- | --- |
+| `name` | Erforderlich, wenn das Tool mehr als eine Funktion hat. |
+| `description` | Was die Funktion tut. |
+| `entrypoint` | Ein Pfad, der an `url` angehängt wird. Er muss auf demselben Host bleiben. |
+| `input_schema` | JSON Schema der Werte, die das Modell übergibt. Ohne das Feld nimmt die Funktion keine an. |
+
+`{{input.city}}` in `url`, `headers`, `body_template` oder `entrypoint` steht für den Wert `city`, den das Modell übergibt. `{{settings.…}}` funktioniert in der Datei nicht: Schreiben Sie den Wert selbst oder einen Verweis.
+
+Namen von Tools und Funktionen dürfen nur Buchstaben ohne Umlaute, Ziffern, `_` und `-` enthalten.
+
+## MCP-Server
+
+Jeder Eintrag unter `mcp_servers` gibt allen Benutzern die Tools eines MCP-Servers. Siehe [MCP-Server](/oxidechat/de/admin/mcp-servers).
+
+```yaml
+version: 1
+mcp_servers:
+  docs:
+    name: Dokumentation
+    url: https://mcp.example.com/mcp
+    headers: { Authorization: { env: DOCS_MCP_TOKEN } }
+  tracker:
+    url: https://mcp.tracker.example.com/mcp
+    oauth: {}
+```
+
+| Feld | Wert |
+| --- | --- |
+| `url` | Erforderlich. Der Server muss Streamable HTTP unterstützen. |
+| `name` | Name, den Benutzer sehen. Standard ist der Schlüssel. |
+| `headers` | Header, die mit jeder Anfrage gesendet werden. Ein Header mit einem Token enthält den ganzen Wert, etwa `Bearer abc`. |
+| `oauth` | Benutzer melden sich mit eigenen Konten beim Server an. `{}` genügt, wenn OxideChat sich selbst registrieren kann. Andernfalls ergänzen Sie `client_id`, `client_secret` und bei Bedarf eine Liste `scopes`. |
+| `enabled` | Standard ist `true`. |
+
+OxideChat fragt die Server direkt nach dem Start nach ihren Tools und versucht es alle fünf Minuten erneut. Ein Server, der nicht antwortet, verhindert den Start nicht.
+
+Ein Server mit `oauth` zeigt seine Tools nur einem angemeldeten Konto. Verbinden Sie Ihres und klicken Sie dann unter **Einstellungen → Tools → MCP-Server verwalten** auf **Werkzeuge testen & finden**.
+
+## Wissen
+
+`knowledge` richtet [Wissensdatenbanken](/oxidechat/de/workspace/knowledge-bases) ein, dazu die Datenbanken, in denen sie liegen, und die Modelle für die Suche. Schalten Sie auch `knowledge_search` unter [`tools`](#tools) ein.
+
+```yaml
+version: 1
+tools:
+  knowledge_search: {}
+knowledge:
+  storage: main
+  chunking: { size: 400, overlap_percent: 15 }
+  reranker: { model: cohere/rerank-v3.5, top_n: 6 }
+  document_reading: { mode: fallback, model: openai/gpt-5-mini }
+  connections:
+    main:
+      kind: pgvector
+      mode: managed
+      embedding: { model: openai/text-embedding-3-small, vector_size: 1536 }
+    wiki:
+      kind: qdrant
+      mode: read_only
+      url: https://qdrant.example.com
+      secret: { env: QDRANT_KEY }
+  bases:
+    handbook:
+      name: Handbuch
+      description: Regeln für die Arbeit bei Acme
+      search_language: german
+      shared_with: { everyone: true, editors: { teams: [engineering] } }
+    wiki:
+      name: Wiki
+      source:
+        connection: wiki
+        collection: pages
+        embedding: { model: openai/text-embedding-3-small }
+        fields: { text: content, title: title, url: link }
+      shared_with: { teams: [engineering] }
+      allowed_models: { providers: [openai] }
+```
+
+| Feld | Wert |
+| --- | --- |
+| `storage` | Die verwaltete Verbindung, in der neue Wissensdatenbanken ihre Dokumente speichern. |
+| `chunking` | `size` eines Abschnitts in Tokens (100 bis 2000, Standard ist 400) und `overlap_percent` (0 bis 50, Standard ist 15). |
+| `reranker` | Ein Reranking-`model`, mit `top_n` die Anzahl der Treffer, die es behält (Standard ist 6), und `min_score`. |
+| `document_reading` | `mode` ist `off`, `fallback` oder `always`. `model` liest gescannte Dokumente und Bilder, `system_prompt` ersetzt die üblichen Anweisungen. |
+| `connections` | Die Datenbanken, siehe unten. |
+| `bases` | Die Wissensdatenbanken, siehe unten. |
+
+Was Sie von `storage`, `chunking`, `reranker` und `document_reading` weglassen, bleibt unter **Einstellungen → Tools → Wissen einrichten** einstellbar. Siehe [Wissen einrichten](/oxidechat/de/admin/knowledge-setup).
+
+### Verbindungen
+
+| Feld | Wert |
+| --- | --- |
+| `kind` | Erforderlich. `pgvector` oder `qdrant`. |
+| `mode` | Erforderlich. `managed` speichert Dokumente, die in OxideChat hochgeladen werden, und benötigt `pgvector`. `read_only` durchsucht, was ein anderes Programm gespeichert hat. |
+| `url` | Adresse ohne Passwort, etwa `postgresql://user@host:5432/database` oder `https://host:6333`. Eine verwaltete Verbindung ohne `url` nutzt die Datenbank von OxideChat. |
+| `secret` | Passwort der Datenbank oder API-Schlüssel von Qdrant. |
+| `embedding` | Erforderlich bei `managed`: das `model` und als `vector_size`, wie viele Zahlen seine Vektoren haben. Mit `shorten: true` wird das Modell nach Vektoren dieser Größe gefragt. |
+| `name` | Name, den Administratoren sehen. Standard ist der Schlüssel. |
+
+<Warning>
+Ein anderes `model`, `vector_size` oder `shorten` einer verwalteten Verbindung indexiert beim nächsten Start alle ihre Dokumente neu. Das kostet Geld und zählt zum Budget der Person, die das jeweilige Dokument hochgeladen hat.
+</Warning>
+
+`kind` und `mode` einer Verbindung lassen sich nicht ändern, ebenso wenig die `url`, solange die Verbindung Dokumente speichert. Ändert die Datei einen dieser Werte, startet der Server nicht. Ergänzen Sie stattdessen eine Verbindung mit anderem Schlüssel und anderem `name`.
+
+### Wissensdatenbanken
+
+| Feld | Wert |
+| --- | --- |
+| `name` | Name, den Benutzer und Modelle sehen. Standard ist der Schlüssel. |
+| `description` | Was die Wissensdatenbank enthält. Daran erkennt das Modell, wo es suchen soll. |
+| `search_language` | Sprache der hochgeladenen Dokumente, etwa `english` oder `german`. Standard ist `simple`, das zu jeder Sprache passt. |
+| `source` | Eine Sammlung, die ein anderes Programm füllt. Ohne das Feld laden Sie Dokumente auf den Einstellungsseiten hoch. |
+| `shared_with` | Wer sie nutzen kann: `everyone: true`, `teams` und `roles`. Die `teams` und `roles` unter `editors` können auch Dokumente hochladen. |
+| `allowed_models` | Die Modelle, die sie lesen dürfen: alle Modelle der `providers` und einzelne `models`. `upstream_providers` schränkt Routing-Anbieter wie OpenRouter ein. |
+
+Ohne `shared_with` oder `allowed_models` legen Sie dies auf den Einstellungsseiten fest. Eine neue Wissensdatenbank ist dann mit niemandem geteilt, und jedes Modell darf sie lesen. Geben Sie nur Modelle an, die es noch nicht gibt, darf kein Modell die Wissensdatenbank lesen, bis eines davon existiert.
+
+Eine `source` hat diese Felder:
+
+| Feld | Wert |
+| --- | --- |
+| `connection` | Erforderlich. Eine Verbindung mit `mode: read_only`. |
+| `collection` | Erforderlich. Die Sammlung in Qdrant oder `schema.table` in PostgreSQL. |
+| `embedding` | Erforderlich. Das `model`, das das andere Programm verwendet hat. Ergänzen Sie `dimensions`, wenn die Vektoren gekürzt wurden. |
+| `fields` | Erforderlich. Wo ein Datensatz seinen `text` hat und, falls vorhanden, `title`, `url` und `section`. |
+| `vector` | Der benannte Vektor in Qdrant oder die Spalte mit den Vektoren in PostgreSQL. |
+| `distance` | `cosine` (Standard), `dot`, `euclid` oder `manhattan`. Der Wert muss zur Sammlung passen. |
+| `filter` | Nur Datensätze mit diesen Werten werden durchsucht, etwa `{ lang: de }`. |
+| `access_field` | Das Feld, das auflistet, wer einen Datensatz sehen darf. Seine Labels weisen Sie auf den Einstellungsseiten Personen zu. |
+
+Der Server kontaktiert die Datenbank beim Start nicht. Prüfen Sie eine neue Quelle in der Wissensdatenbank mit **Testsuche**. Siehe [Externes Wissen](/oxidechat/de/admin/external-knowledge).
+
+## Presets
+
+Jeder Eintrag unter `presets` ergänzt die Modellauswahl um ein Modell mit eigenen Anweisungen, Parametern und Tools. Siehe [Presets erstellen und teilen](/oxidechat/de/workspace/presets).
+
+```yaml
+version: 1
+presets:
+  support:
+    name: Support
+    description: Beantwortet Fragen von Kunden
+    teams: [engineering]
+    model: openai/gpt-5
+    system_prompt: Antworte freundlich und kurz.
+    parameters: { temperature: 0.3 }
+    tools: [web_search, docs/*]
+    starters: [Wie setze ich mein Passwort zurück?]
+  research:
+    name: Recherche
+    levels:
+      - { key: low, model: openai/gpt-5-mini }
+      - { key: high, model: openai/gpt-5, reasoning_effort: high }
+    default_level: low
+```
+
+| Feld | Wert |
+| --- | --- |
+| `model` | Der [Name des Modells](#modell-oder-anbieter-angeben). Erforderlich, wenn das Preset keine `levels` hat. |
+| `levels` | 2 bis 5 Stufen anstelle von `model`. |
+| `default_level` | Der `key` der Stufe, die ohne Auswahl gilt. Standard ist die erste. |
+| `slug` | Die Preset-ID, verwendet als `presets/<slug>`. Standard ist der Schlüssel. Erlaubt sind Kleinbuchstaben, Ziffern und `-`, mit `/` zwischen den Teilen. |
+| `name` | Name, den Benutzer sehen. Standard ist der Schlüssel. |
+| `description` | Wofür das Preset gedacht ist. |
+| `icon` | Adresse eines Bildes. |
+| `teams` | Die Teams, die das Preset nutzen können. Ohne das Feld können es alle. Existiert keines der Teams, wird das Preset ausgeschaltet oder gar nicht erst erstellt. |
+| `system_prompt` | Anweisungen für das Modell. |
+| `prompt_visible` | Ob Benutzer die Anweisungen lesen können. Standard ist `true`. |
+| `parameters` | Dieselben Felder wie `parameters` bei einem [Modell](#modelle). |
+| `tools` | Die eingeschalteten Tools. Siehe unten. |
+| `knowledge` | Die Wissensdatenbanken, die es durchsucht, etwa `[handbook]`. Siehe unten. |
+| `tools_locked` | Mit `true` können Benutzer keine Tools hinzufügen oder entfernen. |
+| `starters` | Bis zu 4 Vorschläge für die erste Nachricht. |
+| `subagent` | Mit `true` können Chat-Modelle Aufgaben an das Preset abgeben. |
+| `enabled` | Standard ist `true`. |
+
+Eine Stufe benötigt `key` und `model`. Außerdem möglich sind `label`, `hint`, `reasoning_effort` und `reasoning_budget_tokens`. Die Schlüssel `low`, `medium`, `high` und `max` haben übersetzte Namen.
+
+So geben Sie die Tools an:
+
+| Eintrag in `tools` | Bedeutung |
+| --- | --- |
+| `web_search`, `image_generation`, `subagents`, `knowledge_search` | Ein eingebautes Tool |
+| `weather` | Das HTTP-Tool `tools.http.weather` |
+| `docs/search` | Das Tool `search` des MCP-Servers `docs` |
+| `docs/*` | Alle Tools des MCP-Servers `docs` |
+
+Ein Preset gibt nie Zugriff auf sein Modell. Benutzer sehen es nur, wenn sie auch das Modell nutzen dürfen.
+
+`knowledge` gibt einem Preset [Wissensdatenbanken](#wissensdatenbanken), die es durchsucht. Dafür benötigt es auch das Tool `knowledge_search`. Benutzer finden nur Inhalte aus Wissensdatenbanken, die sie selbst nutzen können.
+
+## Arenen
+
+Jeder Eintrag unter `arenas` ist ein Blindtest: Mehrere Modelle antworten und der Benutzer wählt die beste Antwort. Siehe [Presets und Arenen](/oxidechat/de/admin/presets-and-arenas).
+
+```yaml
+version: 1
+arenas:
+  duel:
+    name: Welches Modell ist besser?
+    models: [openai/gpt-5, openai/gpt-5-mini]
+```
+
+| Feld | Wert |
+| --- | --- |
+| `models` | Erforderlich. 2 bis 5 verschiedene Modelle. |
+| `stream_responses` | Ob Antworten schon beim Schreiben erscheinen. Standard ist `true`. |
+| `show_reasoning` | Ob Benutzer das Reasoning vor der Wahl sehen. Standard ist `false`. |
+
+`slug`, `name`, `description`, `icon`, `teams`, `system_prompt`, `prompt_visible`, `parameters` und `enabled` funktionieren wie bei Presets. Ein Preset und eine Arena können nicht denselben `slug` haben.
+
+## Guardrails
+
+Jeder Eintrag unter `guardrails` ist eine Regel: Ein Modell prüft Eingaben, bevor sie beantwortet werden. Siehe [Guardrails](/oxidechat/de/admin/guardrails).
+
+```yaml
+version: 1
+guardrails:
+  secrets:
+    name: Keine Geheimnisse
+    mode: enforce
+    check:
+      model: openai/gpt-5-mini
+      policy: Die Nachricht enthält ein Passwort, einen Zugangsschlüssel oder einen privaten Schlüssel.
+      matches: ["Mein Passwort ist hunter2"]
+      ignores: [Wie ändere ich mein Passwort?]
+    on_match:
+      action: block
+      message: Entfernen Sie das Passwort aus Ihrer Nachricht und senden Sie sie erneut.
+    on_error: { action: allow }
+    applies_to: { teams: [engineering] }
+```
+
+| Feld | Wert |
+| --- | --- |
+| `name` | Name, den Administratoren sehen. Standard ist der Schlüssel. |
+| `description` | Wofür die Regel gedacht ist. |
+| `mode` | `monitor` zeichnet Treffer nur auf, `enforce` handelt danach. Standard ist `monitor`. |
+| `priority` | Eine ganze Zahl. Die höchste gilt, wenn mehrere Regeln mit derselben Aktion zutreffen. Standard ist `0`. |
+| `sources` | Wo Eingaben geprüft werden: `web_chat`, `gateway` oder beides. Standard ist beides. |
+| `check` | Erforderlich. Wonach das Modell sucht. Siehe unten. |
+| `on_match.action` | `block`, `log` oder `reroute`. Standard ist `block`. |
+| `on_match.message` | Text, den der Benutzer bei einer blockierten Eingabe sieht. |
+| `on_match.show_reason` | Ob der Benutzer sieht, warum eine Eingabe blockiert wurde. Standard ist `true`. |
+| `on_match.model` | Das Modell, das bei `action: reroute` antwortet. |
+| `on_error.action` | Was passiert, wenn die Prüfung fehlschlägt oder zu lange dauert: `block`, `allow` oder `reroute`. Standard ist `block`. |
+| `on_error.message`, `on_error.model` | Wie bei `on_match`. |
+| `applies_to` | Listen von `teams`, `models` und `presets`. Eine Regel gilt, wenn eines davon passt. Ohne das Feld prüft sie alle. |
+| `enabled` | Standard ist `true`. |
+
+Die Felder von `check`:
+
+| Feld | Wert |
+| --- | --- |
+| `model` | Erforderlich. Der [Name des Modells](#modell-oder-anbieter-angeben), das prüft. |
+| `policy` | Erforderlich. Welche Eingaben zutreffen, in Ihren eigenen Worten. |
+| `matches`, `ignores` | Beispiele für Eingaben, die zutreffen und die nicht zutreffen. |
+| `categories` | Arten von Treffern, die das Modell unterscheidet. |
+| `threshold` | Die Punktzahl, ab der eine Eingabe zutrifft, von 0 bis 1. Ein niedrigerer Wert führt zu mehr Treffern. Standard ist `0.6`. |
+| `timeout_ms` | 100 bis 30000. Standard ist `3000`. |
+| `context_messages` | Wie viele frühere Nachrichten das Modell als Kontext liest, 0 bis 10. Standard ist `3`. |
+
+<Warning>
+Solange OxideChat das Modell in `check` nicht kennt, schlägt die Prüfung einer neuen Regel fehl und `on_error` entscheidet. Mit `mode: enforce` und dem Standard `block` wird dann jede Eingabe abgelehnt, für die die Regel gilt. Solange OxideChat ein Team, Modell oder Preset in `applies_to` nicht kennt, gilt die Regel dafür nicht. Sie gilt stattdessen nie für alle.
+</Warning>
+
+## Hinweise
+
+Jeder Eintrag unter `notices` ist eine Meldung über dem Eingabefeld. Siehe [Hinweise](/oxidechat/de/admin/notices).
+
+```yaml
+version: 1
+notices:
+  maintenance:
+    title: Wartung am Sonntag
+    body: OxideChat ist von 8 bis 10 Uhr nicht erreichbar.
+    level: warning
+    starts_at: 2027-01-29T08:00:00Z
+    ends_at: 2027-01-31T10:00:00Z
+```
+
+| Feld | Wert |
+| --- | --- |
+| `title` | Erforderlich. Bis zu 160 Zeichen. |
+| `body` | Weiterer Text, mit Markdown. Bis zu 4000 Zeichen. |
+| `link` | Adresse mit weiteren Informationen. |
+| `level` | `info`, `warning` oder `critical`. Standard ist `info`. |
+| `dismissible` | Ob Benutzer den Hinweis ausblenden können. Standard ist `true`. Ein Hinweis mit `critical` bleibt immer sichtbar. |
+| `starts_at`, `ends_at` | Datum, Uhrzeit und Zeitverschiebung, etwa `2027-01-31T09:00:00+01:00`. Ohne die Felder erscheint der Hinweis sofort und bleibt. |
+| `applies_to.teams` | Nur Mitglieder dieser Teams sehen den Hinweis. Ohne das Feld sehen ihn alle. |
+| `applies_to.providers`, `applies_to.models`, `applies_to.presets` | Der Hinweis erscheint nur, solange eines davon ausgewählt ist. `presets` kann auch Arenen enthalten. |
+
+## Übersetzungen
+
+`translations` ändert Texte der Oberfläche für alle Benutzer, getrennt für Englisch (`en`) und Deutsch (`de`). Siehe [Übersetzungen](/oxidechat/de/admin/translations).
+
+```yaml
+version: 1
+translations:
+  en:
+    settings.description: Change how Acme Chat works
+  de:
+    settings.description: Legen Sie fest, wie Acme Chat arbeitet
+```
+
+- **Einstellungen → Übersetzungen** zeigt den Schlüssel jedes Textes. Schreiben Sie ihn mit seinen Punkten.
+- Behalten Sie Platzhalter in geschweiften Klammern bei, etwa `{name}`, und setzen Sie einen solchen Text in Anführungszeichen.
+- Ein Schlüssel, den diese Version nicht hat, wird ignoriert. Das Log nennt ihn.
+- Ein Text, den Sie aus der Datei entfernen, bleibt, wie er ist. Den ursprünglichen Wortlaut stellen Sie auf den Einstellungsseiten wieder her.
+
+## Vollständiges Beispiel
+
+<Accordion title="Eine Datei mit allen Abschnitten">
+
+```yaml
+version: 1
+
+first_admin:
+  email: admin@example.com
+  username: admin
+  password: { env: ADMIN_PASSWORD }
+
+settings:
+  instance:
+    name: Acme Chat
+    icon: /app/icon.png
+  language: de
+  default_theme:
+    theme: { radius: 0.5rem }
+    light: { primary: "#0f7a4a" }
+    dark: { primary: "#34d399" }
+  default_model: openai/gpt-5
+  default_starters:
+    - Fasse dieses Dokument zusammen
+  registration: { enabled: false }
+  storage: { quota_mb: 1024 }
+  attachments: { native_pdf: true }
+  temporary_chats: { retention_hours: 24 }
+  title_generation:
+    enabled: true
+    model: openai/gpt-5-mini
+  subagents:
+    max_concurrent: 4
+    max_per_turn: 8
+    default_model: null
+    generate_titles: false
+  interactive_ui:
+    all_models: false
+    providers: [openai]
+    models: [internal/llama]
+  images:
+    enabled: true
+    allowed_teams: [design]
+  provider_routing:
+    selector_enabled: true
+    allowed_providers:
+      OPENROUTER: [anthropic, google-vertex]
+
+providers:
+  openai:
+    kind: OPENAI
+    name: OpenAI
+    base_url: https://api.openai.com
+    api_key: { env: OPENAI_API_KEY }
+
+  openrouter:
+    kind: OPENROUTER
+    name: OpenRouter
+    base_url: https://openrouter.ai/api/v1
+    api_key: { env: OPENROUTER_API_KEY }
+
+  internal:
+    kind: OPENAI_COMPAT
+    name: Internal
+    base_url: { env: INTERNAL_LLM_URL }
+    api_key: { file: /run/secrets/llm_key }
+    extra_headers: { X-Team: chat }
+    protocols: [embeddings]
+    models:
+      - id: llama
+        capabilities: [TOOLS]
+      - id: embed
+        capabilities: [EMBEDDINGS]
+
+sign_in:
+  google:
+    client_id: { env: GOOGLE_CLIENT_ID }
+    client_secret: { env: GOOGLE_CLIENT_SECRET }
+  company:
+    name: Acme Login
+    endpoints: { issuer_url: https://login.example.com }
+    client_id: oxidechat
+    client_secret: { file: /run/secrets/sso_secret }
+    allow_registration: false
+    scim:
+      token: { env: SCIM_TOKEN }
+
+roles:
+  support:
+    name: Support
+    permissions: [admin.users.view, admin.teams.view]
+
+teams:
+  engineering:
+    name: Engineering
+    providers: [openai, internal]
+    default_model: openai/gpt-5
+    gateway:
+      max_concurrent_requests: 10
+      limits: [{ metric: requests, capacity: 100, refill_period_seconds: 60 }]
+  design:
+    name: Design
+    models: [openai/gpt-5-mini]
+
+budgets:
+  engineering:
+    amount: 500
+    interval: monthly
+    teams: [engineering]
+  design:
+    amount: 20
+    kind: per_user
+    interval: weekly
+    on_exceed: warn
+    teams: [design]
+
+models:
+  openai/gpt-5:
+    system_prompt: Antworte kurz.
+    parameters: { reasoning_effort: low }
+  internal/llama:
+    name: Llama
+    price: { input: 0.2, output: 0.6 }
+
+gateway:
+  models:
+    fast:
+      aliases: [quick]
+      retries: 1
+      targets:
+        - { model: openai/gpt-5-mini }
+        - { model: internal/llama }
+  aliases:
+    latest: openai/gpt-5
+
+tools:
+  web_search:
+    provider: exa
+    api_key: { env: EXA_API_KEY }
+    region: eu
+  image_generation: { model: openai/gpt-image-1 }
+  subagents: {}
+  knowledge_search: {}
+  http:
+    weather:
+      display_name: Wetter
+      description: Das Wetter in einer Stadt
+      url: https://api.example.com/v1/weather?city={{input.city}}
+      headers: { Authorization: { env: WEATHER_TOKEN } }
+      functions:
+        - input_schema:
+            type: object
+            properties: { city: { type: string } }
+            required: [city]
+
+mcp_servers:
+  docs:
+    name: Dokumentation
+    url: https://mcp.example.com/mcp
+    headers: { Authorization: { env: DOCS_MCP_TOKEN } }
+  tracker:
+    url: https://mcp.tracker.example.com/mcp
+    oauth: {}
+
+knowledge:
+  storage: main
+  connections:
+    main:
+      kind: pgvector
+      mode: managed
+      embedding: { model: openai/text-embedding-3-small, vector_size: 1536 }
+  bases:
+    handbook:
+      name: Handbuch
+      description: Regeln für die Arbeit bei Acme
+      shared_with: { everyone: true }
+
+presets:
+  support:
+    name: Support
+    description: Beantwortet Fragen von Kunden
+    teams: [engineering, design]
+    model: openai/gpt-5
+    system_prompt: Antworte freundlich und kurz.
+    tools: [web_search, weather, docs/*, knowledge_search]
+    knowledge: [handbook]
+    starters: [Wie setze ich mein Passwort zurück?]
+
+arenas:
+  duel:
+    name: Welches Modell ist besser?
+    models: [openai/gpt-5, internal/llama]
+
+guardrails:
+  secrets:
+    name: Keine Geheimnisse
+    mode: enforce
+    check:
+      model: openai/gpt-5-mini
+      policy: Die Nachricht enthält ein Passwort, einen Zugangsschlüssel oder einen privaten Schlüssel.
+    on_match: { action: reroute, model: internal/llama }
+    on_error: { action: allow }
+
+notices:
+  maintenance:
+    title: Wartung am Sonntag
+    level: warning
+    ends_at: 2027-01-31T10:00:00Z
+
+translations:
+  de:
+    settings.description: Legen Sie fest, wie Acme Chat arbeitet
+```
+
+</Accordion>
+
+## Gut zu wissen
+
+- Eine Datei mit einem Fehler ändert nichts: Der Server listet die Probleme auf und beendet sich. Mit Docker Compose startet der Container dann immer wieder neu. Den Grund sehen Sie mit `docker compose logs oxidechat`.
+- JSON funktioniert ebenso. Die Felder sind dieselben.
+- Das Passwort des ersten Administrators benötigt 8 bis 128 Zeichen mit einem Großbuchstaben, einem Kleinbuchstaben, einer Ziffer und einem Sonderzeichen. Sobald das Konto existiert, können Sie es aus `.env` entfernen.
+- Mehrere Server können gleichzeitig mit derselben Datei starten.
+- Änderungen durch die Datei werden im Audit-Log protokolliert.
+- Die exportierte Datei ist kein Backup: Sie enthält keine Benutzer, Chats, Dokumente oder Geheimnisse. Sichern Sie auch die Datenbank.
+- Sichern Sie die Datei zusammen mit Ihrer `.env`. Siehe [Backups](/oxidechat/de/self-hosting/backups).
+
+## Verwandte Seiten
+
+<CardGroup cols={2}>
+  <Card title="Umgebungsvariablen" href="/oxidechat/de/self-hosting/configuration">Jede Variable, die der Server liest.</Card>
+  <Card title="Installation mit Docker" href="/oxidechat/de/self-hosting/docker">OxideChat mit Docker Compose betreiben.</Card>
+  <Card title="Konfiguration" href="/oxidechat/de/admin/configuration">Was die allgemeinen Einstellungen bewirken.</Card>
+  <Card title="Anbieter" href="/oxidechat/de/admin/providers">Was die Optionen der Anbieter bewirken.</Card>
+</CardGroup>

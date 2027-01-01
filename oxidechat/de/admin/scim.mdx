@@ -67,6 +67,8 @@ OxideChat stellt `ServiceProviderConfig`, `ResourceTypes` und `Schemas` bereit, 
 
 Ihr Identitätsanbieter kann mit diesem Token nicht mehr bereitstellen. Anfragen damit werden mit `401` beantwortet. Das Widerrufen ist endgültig. Widerrufene Tokens verschwinden aus der Liste. Erstellen Sie ein neues Token, wenn Sie wieder Zugriff benötigen.
 
+Ein Token mit dem Abzeichen **Konfigurationsdatei** stammt aus der [Konfigurationsdatei](/oxidechat/de/self-hosting/config-file#scim-token) des Servers. Sie können es hier nicht widerrufen. Entfernen oder ersetzen Sie es stattdessen in der Datei.
+
 ## Welche Konten ein Token sieht
 
 Ein Token sieht nur Konten, die kein Passwort haben und die über SCIM für seinen Anmeldeanbieter erstellt oder verknüpft wurden oder sich über diesen Anmeldeanbieter angemeldet haben.

@@ -84,6 +84,7 @@ For the full list of permissions, see [Permissions](/oxidechat/en/reference/perm
 
 ## Good to know
 
+- A role with the badge **Configuration file** comes from the [configuration file](/oxidechat/en/self-hosting/config-file) of the server and changes there. You can still give it to users.
 - **You can only grant what you hold.** You can only add or remove permissions you hold yourself. Permissions you lack are disabled in the editor. If a role contains a permission you lack, you can only view it, not edit or delete it. The editor then shows "You can only grant or remove permissions you hold yourself."
 - **Lock-out protection.** At least one role must keep the permission to manage roles. If a change would leave nobody able to manage roles, OxideChat refuses it and shows "At least one role must keep the permission to manage roles." This applies to saving and deleting. A wildcard such as `admin.*` counts.
 - Each role in the list shows its permission count and how many users have it. Built-in roles are listed first.

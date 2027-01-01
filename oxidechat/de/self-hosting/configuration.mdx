@@ -24,6 +24,14 @@ Sie konfigurieren den OxideChat-Server über Umgebungsvariablen. Tragen Sie sie 
 
 Beim Start wendet der Server ausstehende Datenbankmigrationen an. Er bricht ab, wenn sie fehlschlagen oder länger als 30 Sekunden dauern.
 
+## Konfigurationsdatei
+
+| Name | Standard | Wirkung |
+| --- | --- | --- |
+| `OXIDECHAT_CONFIG` | keiner | Pfad einer YAML- oder JSON-Datei, die Anbieter, allgemeine Einstellungen und den ersten Administrator einrichtet. In Docker der Pfad im Container. Der Server wendet die Datei bei jedem Start an und startet nicht, wenn sie einen Fehler hat. |
+
+Siehe [Konfigurationsdatei](/oxidechat/de/self-hosting/config-file).
+
 ## Adresse und Anmeldung
 
 | Name | Standard | Wirkung |
