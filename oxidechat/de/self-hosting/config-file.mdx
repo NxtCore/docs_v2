@@ -111,6 +111,12 @@ docker run --rm --env-file .env -v ./config.yaml:/app/config.yaml:ro \
   ghcr.io/nxtcore/oxidechat:X.Y.Z ./oxidechat config validate /app/config.yaml
 ```
 
+### Auf den Einstellungsseiten prüfen
+
+Sie können eine Datei auch unter **Einstellungen → Konfigurationsdatei** einfügen oder auswählen und auf **Prüfen** klicken. Dabei wird nichts gespeichert, und der laufende Server behält seine Datei.
+
+Diese Prüfung verwendet die Umgebungsvariablen des Servers, prüft aber nur, ob sie gesetzt sind. Dateien, auf die `{ file: ... }` verweist, öffnet sie nicht.
+
 ### Vorschläge im Editor erhalten
 
 Dieser Befehl gibt ein JSON-Schema aus. Viele Editoren vervollständigen und prüfen damit die Felder während der Eingabe.
@@ -118,6 +124,17 @@ Dieser Befehl gibt ein JSON-Schema aus. Viele Editoren vervollständigen und pr�
 ```bash
 docker compose run --rm --no-deps -T oxidechat ./oxidechat config schema > config.schema.json
 ```
+
+## Sehen, was der Server verwendet
+
+**Einstellungen → Konfigurationsdatei** zeigt die Datei, mit der der Server gestartet ist:
+
+- ob sich die Datei seit dem Start geändert hat. Änderungen gelten nach einem Neustart.
+- Probleme in der aktuellen Fassung der Datei, damit Sie sie vor dem Neustart beheben können
+- Namen, die es noch nicht gibt, etwa ein Modell, das noch keine Synchronisierung gefunden hat
+- alles, was die Datei festlegt
+
+Sie benötigen die Berechtigung, die Konfiguration anzusehen. Bei mehreren Servern beschreibt die Seite denjenigen, der geantwortet hat.
 
 ## Was schreibgeschützt ist
 
@@ -161,6 +178,33 @@ Was aus der Datei stammt, trägt das Abzeichen **Konfigurationsdatei** und läss
 | `OXIDECHAT_CONFIG` entfernen | Alles behält seinen Wert und ist wieder bearbeitbar. Nichts wird ausgeschaltet. |
 
 ## Eine Datei mit einer bestehenden Installation verwenden
+
+### Aktuelle Einstellungen exportieren
+
+OxideChat kann die Datei für Sie schreiben:
+
+<Steps>
+  <Step title="Datei erstellen">
+    Öffnen Sie **Einstellungen → Konfigurationsdatei** und klicken Sie auf **Datei erstellen**. Sie benötigen alle Administratorrechte, weil die Datei jeden Bereich beschreibt.
+  </Step>
+  <Step title="Ansehen, was fehlt">
+    Die Seite listet auf, was die Datei nicht beschreiben kann, etwa ein Guardrail für einzelne Benutzer. Diese Einträge bleiben auf den Einstellungsseiten und funktionieren weiter.
+  </Step>
+  <Step title="Herunterladen und Variablen setzen">
+    Die Datei enthält keine API-Schlüssel, Client-Secrets oder Header-Werte. Sie nennt jeweils eine Umgebungsvariable, und die Seite listet alle auf. Setzen Sie jede davon, sonst startet der Server nicht.
+  </Step>
+  <Step title="Mit der Datei starten">
+    Fahren Sie mit dem [Einbinden der Datei](#datei-erstellen) fort.
+  </Step>
+</Steps>
+
+Verwendet der Server bereits eine Datei, aktivieren Sie **Weglassen, was die verwendete Datei bereits festlegt**, um nur den Rest zu erhalten.
+
+<Warning>
+Lesen Sie die Datei, bevor Sie sie weitergeben. Sie enthält Texte wie System-Prompts und interne Adressen.
+</Warning>
+
+### Wie Einträge zugeordnet werden
 
 Geben Sie einem Anbieter in der Datei denselben `name` wie dem Anbieter auf den Einstellungsseiten. Groß- und Kleinschreibung spielen keine Rolle. Die Datei übernimmt dann diesen Anbieter mit seinen Modellen, Preisen und seiner Nutzung. Rollen, Teams, Budgets, Gateway-Modelle, HTTP-Tools, MCP-Server, Wissensverbindungen, Wissensdatenbanken und Guardrails funktionieren genauso. Die Wissensdatenbank eines Benutzers oder Teams übernimmt die Datei jedoch nie. Eingebaute Tools werden immer übernommen. Ein Anmeldeanbieter wird an seiner Kennung erkannt, also am Schlüssel in der Datei. Presets und Arenen werden an ihrem `slug` erkannt, Hinweise an ihrem `title`. Ein persönliches Preset übernimmt die Datei nie: Hat eines die ID bereits, startet der Server erst, wenn Sie eine der beiden IDs ändern.
 
@@ -1100,6 +1144,7 @@ translations:
 - Das Passwort des ersten Administrators benötigt 8 bis 128 Zeichen mit einem Großbuchstaben, einem Kleinbuchstaben, einer Ziffer und einem Sonderzeichen. Sobald das Konto existiert, können Sie es aus `.env` entfernen.
 - Mehrere Server können gleichzeitig mit derselben Datei starten.
 - Änderungen durch die Datei werden im Audit-Log protokolliert.
+- Die exportierte Datei ist kein Backup: Sie enthält keine Benutzer, Chats, Dokumente oder Geheimnisse. Sichern Sie auch die Datenbank.
 - Sichern Sie die Datei zusammen mit Ihrer `.env`. Siehe [Backups](/oxidechat/de/self-hosting/backups).
 
 ## Verwandte Seiten

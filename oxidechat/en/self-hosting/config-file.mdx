@@ -111,6 +111,12 @@ docker run --rm --env-file .env -v ./config.yaml:/app/config.yaml:ro \
   ghcr.io/nxtcore/oxidechat:X.Y.Z ./oxidechat config validate /app/config.yaml
 ```
 
+### Check it in the settings
+
+You can also paste or choose a file under **Settings → Configuration file** and click **Check**. Nothing is saved, and the running server keeps its file.
+
+This check uses the environment variables of the server, but it only looks at whether they are set. It does not open the files that `{ file: ... }` refers to.
+
 ### Get suggestions in your editor
 
 This command prints a JSON Schema. Many editors use it to complete and check fields while you type.
@@ -118,6 +124,17 @@ This command prints a JSON Schema. Many editors use it to complete and check fie
 ```bash
 docker compose run --rm --no-deps -T oxidechat ./oxidechat config schema > config.schema.json
 ```
+
+## See what the server uses
+
+**Settings → Configuration file** shows the file the server started with:
+
+- whether the file changed since the start. Changes apply after a restart.
+- problems in the file as it is now, so you can fix them before you restart
+- names that do not exist yet, such as a model that no sync has found
+- everything the file sets
+
+You need the permission to view the configuration. If you run several servers, the page describes the one that answered.
 
 ## What is read-only
 
@@ -161,6 +178,33 @@ What comes from the file shows the badge **Configuration file** and cannot be ch
 | Remove `OXIDECHAT_CONFIG` | Everything keeps its value and is editable again. Nothing is turned off. |
 
 ## Use a file with an existing installation
+
+### Export your current settings
+
+OxideChat can write the file for you:
+
+<Steps>
+  <Step title="Create the file">
+    Open **Settings → Configuration file** and click **Create file**. You need all admin permissions, because the file describes every area.
+  </Step>
+  <Step title="Look at what is missing">
+    The page lists what the file cannot describe, such as a guardrail for single users. These entries stay in the settings pages and keep working.
+  </Step>
+  <Step title="Download it and set the variables">
+    The file contains no API keys, client secrets or header values. It names an environment variable for each, and the page lists them. Set all of them, or the server does not start.
+  </Step>
+  <Step title="Start with the file">
+    Continue with [mounting the file](#create-the-file).
+  </Step>
+</Steps>
+
+If the server already uses a file, turn on **Leave out what the file in use already sets** to get only the rest.
+
+<Warning>
+Read the file before you share it. Texts such as system prompts and internal addresses are in it.
+</Warning>
+
+### How entries are matched
 
 Give a provider in the file the same `name` as the one in the settings pages. Upper and lower case do not matter. The file then takes over that provider with its models, prices and usage. Roles, teams, budgets, gateway models, HTTP tools, MCP servers, knowledge connections, knowledge bases and guardrails work the same way, but the file never takes over the knowledge base of a user or team. Built-in tools are always taken over. A sign-in provider is recognised by its identifier, which is the key in the file. Presets and arenas are recognised by their `slug`, and notices by their `title`. The file never takes over a personal preset: if one has the ID already, the server does not start until you change one of the two IDs.
 
@@ -1100,6 +1144,7 @@ translations:
 - The password of the first administrator needs 8 to 128 characters with an uppercase letter, a lowercase letter, a digit and a special character. Once the account exists, you can remove it from `.env`.
 - Several servers can start with the same file at the same time.
 - Changes made by the file are recorded in the audit log.
+- The exported file is not a backup: it has no users, chats, documents or secrets. Back up the database as well.
 - Back up the file with your `.env`. See [Backups](/oxidechat/en/self-hosting/backups).
 
 ## Related
