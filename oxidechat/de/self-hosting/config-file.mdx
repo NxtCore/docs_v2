@@ -1,11 +1,11 @@
 ---
 title: "Konfigurationsdatei"
-description: "Richten Sie Anbieter, Anmeldung, Teams, Budgets, Modelle, das API-Gateway, Tools, Presets, Guardrails und allgemeine Einstellungen über eine YAML- oder JSON-Datei ein und prüfen Sie die Datei vor der Verwendung."
+description: "Richten Sie Anbieter, Anmeldung, Teams, Budgets, Modelle, das API-Gateway, Tools, Presets, Guardrails, Texte und allgemeine Einstellungen über eine YAML- oder JSON-Datei ein und prüfen Sie die Datei vor der Verwendung."
 ---
 
 Sie können die Einrichtung von OxideChat in einer Datei statt auf den Einstellungsseiten pflegen. Der Server wendet die Datei bei jedem Start an. Was die Datei festlegt, ist auf den Einstellungsseiten schreibgeschützt. So ändert es sich nur an einer Stelle: in der Datei.
 
-Die Datei umfasst den ersten Administrator, die allgemeinen Einstellungen, KI-Anbieter, Anmeldeanbieter, Rollen, Teams, Budgets, Modelle, das API-Gateway, Tools, MCP-Server, Presets, Arenen, Guardrails und Hinweise. Alles andere, etwa Wissensdatenbanken, richten Sie auf den Einstellungsseiten ein. Auch Benutzer und API-Schlüssel gehören nicht in die Datei: Rollen, Teams und eigene Budgets weisen Sie Benutzern auf den Einstellungsseiten zu.
+Die Datei umfasst den ersten Administrator, die allgemeinen Einstellungen, KI-Anbieter, Anmeldeanbieter, Rollen, Teams, Budgets, Modelle, das API-Gateway, Tools, MCP-Server, Presets, Arenen, Guardrails, Hinweise und bearbeitete Texte. Alles andere, etwa Wissensdatenbanken, richten Sie auf den Einstellungsseiten ein. Auch Benutzer und API-Schlüssel gehören nicht in die Datei: Rollen, Teams und eigene Budgets weisen Sie Benutzern auf den Einstellungsseiten zu.
 
 ## Datei erstellen
 
@@ -135,8 +135,9 @@ Was aus der Datei stammt, trägt das Abzeichen **Konfigurationsdatei** und läss
 | MCP-Server | Welche ihrer Tools eingeschaltet sind. Sie können auch auf **Werkzeuge testen & finden** und **Status prüfen** klicken. |
 | Presets, Arenen | Nichts, Sie können ein Preset aber duplizieren. |
 | Guardrails | Nichts, Sie können sie aber testen. |
-| Hinweise | Nichts. |
+| Hinweise, Texte | Nichts. |
 | Anmeldeanbieter, Rollen | Nichts. Die Rollen können Sie weiterhin Benutzern geben. |
+| SCIM-Tokens | Nichts. Sie können weitere Tokens für denselben Anmeldeanbieter erstellen. |
 
 ## Einträge ändern oder entfernen
 
@@ -146,7 +147,8 @@ Was aus der Datei stammt, trägt das Abzeichen **Konfigurationsdatei** und läss
 | Einstellung entfernen | Sie behält ihren Wert und ist auf den Einstellungsseiten wieder bearbeitbar. |
 | Anbieter, Anmeldeanbieter, Budget, Gateway-Modell, Tool, MCP-Server, Preset, Arena oder Guardrail entfernen | Der Eintrag wird ausgeschaltet, nicht gelöscht, und ist wieder bearbeitbar. |
 | Hinweis entfernen | Er endet und ist wieder bearbeitbar. |
-| Rolle, Team, Modell, Alias oder das `gateway` eines Teams entfernen | Der Eintrag behält seine Werte und ist wieder bearbeitbar. |
+| SCIM-Token entfernen oder ersetzen | Das alte Token wird widerrufen. |
+| Rolle, Team, Modell, Alias, Text oder das `gateway` eines Teams entfernen | Der Eintrag behält seine Werte und ist wieder bearbeitbar. |
 | `name` eines Anbieters ändern | Es bleibt derselbe Anbieter, seine Modelle erhalten aber bei der nächsten Synchronisierung neue IDs. |
 | Schlüssel eines Anbieters in der Datei ändern | Bleibt der `name` gleich, bleibt es derselbe Anbieter. Andernfalls wird ein neuer Anbieter erstellt und der alte ausgeschaltet. |
 | Schlüssel einer Rolle, eines Teams, eines Budgets, eines Gateway-Modells, eines HTTP-Tools, eines MCP-Servers oder eines Guardrails ändern | Bleibt der `name` gleich, bleibt es derselbe Eintrag. Andernfalls wird ein neuer erstellt und der alte gilt als entfernt. |
@@ -273,11 +275,33 @@ sign_in:
 | `claim_mapping` | Felder des Benutzerprofils, die von OpenID Connect abweichen: `subject`, `email`, `email_verified`, `name`, `avatar` und `groups`. |
 | `trust_email` | `true` behandelt die E-Mail-Adresse als bestätigt, wenn der Anbieter dazu nichts angibt. Standard ist `false`. |
 | `allow_registration` | Ob Personen ohne Konto bei der Anmeldung eines erhalten. Standard ist `true`. |
+| `scim` | Lässt den Identitätsanbieter Benutzer und Teams verwalten. Siehe [SCIM-Token](#scim-token). |
 | `enabled` | Standard ist `true`. |
 
 Erreicht der Server den Aussteller beim Start nicht, startet er trotzdem. Bereits bekannte Adressen bleiben in Verwendung. Ein neuer Anmeldeanbieter wird beim nächsten Start hinzugefügt, bei dem der Aussteller erreichbar ist.
 
 Was die einzelnen Optionen bewirken, steht unter [Anmeldeanbieter](/oxidechat/de/admin/sign-in-providers).
+
+### SCIM-Token
+
+Mit `scim` kann der Identitätsanbieter Benutzer anlegen, aktualisieren und deaktivieren und Teams übertragen. Sie wählen das Token selbst und tragen dasselbe beim Identitätsanbieter ein. Siehe [Bereitstellung (SCIM)](/oxidechat/de/admin/scim).
+
+```yaml
+version: 1
+sign_in:
+  company:
+    name: Acme Login
+    endpoints: { issuer_url: https://login.example.com }
+    client_id: oxidechat
+    client_secret: { file: /run/secrets/sso_secret }
+    scim:
+      token: { env: SCIM_TOKEN }
+```
+
+- Erzeugen Sie ein zufälliges Token, zum Beispiel mit `openssl rand -hex 32`. Es benötigt 32 bis 512 Zeichen ohne Leerzeichen.
+- Verwenden Sie für jeden Anmeldeanbieter ein anderes Token.
+- Um ein Token von den Einstellungsseiten weiterzuverwenden, tragen Sie es in die Datei ein. Es beginnt mit `oxs_`.
+- Wenn Sie das Token ersetzen, funktioniert das alte ab dem nächsten Start nicht mehr. Ändern Sie es gleichzeitig beim Identitätsanbieter.
 
 ## Rollen
 
@@ -735,6 +759,24 @@ notices:
 | `applies_to.teams` | Nur Mitglieder dieser Teams sehen den Hinweis. Ohne das Feld sehen ihn alle. |
 | `applies_to.providers`, `applies_to.models`, `applies_to.presets` | Der Hinweis erscheint nur, solange eines davon ausgewählt ist. `presets` kann auch Arenen enthalten. |
 
+## Übersetzungen
+
+`translations` ändert Texte der Oberfläche für alle Benutzer, getrennt für Englisch (`en`) und Deutsch (`de`). Siehe [Übersetzungen](/oxidechat/de/admin/translations).
+
+```yaml
+version: 1
+translations:
+  en:
+    settings.description: Change how Acme Chat works
+  de:
+    settings.description: Legen Sie fest, wie Acme Chat arbeitet
+```
+
+- **Einstellungen → Übersetzungen** zeigt den Schlüssel jedes Textes. Schreiben Sie ihn mit seinen Punkten.
+- Behalten Sie Platzhalter in geschweiften Klammern bei, etwa `{name}`, und setzen Sie einen solchen Text in Anführungszeichen.
+- Ein Schlüssel, den diese Version nicht hat, wird ignoriert. Das Log nennt ihn.
+- Ein Text, den Sie aus der Datei entfernen, bleibt, wie er ist. Den ursprünglichen Wortlaut stellen Sie auf den Einstellungsseiten wieder her.
+
 ## Vollständiges Beispiel
 
 <Accordion title="Eine Datei mit allen Abschnitten">
@@ -819,6 +861,8 @@ sign_in:
     client_id: oxidechat
     client_secret: { file: /run/secrets/sso_secret }
     allow_registration: false
+    scim:
+      token: { env: SCIM_TOKEN }
 
 roles:
   support:
@@ -927,6 +971,10 @@ notices:
     title: Wartung am Sonntag
     level: warning
     ends_at: 2027-01-31T10:00:00Z
+
+translations:
+  de:
+    settings.description: Legen Sie fest, wie Acme Chat arbeitet
 ```
 
 </Accordion>

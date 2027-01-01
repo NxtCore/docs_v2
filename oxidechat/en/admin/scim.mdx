@@ -67,6 +67,8 @@ OxideChat serves `ServiceProviderConfig`, `ResourceTypes` and `Schemas`, so most
 
 Your identity provider can no longer provision with that token, and its requests are answered with `401`. Revoking is permanent. Revoked tokens leave the list. Create a new token if you need access again.
 
+A token with the badge **Configuration file** comes from the [configuration file](/oxidechat/en/self-hosting/config-file#scim-token) of the server. You can't revoke it here. Remove or replace it in the file instead.
+
 ## Which accounts a token sees
 
 A token sees only accounts that have no password and either were created or linked through SCIM for its sign-in provider, or have signed in through that provider.

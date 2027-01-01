@@ -1,11 +1,11 @@
 ---
 title: "Configuration file"
-description: "Set up providers, sign-in, teams, budgets, models, the API gateway, tools, presets, guardrails and general settings from a YAML or JSON file, and check the file before you use it."
+description: "Set up providers, sign-in, teams, budgets, models, the API gateway, tools, presets, guardrails, texts and general settings from a YAML or JSON file, and check the file before you use it."
 ---
 
 You can keep the setup of OxideChat in a file instead of the settings pages. The server applies the file at every start. What the file sets is read-only in the settings pages, so the file stays the only place where it changes.
 
-The file covers the first administrator, the general settings, AI providers, sign-in providers, roles, teams, budgets, models, the API gateway, tools, MCP servers, presets, arenas, guardrails and notices. Set up everything else, such as knowledge bases, in the settings pages. Users and API keys are not part of the file either: you give them roles, teams and their own budgets in the settings pages.
+The file covers the first administrator, the general settings, AI providers, sign-in providers, roles, teams, budgets, models, the API gateway, tools, MCP servers, presets, arenas, guardrails, notices and edited texts. Set up everything else, such as knowledge bases, in the settings pages. Users and API keys are not part of the file either: you give them roles, teams and their own budgets in the settings pages.
 
 ## Create the file
 
@@ -135,8 +135,9 @@ What comes from the file shows the badge **Configuration file** and cannot be ch
 | MCP servers | Which of their tools are on. You can also click **Test & discover tools** and **Check health**. |
 | Presets, arenas | Nothing, but you can duplicate a preset. |
 | Guardrails | Nothing, but you can test them. |
-| Notices | Nothing. |
+| Notices, texts | Nothing. |
 | Sign-in providers, roles | Nothing. You can still give the roles to users. |
+| SCIM tokens | Nothing. You can still create more tokens for the same sign-in provider. |
 
 ## Change or remove entries
 
@@ -146,7 +147,8 @@ What comes from the file shows the badge **Configuration file** and cannot be ch
 | Remove a setting | It keeps its value and is editable in the settings pages again. |
 | Remove a provider, sign-in provider, budget, gateway model, tool, MCP server, preset, arena or guardrail | It is turned off, not deleted, and is editable again. |
 | Remove a notice | It ends and is editable again. |
-| Remove a role, team, model, alias or the `gateway` of a team | It keeps its values and is editable again. |
+| Remove or replace a SCIM token | The old token is revoked. |
+| Remove a role, team, model, alias, text or the `gateway` of a team | It keeps its values and is editable again. |
 | Change a provider's `name` | It stays the same provider, but its models get new IDs at the next sync. |
 | Change a provider's key in the file | If the `name` stays the same, it stays the same provider. Otherwise a new provider is created and the old one is turned off. |
 | Change the key of a role, team, budget, gateway model, HTTP tool, MCP server or guardrail | If the `name` stays the same, it stays the same entry. Otherwise a new one is created and the old one is treated as removed. |
@@ -273,11 +275,33 @@ sign_in:
 | `claim_mapping` | Fields of the user profile that differ from OpenID Connect: `subject`, `email`, `email_verified`, `name`, `avatar` and `groups`. |
 | `trust_email` | `true` treats the email address as verified when the provider does not say. Defaults to `false`. |
 | `allow_registration` | Whether people without an account get one when they sign in. Defaults to `true`. |
+| `scim` | Lets the identity provider manage users and teams. See [SCIM token](#scim-token). |
 | `enabled` | Defaults to `true`. |
 
 If the server cannot reach the issuer at startup, it still starts. The addresses it already knows stay in use. A new sign-in provider is added at the next start that reaches the issuer.
 
 See [Sign-in providers](/oxidechat/en/admin/sign-in-providers) for what each option does.
+
+### SCIM token
+
+With `scim`, the identity provider can create, update and disable users and push teams. You choose the token yourself and enter the same one at the identity provider. See [Provisioning (SCIM)](/oxidechat/en/admin/scim).
+
+```yaml
+version: 1
+sign_in:
+  company:
+    name: Acme Login
+    endpoints: { issuer_url: https://login.example.com }
+    client_id: oxidechat
+    client_secret: { file: /run/secrets/sso_secret }
+    scim:
+      token: { env: SCIM_TOKEN }
+```
+
+- Create a random token, for example with `openssl rand -hex 32`. It needs 32 to 512 characters without spaces.
+- Use a different token for each sign-in provider.
+- To keep using a token from the settings pages, put it into the file. It starts with `oxs_`.
+- When you replace the token, the old one stops working at the next start. Change it at the identity provider at the same time.
 
 ## Roles
 
@@ -735,6 +759,24 @@ notices:
 | `applies_to.teams` | Only members of these teams see the notice. Without it everyone does. |
 | `applies_to.providers`, `applies_to.models`, `applies_to.presets` | The notice only appears while one of these is selected. `presets` can also name arenas. |
 
+## Translations
+
+`translations` changes texts of the interface for all users, separately for English (`en`) and German (`de`). See [Translations](/oxidechat/en/admin/translations).
+
+```yaml
+version: 1
+translations:
+  en:
+    settings.description: Change how Acme Chat works
+  de:
+    settings.description: Legen Sie fest, wie Acme Chat arbeitet
+```
+
+- **Settings → Translations** shows the key of every text. Write it with its dots.
+- Keep placeholders in curly braces, such as `{name}`, and put such a text in quotes.
+- A key that this version does not have is ignored. The log names it.
+- A text you remove from the file stays as it is. Change it back in the settings pages if you want the original wording.
+
 ## Full example
 
 <Accordion title="A file with every section">
@@ -819,6 +861,8 @@ sign_in:
     client_id: oxidechat
     client_secret: { file: /run/secrets/sso_secret }
     allow_registration: false
+    scim:
+      token: { env: SCIM_TOKEN }
 
 roles:
   support:
@@ -927,6 +971,10 @@ notices:
     title: Maintenance on Sunday
     level: warning
     ends_at: 2027-01-31T10:00:00Z
+
+translations:
+  en:
+    settings.description: Change how Acme Chat works
 ```
 
 </Accordion>
