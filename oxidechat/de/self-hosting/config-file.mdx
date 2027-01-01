@@ -5,7 +5,7 @@ description: "Richten Sie Anbieter, Anmeldung, Teams, Budgets, Modelle, das API-
 
 Sie können die Einrichtung von OxideChat in einer Datei statt auf den Einstellungsseiten pflegen. Der Server wendet die Datei bei jedem Start an. Was die Datei festlegt, ist auf den Einstellungsseiten schreibgeschützt. So ändert es sich nur an einer Stelle: in der Datei.
 
-Die Datei umfasst den ersten Administrator, die allgemeinen Einstellungen, KI-Anbieter, Anmeldeanbieter, Rollen, Teams, Budgets, Modelle, das API-Gateway, Tools, MCP-Server, Presets, Arenen, Guardrails, Hinweise und bearbeitete Texte. Alles andere, etwa Wissensdatenbanken, richten Sie auf den Einstellungsseiten ein. Auch Benutzer und API-Schlüssel gehören nicht in die Datei: Rollen, Teams und eigene Budgets weisen Sie Benutzern auf den Einstellungsseiten zu.
+Die Datei umfasst den ersten Administrator, die allgemeinen Einstellungen, KI-Anbieter, Anmeldeanbieter, Rollen, Teams, Budgets, Modelle, das API-Gateway, Tools, MCP-Server, Wissensdatenbanken, Presets, Arenen, Guardrails, Hinweise und bearbeitete Texte. Benutzer und API-Schlüssel gehören nicht in die Datei: Rollen, Teams und eigene Budgets weisen Sie Benutzern auf den Einstellungsseiten zu.
 
 ## Datei erstellen
 
@@ -133,6 +133,8 @@ Was aus der Datei stammt, trägt das Abzeichen **Konfigurationsdatei** und läss
 | Gateway-Modelle, Aliase | Nichts, Sie können ein Gateway-Modell aber duplizieren. |
 | Tools | Nichts, Sie können sie aber testen. |
 | MCP-Server | Welche ihrer Tools eingeschaltet sind. Sie können auch auf **Werkzeuge testen & finden** und **Status prüfen** klicken. |
+| Wissensverbindungen | Nichts, Sie können sie aber testen. |
+| Wissensdatenbanken | Die Dokumente und Zugriffslabels. Außerdem, wer sie nutzen kann und welche Modelle sie lesen dürfen, falls die Datei das nicht festlegt. |
 | Presets, Arenen | Nichts, Sie können ein Preset aber duplizieren. |
 | Guardrails | Nichts, Sie können sie aber testen. |
 | Hinweise, Texte | Nichts. |
@@ -148,10 +150,11 @@ Was aus der Datei stammt, trägt das Abzeichen **Konfigurationsdatei** und läss
 | Anbieter, Anmeldeanbieter, Budget, Gateway-Modell, Tool, MCP-Server, Preset, Arena oder Guardrail entfernen | Der Eintrag wird ausgeschaltet, nicht gelöscht, und ist wieder bearbeitbar. |
 | Hinweis entfernen | Er endet und ist wieder bearbeitbar. |
 | SCIM-Token entfernen oder ersetzen | Das alte Token wird widerrufen. |
-| Rolle, Team, Modell, Alias, Text oder das `gateway` eines Teams entfernen | Der Eintrag behält seine Werte und ist wieder bearbeitbar. |
+| Wissensdatenbank entfernen | Ihre Dokumente bleiben, und sie ist wieder bearbeitbar. Hatte sie in der Datei `shared_with`, ist sie mit niemandem geteilt, bis Sie sie erneut teilen. |
+| Rolle, Team, Modell, Alias, Wissensverbindung, Text oder das `gateway` eines Teams entfernen | Der Eintrag behält seine Werte und ist wieder bearbeitbar. |
 | `name` eines Anbieters ändern | Es bleibt derselbe Anbieter, seine Modelle erhalten aber bei der nächsten Synchronisierung neue IDs. |
 | Schlüssel eines Anbieters in der Datei ändern | Bleibt der `name` gleich, bleibt es derselbe Anbieter. Andernfalls wird ein neuer Anbieter erstellt und der alte ausgeschaltet. |
-| Schlüssel einer Rolle, eines Teams, eines Budgets, eines Gateway-Modells, eines HTTP-Tools, eines MCP-Servers oder eines Guardrails ändern | Bleibt der `name` gleich, bleibt es derselbe Eintrag. Andernfalls wird ein neuer erstellt und der alte gilt als entfernt. |
+| Schlüssel einer Rolle, eines Teams, eines Budgets, eines Gateway-Modells, eines HTTP-Tools, eines MCP-Servers, einer Wissensverbindung, einer Wissensdatenbank oder eines Guardrails ändern | Bleibt der `name` gleich, bleibt es derselbe Eintrag. Andernfalls wird ein neuer erstellt und der alte gilt als entfernt. |
 | Schlüssel eines Presets oder einer Arena ändern | Bleibt der `slug` gleich, bleibt es derselbe Eintrag. Andernfalls wird ein neuer erstellt und der alte ausgeschaltet. |
 | Schlüssel eines Hinweises ändern | Bleibt der `title` gleich, bleibt es derselbe Hinweis. Andernfalls wird ein neuer erstellt und der alte endet. |
 | Schlüssel eines Anmeldeanbieters ändern | Ein neuer Anmeldeanbieter wird erstellt und der alte ausgeschaltet. Der Schlüssel ist Teil der Weiterleitungs-URL. |
@@ -159,10 +162,10 @@ Was aus der Datei stammt, trägt das Abzeichen **Konfigurationsdatei** und läss
 
 ## Eine Datei mit einer bestehenden Installation verwenden
 
-Geben Sie einem Anbieter in der Datei denselben `name` wie dem Anbieter auf den Einstellungsseiten. Groß- und Kleinschreibung spielen keine Rolle. Die Datei übernimmt dann diesen Anbieter mit seinen Modellen, Preisen und seiner Nutzung. Rollen, Teams, Budgets, Gateway-Modelle, HTTP-Tools, MCP-Server und Guardrails funktionieren genauso. Eingebaute Tools werden immer übernommen. Ein Anmeldeanbieter wird an seiner Kennung erkannt, also am Schlüssel in der Datei. Presets und Arenen werden an ihrem `slug` erkannt, Hinweise an ihrem `title`. Ein persönliches Preset übernimmt die Datei nie: Hat eines die ID bereits, startet der Server erst, wenn Sie eine der beiden IDs ändern.
+Geben Sie einem Anbieter in der Datei denselben `name` wie dem Anbieter auf den Einstellungsseiten. Groß- und Kleinschreibung spielen keine Rolle. Die Datei übernimmt dann diesen Anbieter mit seinen Modellen, Preisen und seiner Nutzung. Rollen, Teams, Budgets, Gateway-Modelle, HTTP-Tools, MCP-Server, Wissensverbindungen, Wissensdatenbanken und Guardrails funktionieren genauso. Die Wissensdatenbank eines Benutzers oder Teams übernimmt die Datei jedoch nie. Eingebaute Tools werden immer übernommen. Ein Anmeldeanbieter wird an seiner Kennung erkannt, also am Schlüssel in der Datei. Presets und Arenen werden an ihrem `slug` erkannt, Hinweise an ihrem `title`. Ein persönliches Preset übernimmt die Datei nie: Hat eines die ID bereits, startet der Server erst, wenn Sie eine der beiden IDs ändern.
 
 <Warning>
-Die Datei ersetzt alles, was sie bei einem Anbieter, einem Anmeldeanbieter, einer Rolle, einem Team, einem Budget, einem Gateway-Modell, einem Tool, einem MCP-Server, einem Preset, einer Arena, einem Guardrail oder einem Hinweis festlegen kann. Was Sie weglassen, fällt auf den Standard zurück, und ein gespeicherter API-Schlüssel wird entfernt, wenn die Datei keinen enthält. Übertragen Sie die benötigten Einstellungen vorher in die Datei. Modelle sind die Ausnahme: Was Sie dort weglassen, behält seinen Wert. Das gilt auch für die API-Limits eines Teams ohne `gateway`. Guardrails und Hinweise verlieren ihre Zuweisungen an einzelne Benutzer und API-Schlüssel, weil die Datei diese nicht festlegen kann.
+Die Datei ersetzt alles, was sie bei einem Anbieter, einem Anmeldeanbieter, einer Rolle, einem Team, einem Budget, einem Gateway-Modell, einem Tool, einem MCP-Server, einer Wissensdatenbank, einem Preset, einer Arena, einem Guardrail oder einem Hinweis festlegen kann. Was Sie weglassen, fällt auf den Standard zurück, und ein gespeicherter API-Schlüssel wird entfernt, wenn die Datei keinen enthält. Übertragen Sie die benötigten Einstellungen vorher in die Datei. Modelle sind die Ausnahme: Was Sie dort weglassen, behält seinen Wert. Das gilt auch für die API-Limits eines Teams ohne `gateway` und für eine Wissensdatenbank ohne `shared_with` oder `allowed_models`. Guardrails und Hinweise verlieren ihre Zuweisungen an einzelne Benutzer und API-Schlüssel, weil die Datei diese nicht festlegen kann.
 </Warning>
 
 `first_admin` wird ignoriert, sobald es Benutzer gibt.
@@ -600,6 +603,102 @@ OxideChat fragt die Server direkt nach dem Start nach ihren Tools und versucht e
 
 Ein Server mit `oauth` zeigt seine Tools nur einem angemeldeten Konto. Verbinden Sie Ihres und klicken Sie dann unter **Einstellungen → Tools → MCP-Server verwalten** auf **Werkzeuge testen & finden**.
 
+## Wissen
+
+`knowledge` richtet [Wissensdatenbanken](/oxidechat/de/workspace/knowledge-bases) ein, dazu die Datenbanken, in denen sie liegen, und die Modelle für die Suche. Schalten Sie auch `knowledge_search` unter [`tools`](#tools) ein.
+
+```yaml
+version: 1
+tools:
+  knowledge_search: {}
+knowledge:
+  storage: main
+  chunking: { size: 400, overlap_percent: 15 }
+  reranker: { model: cohere/rerank-v3.5, top_n: 6 }
+  document_reading: { mode: fallback, model: openai/gpt-5-mini }
+  connections:
+    main:
+      kind: pgvector
+      mode: managed
+      embedding: { model: openai/text-embedding-3-small, vector_size: 1536 }
+    wiki:
+      kind: qdrant
+      mode: read_only
+      url: https://qdrant.example.com
+      secret: { env: QDRANT_KEY }
+  bases:
+    handbook:
+      name: Handbuch
+      description: Regeln für die Arbeit bei Acme
+      search_language: german
+      shared_with: { everyone: true, editors: { teams: [engineering] } }
+    wiki:
+      name: Wiki
+      source:
+        connection: wiki
+        collection: pages
+        embedding: { model: openai/text-embedding-3-small }
+        fields: { text: content, title: title, url: link }
+      shared_with: { teams: [engineering] }
+      allowed_models: { providers: [openai] }
+```
+
+| Feld | Wert |
+| --- | --- |
+| `storage` | Die verwaltete Verbindung, in der neue Wissensdatenbanken ihre Dokumente speichern. |
+| `chunking` | `size` eines Abschnitts in Tokens (100 bis 2000, Standard ist 400) und `overlap_percent` (0 bis 50, Standard ist 15). |
+| `reranker` | Ein Reranking-`model`, mit `top_n` die Anzahl der Treffer, die es behält (Standard ist 6), und `min_score`. |
+| `document_reading` | `mode` ist `off`, `fallback` oder `always`. `model` liest gescannte Dokumente und Bilder, `system_prompt` ersetzt die üblichen Anweisungen. |
+| `connections` | Die Datenbanken, siehe unten. |
+| `bases` | Die Wissensdatenbanken, siehe unten. |
+
+Was Sie von `storage`, `chunking`, `reranker` und `document_reading` weglassen, bleibt unter **Einstellungen → Tools → Wissen einrichten** einstellbar. Siehe [Wissen einrichten](/oxidechat/de/admin/knowledge-setup).
+
+### Verbindungen
+
+| Feld | Wert |
+| --- | --- |
+| `kind` | Erforderlich. `pgvector` oder `qdrant`. |
+| `mode` | Erforderlich. `managed` speichert Dokumente, die in OxideChat hochgeladen werden, und benötigt `pgvector`. `read_only` durchsucht, was ein anderes Programm gespeichert hat. |
+| `url` | Adresse ohne Passwort, etwa `postgresql://user@host:5432/database` oder `https://host:6333`. Eine verwaltete Verbindung ohne `url` nutzt die Datenbank von OxideChat. |
+| `secret` | Passwort der Datenbank oder API-Schlüssel von Qdrant. |
+| `embedding` | Erforderlich bei `managed`: das `model` und als `vector_size`, wie viele Zahlen seine Vektoren haben. Mit `shorten: true` wird das Modell nach Vektoren dieser Größe gefragt. |
+| `name` | Name, den Administratoren sehen. Standard ist der Schlüssel. |
+
+<Warning>
+Ein anderes `model`, `vector_size` oder `shorten` einer verwalteten Verbindung indexiert beim nächsten Start alle ihre Dokumente neu. Das kostet Geld und zählt zum Budget der Person, die das jeweilige Dokument hochgeladen hat.
+</Warning>
+
+`kind` und `mode` einer Verbindung lassen sich nicht ändern, ebenso wenig die `url`, solange die Verbindung Dokumente speichert. Ändert die Datei einen dieser Werte, startet der Server nicht. Ergänzen Sie stattdessen eine Verbindung mit anderem Schlüssel und anderem `name`.
+
+### Wissensdatenbanken
+
+| Feld | Wert |
+| --- | --- |
+| `name` | Name, den Benutzer und Modelle sehen. Standard ist der Schlüssel. |
+| `description` | Was die Wissensdatenbank enthält. Daran erkennt das Modell, wo es suchen soll. |
+| `search_language` | Sprache der hochgeladenen Dokumente, etwa `english` oder `german`. Standard ist `simple`, das zu jeder Sprache passt. |
+| `source` | Eine Sammlung, die ein anderes Programm füllt. Ohne das Feld laden Sie Dokumente auf den Einstellungsseiten hoch. |
+| `shared_with` | Wer sie nutzen kann: `everyone: true`, `teams` und `roles`. Die `teams` und `roles` unter `editors` können auch Dokumente hochladen. |
+| `allowed_models` | Die Modelle, die sie lesen dürfen: alle Modelle der `providers` und einzelne `models`. `upstream_providers` schränkt Routing-Anbieter wie OpenRouter ein. |
+
+Ohne `shared_with` oder `allowed_models` legen Sie dies auf den Einstellungsseiten fest. Eine neue Wissensdatenbank ist dann mit niemandem geteilt, und jedes Modell darf sie lesen. Geben Sie nur Modelle an, die es noch nicht gibt, darf kein Modell die Wissensdatenbank lesen, bis eines davon existiert.
+
+Eine `source` hat diese Felder:
+
+| Feld | Wert |
+| --- | --- |
+| `connection` | Erforderlich. Eine Verbindung mit `mode: read_only`. |
+| `collection` | Erforderlich. Die Sammlung in Qdrant oder `schema.table` in PostgreSQL. |
+| `embedding` | Erforderlich. Das `model`, das das andere Programm verwendet hat. Ergänzen Sie `dimensions`, wenn die Vektoren gekürzt wurden. |
+| `fields` | Erforderlich. Wo ein Datensatz seinen `text` hat und, falls vorhanden, `title`, `url` und `section`. |
+| `vector` | Der benannte Vektor in Qdrant oder die Spalte mit den Vektoren in PostgreSQL. |
+| `distance` | `cosine` (Standard), `dot`, `euclid` oder `manhattan`. Der Wert muss zur Sammlung passen. |
+| `filter` | Nur Datensätze mit diesen Werten werden durchsucht, etwa `{ lang: de }`. |
+| `access_field` | Das Feld, das auflistet, wer einen Datensatz sehen darf. Seine Labels weisen Sie auf den Einstellungsseiten Personen zu. |
+
+Der Server kontaktiert die Datenbank beim Start nicht. Prüfen Sie eine neue Quelle in der Wissensdatenbank mit **Testsuche**. Siehe [Externes Wissen](/oxidechat/de/admin/external-knowledge).
+
 ## Presets
 
 Jeder Eintrag unter `presets` ergänzt die Modellauswahl um ein Modell mit eigenen Anweisungen, Parametern und Tools. Siehe [Presets erstellen und teilen](/oxidechat/de/workspace/presets).
@@ -638,6 +737,7 @@ presets:
 | `prompt_visible` | Ob Benutzer die Anweisungen lesen können. Standard ist `true`. |
 | `parameters` | Dieselben Felder wie `parameters` bei einem [Modell](#modelle). |
 | `tools` | Die eingeschalteten Tools. Siehe unten. |
+| `knowledge` | Die Wissensdatenbanken, die es durchsucht, etwa `[handbook]`. Siehe unten. |
 | `tools_locked` | Mit `true` können Benutzer keine Tools hinzufügen oder entfernen. |
 | `starters` | Bis zu 4 Vorschläge für die erste Nachricht. |
 | `subagent` | Mit `true` können Chat-Modelle Aufgaben an das Preset abgeben. |
@@ -656,7 +756,7 @@ So geben Sie die Tools an:
 
 Ein Preset gibt nie Zugriff auf sein Modell. Benutzer sehen es nur, wenn sie auch das Modell nutzen dürfen.
 
-Die Wissensdatenbanken eines Presets kann die Datei nicht festlegen. Ein übernommenes Preset behält seine, Sie können sie aber nicht ändern, solange das Preset in der Datei steht.
+`knowledge` gibt einem Preset [Wissensdatenbanken](#wissensdatenbanken), die es durchsucht. Dafür benötigt es auch das Tool `knowledge_search`. Benutzer finden nur Inhalte aus Wissensdatenbanken, die sie selbst nutzen können.
 
 ## Arenen
 
@@ -941,6 +1041,19 @@ mcp_servers:
     url: https://mcp.tracker.example.com/mcp
     oauth: {}
 
+knowledge:
+  storage: main
+  connections:
+    main:
+      kind: pgvector
+      mode: managed
+      embedding: { model: openai/text-embedding-3-small, vector_size: 1536 }
+  bases:
+    handbook:
+      name: Handbuch
+      description: Regeln für die Arbeit bei Acme
+      shared_with: { everyone: true }
+
 presets:
   support:
     name: Support
@@ -948,7 +1061,8 @@ presets:
     teams: [engineering, design]
     model: openai/gpt-5
     system_prompt: Antworte freundlich und kurz.
-    tools: [web_search, weather, docs/*]
+    tools: [web_search, weather, docs/*, knowledge_search]
+    knowledge: [handbook]
     starters: [Wie setze ich mein Passwort zurück?]
 
 arenas:

@@ -5,7 +5,7 @@ description: "Set up providers, sign-in, teams, budgets, models, the API gateway
 
 You can keep the setup of OxideChat in a file instead of the settings pages. The server applies the file at every start. What the file sets is read-only in the settings pages, so the file stays the only place where it changes.
 
-The file covers the first administrator, the general settings, AI providers, sign-in providers, roles, teams, budgets, models, the API gateway, tools, MCP servers, presets, arenas, guardrails, notices and edited texts. Set up everything else, such as knowledge bases, in the settings pages. Users and API keys are not part of the file either: you give them roles, teams and their own budgets in the settings pages.
+The file covers the first administrator, the general settings, AI providers, sign-in providers, roles, teams, budgets, models, the API gateway, tools, MCP servers, knowledge bases, presets, arenas, guardrails, notices and edited texts. Users and API keys are not part of the file: you give them roles, teams and their own budgets in the settings pages.
 
 ## Create the file
 
@@ -133,6 +133,8 @@ What comes from the file shows the badge **Configuration file** and cannot be ch
 | Gateway models, aliases | Nothing, but you can duplicate a gateway model. |
 | Tools | Nothing, but you can test them. |
 | MCP servers | Which of their tools are on. You can also click **Test & discover tools** and **Check health**. |
+| Knowledge connections | Nothing, but you can test them. |
+| Knowledge bases | The documents and access labels, and who can use it and which models may read it if the file leaves that out. |
 | Presets, arenas | Nothing, but you can duplicate a preset. |
 | Guardrails | Nothing, but you can test them. |
 | Notices, texts | Nothing. |
@@ -148,10 +150,11 @@ What comes from the file shows the badge **Configuration file** and cannot be ch
 | Remove a provider, sign-in provider, budget, gateway model, tool, MCP server, preset, arena or guardrail | It is turned off, not deleted, and is editable again. |
 | Remove a notice | It ends and is editable again. |
 | Remove or replace a SCIM token | The old token is revoked. |
-| Remove a role, team, model, alias, text or the `gateway` of a team | It keeps its values and is editable again. |
+| Remove a knowledge base | Its documents stay and it is editable again. If the file had `shared_with`, it is shared with nobody until you share it again. |
+| Remove a role, team, model, alias, knowledge connection, text or the `gateway` of a team | It keeps its values and is editable again. |
 | Change a provider's `name` | It stays the same provider, but its models get new IDs at the next sync. |
 | Change a provider's key in the file | If the `name` stays the same, it stays the same provider. Otherwise a new provider is created and the old one is turned off. |
-| Change the key of a role, team, budget, gateway model, HTTP tool, MCP server or guardrail | If the `name` stays the same, it stays the same entry. Otherwise a new one is created and the old one is treated as removed. |
+| Change the key of a role, team, budget, gateway model, HTTP tool, MCP server, knowledge connection, knowledge base or guardrail | If the `name` stays the same, it stays the same entry. Otherwise a new one is created and the old one is treated as removed. |
 | Change the key of a preset or arena | If the `slug` stays the same, it stays the same entry. Otherwise a new one is created and the old one is turned off. |
 | Change the key of a notice | If the `title` stays the same, it stays the same notice. Otherwise a new one is created and the old one ends. |
 | Change the key of a sign-in provider | A new sign-in provider is created and the old one is turned off. The key is part of the redirect URL. |
@@ -159,10 +162,10 @@ What comes from the file shows the badge **Configuration file** and cannot be ch
 
 ## Use a file with an existing installation
 
-Give a provider in the file the same `name` as the one in the settings pages. Upper and lower case do not matter. The file then takes over that provider with its models, prices and usage. Roles, teams, budgets, gateway models, HTTP tools, MCP servers and guardrails work the same way. Built-in tools are always taken over. A sign-in provider is recognised by its identifier, which is the key in the file. Presets and arenas are recognised by their `slug`, and notices by their `title`. The file never takes over a personal preset: if one has the ID already, the server does not start until you change one of the two IDs.
+Give a provider in the file the same `name` as the one in the settings pages. Upper and lower case do not matter. The file then takes over that provider with its models, prices and usage. Roles, teams, budgets, gateway models, HTTP tools, MCP servers, knowledge connections, knowledge bases and guardrails work the same way, but the file never takes over the knowledge base of a user or team. Built-in tools are always taken over. A sign-in provider is recognised by its identifier, which is the key in the file. Presets and arenas are recognised by their `slug`, and notices by their `title`. The file never takes over a personal preset: if one has the ID already, the server does not start until you change one of the two IDs.
 
 <Warning>
-The file replaces everything it can set for a provider, sign-in provider, role, team, budget, gateway model, tool, MCP server, preset, arena, guardrail or notice. What you leave out goes back to its default, and a stored API key is removed if the file has none. Copy the settings you need into the file first. Models are the exception: what you leave out keeps its value. So do the API limits of a team without `gateway`. Guardrails and notices lose their assignments to single users and API keys, which the file cannot set.
+The file replaces everything it can set for a provider, sign-in provider, role, team, budget, gateway model, tool, MCP server, knowledge base, preset, arena, guardrail or notice. What you leave out goes back to its default, and a stored API key is removed if the file has none. Copy the settings you need into the file first. Models are the exception: what you leave out keeps its value. So do the API limits of a team without `gateway`, and a knowledge base without `shared_with` or `allowed_models`. Guardrails and notices lose their assignments to single users and API keys, which the file cannot set.
 </Warning>
 
 `first_admin` is ignored once there are users.
@@ -600,6 +603,102 @@ OxideChat asks the servers for their tools right after the start and tries again
 
 A server with `oauth` only shows its tools to a signed-in account. Connect yours, then click **Test & discover tools** under **Settings → Tools → Manage MCP servers**.
 
+## Knowledge
+
+`knowledge` sets up [knowledge bases](/oxidechat/en/workspace/knowledge-bases), the databases that store them and the models that search them. Turn on `knowledge_search` under [`tools`](#tools) as well.
+
+```yaml
+version: 1
+tools:
+  knowledge_search: {}
+knowledge:
+  storage: main
+  chunking: { size: 400, overlap_percent: 15 }
+  reranker: { model: cohere/rerank-v3.5, top_n: 6 }
+  document_reading: { mode: fallback, model: openai/gpt-5-mini }
+  connections:
+    main:
+      kind: pgvector
+      mode: managed
+      embedding: { model: openai/text-embedding-3-small, vector_size: 1536 }
+    wiki:
+      kind: qdrant
+      mode: read_only
+      url: https://qdrant.example.com
+      secret: { env: QDRANT_KEY }
+  bases:
+    handbook:
+      name: Handbook
+      description: Rules for working at Acme
+      search_language: english
+      shared_with: { everyone: true, editors: { teams: [engineering] } }
+    wiki:
+      name: Wiki
+      source:
+        connection: wiki
+        collection: pages
+        embedding: { model: openai/text-embedding-3-small }
+        fields: { text: content, title: title, url: link }
+      shared_with: { teams: [engineering] }
+      allowed_models: { providers: [openai] }
+```
+
+| Field | Value |
+| --- | --- |
+| `storage` | The managed connection that new knowledge bases store their documents in. |
+| `chunking` | `size` of a passage in tokens (100 to 2000, defaults to 400) and `overlap_percent` (0 to 50, defaults to 15). |
+| `reranker` | A reranking `model`, `top_n` for the number of results it keeps (defaults to 6) and `min_score`. |
+| `document_reading` | `mode` is `off`, `fallback` or `always`, `model` reads scanned documents and images, and `system_prompt` replaces the usual instructions. |
+| `connections` | The databases, see below. |
+| `bases` | The knowledge bases, see below. |
+
+What you leave out of `storage`, `chunking`, `reranker` and `document_reading` stays in **Settings → Tools → Knowledge setup**. See [Set up knowledge](/oxidechat/en/admin/knowledge-setup).
+
+### Connections
+
+| Field | Value |
+| --- | --- |
+| `kind` | Required. `pgvector` or `qdrant`. |
+| `mode` | Required. `managed` stores documents uploaded in OxideChat and needs `pgvector`. `read_only` searches what another program stored. |
+| `url` | Address without a password, such as `postgresql://user@host:5432/database` or `https://host:6333`. A managed connection without `url` uses the database of OxideChat. |
+| `secret` | Password of the database or API key of Qdrant. |
+| `embedding` | Required for `managed`: the `model`, and how many numbers its vectors have as `vector_size`. Add `shorten: true` to ask the model for vectors of that size. |
+| `name` | Name shown to administrators. Defaults to the key. |
+
+<Warning>
+Another `model`, `vector_size` or `shorten` of a managed connection indexes all its documents again at the next start. This costs money, which counts towards the budget of whoever uploaded a document.
+</Warning>
+
+`kind` and `mode` of a connection cannot change. Nor can the `url` while the connection stores documents. The server does not start if the file changes them. Add a connection with another key and another `name` instead.
+
+### Knowledge bases
+
+| Field | Value |
+| --- | --- |
+| `name` | Name shown to users and models. Defaults to the key. |
+| `description` | What the knowledge base contains. The model uses it to choose where to search. |
+| `search_language` | Language of uploaded documents, such as `english` or `german`. Defaults to `simple`, which fits every language. |
+| `source` | A collection that another program fills. Without it, you upload documents in the settings pages. |
+| `shared_with` | Who can use it: `everyone: true`, `teams` and `roles`. The `teams` and `roles` under `editors` can also upload documents. |
+| `allowed_models` | The models that may read it: all models of `providers`, and single `models`. `upstream_providers` limits routing providers such as OpenRouter. |
+
+Without `shared_with` or `allowed_models`, you set these in the settings pages. A new knowledge base is then shared with nobody, and every model may read it. If you name models that do not exist yet, no model may read the knowledge base until one of them does.
+
+A `source` has these fields:
+
+| Field | Value |
+| --- | --- |
+| `connection` | Required. A connection with `mode: read_only`. |
+| `collection` | Required. The collection in Qdrant, or `schema.table` in PostgreSQL. |
+| `embedding` | Required. The `model` the other program used. Add `dimensions` if the vectors were shortened. |
+| `fields` | Required. Where a record has its `text`, and if it has them its `title`, `url` and `section`. |
+| `vector` | The named vector in Qdrant, or the column with the vectors in PostgreSQL. |
+| `distance` | `cosine` (default), `dot`, `euclid` or `manhattan`. It must be the one of the collection. |
+| `filter` | Only records with these values are searched, such as `{ lang: en }`. |
+| `access_field` | The field that lists who may see a record. You assign its labels to people in the settings pages. |
+
+The server does not contact the database at the start. Check a new source with **Test search** in the knowledge base. See [External knowledge](/oxidechat/en/admin/external-knowledge).
+
 ## Presets
 
 Each entry under `presets` adds a model with its own instructions, parameters and tools to the model picker. See [Create and share presets](/oxidechat/en/workspace/presets).
@@ -638,6 +737,7 @@ presets:
 | `prompt_visible` | Whether users can read the instructions. Defaults to `true`. |
 | `parameters` | The same fields as the `parameters` of a [model](#models). |
 | `tools` | The tools that are on. See below. |
+| `knowledge` | The knowledge bases it searches, such as `[handbook]`. See below. |
 | `tools_locked` | `true` stops users from adding or removing tools. |
 | `starters` | Up to 4 conversation starters. |
 | `subagent` | `true` lets chat models hand tasks to the preset. |
@@ -656,7 +756,7 @@ Name the tools like this:
 
 A preset never gives access to its model. Users only see it if they may use the model as well.
 
-The file cannot set the knowledge bases of a preset. A preset it takes over keeps the ones it has, but you cannot change them while the file sets the preset.
+`knowledge` gives a preset [knowledge bases](#knowledge-bases) to search. It also needs the tool `knowledge_search`. Users only find what is in knowledge bases they can use themselves.
 
 ## Arenas
 
@@ -941,6 +1041,19 @@ mcp_servers:
     url: https://mcp.tracker.example.com/mcp
     oauth: {}
 
+knowledge:
+  storage: main
+  connections:
+    main:
+      kind: pgvector
+      mode: managed
+      embedding: { model: openai/text-embedding-3-small, vector_size: 1536 }
+  bases:
+    handbook:
+      name: Handbook
+      description: Rules for working at Acme
+      shared_with: { everyone: true }
+
 presets:
   support:
     name: Support
@@ -948,7 +1061,8 @@ presets:
     teams: [engineering, design]
     model: openai/gpt-5
     system_prompt: Be friendly and brief.
-    tools: [web_search, weather, docs/*]
+    tools: [web_search, weather, docs/*, knowledge_search]
+    knowledge: [handbook]
     starters: [How do I reset my password?]
 
 arenas:
